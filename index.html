@@ -5,657 +5,198 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Undangan Natal Persekutuan Doa Elsewedy</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <style>
+/* ===== Token ===== */
 :root{
-  --bg:#f4efe6;
-  --card:#fffdf9;
-  --ink:#1b2820;
-  --mute:#636e67;
-  --accent:#b81d24;
-  --green:#165b33;
-  --green-soft:#eef6f1;
-  --line:#e2d8c5;
-  --gold:#c5912c;
-  --gold-light:#f9f1df;
+  --bg:#e9ece7;
+  --surf:#ffffff;
+  --ink:#14231c;
+  --mute:#5b6a61;
+  --accent:#b3242b;
+  --green:#0f2e24;
+  --green-soft:#eef2ee;
+  --line:#d3dad2;
+  --gold:#c9a24e;
+  --gold-light:#f4f0e4;
+  --paper:#f6f4ee;
+  --spruce:#0f2e24;
+  --red:#8c1c22;
+  --star:#e8c981;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#0f1713;
-    --card:#17221c;
-    --ink:#f3eee3;
-    --mute:#9ba79f;
-    --accent:#e64c55;
-    --green:#3ba36b;
-    --green-soft:#1d2e25;
-    --line:#2b3a31;
-    --gold:#e2b34b;
-    --gold-light:#262318;
+    --bg:#0c1511;
+    --surf:#14201a;
+    --ink:#eceee8;
+    --mute:#93a399;
+    --accent:#e0555c;
+    --green:#2f7a5c;
+    --green-soft:#1a2a22;
+    --line:#26382f;
+    --gold:#d9b25f;
+    --gold-light:#1b2820;
     color-scheme:dark;
   }
 }
+body.inv-page{--bg:var(--spruce);--ink:#eceee8;--mute:#a7b8ad}
+
+/* ===== Dasar ===== */
 *,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
-  margin:0;
-  background:var(--bg);
-  background-image:radial-gradient(circle at 50% 0%, rgba(197,145,44,0.12), transparent 60%);
-  color:var(--ink);
-  font-family:Georgia,"Times New Roman",serif;
-  line-height:1.55;
-  overflow-x:hidden;
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;min-height:100dvh;overflow-x:hidden;
 }
+h1,h2{margin:0 0 6px;font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.15}
+h2{font-size:22px}
+.sans{font-family:inherit}
+.snow-wrap{display:none}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding:16px 16px 48px;position:relative}
+body:not(.inv-page) .wrap{max-width:880px}
+.mute{color:var(--mute);font-size:13px}
+.hide{display:none}
 
-/* Efek Salju Jatuh */
-.snow-wrap{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
-.flake{
-  position:absolute;top:-20px;color:var(--gold);opacity:.45;user-select:none;
-  will-change:transform;
-  animation:fall linear infinite;
+/* ===== Komponen panel ===== */
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:12px;min-width:0}
+button,input,textarea{font:inherit;font-size:16px}
+button{
+  min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--line);
+  background:var(--surf);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .1s;
 }
-@keyframes fall{
-  0%{transform:translateY(-20px) rotate(0deg)}
-  100%{transform:translateY(105vh) rotate(360deg)}
-}
-
-.wrap{max-width:520px;margin:0 auto;padding:16px;position:relative;z-index:2}
-.card{
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:18px;
-  padding:22px 20px;
-  margin-bottom:14px;
-  box-shadow:0 8px 24px rgba(0,0,0,0.06);
-}
-h1,h2{margin:0 0 6px}
-.sans,button,input,textarea{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-
-/* Sampul Pembuka Undangan (Memicu Musik Latar) */
-.cover{
-  position:fixed;
-  inset:0;
-  z-index:80;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  background:
-    radial-gradient(circle at top center, rgba(197,145,44,0.22), transparent 55%),
-    radial-gradient(circle at bottom center, rgba(22,91,51,0.25), transparent 60%),
-    var(--bg);
-  transition:opacity .45s ease, transform .45s ease;
-}
-.cover.out{
-  opacity:0;
-  transform:scale(1.03);
-  pointer-events:none;
-}
-.cover-card{
-  width:100%;
-  max-width:440px;
-  text-align:center;
-  background:var(--card);
-  border:2px solid var(--gold);
-  border-radius:22px;
-  padding:36px 24px 28px;
-  position:relative;
-  overflow:hidden;
-  box-shadow:0 20px 50px rgba(0,0,0,0.16);
-}
-.cover-card::before{
-  content:"";
-  position:absolute;
-  inset:7px;
-  border:1px dashed var(--gold);
-  border-radius:15px;
-  pointer-events:none;
-  opacity:.65;
-}
-.cover-btn{
-  margin-top:18px;
-  width:100%;
-  background:linear-gradient(135deg, var(--accent), #8e151b);
-  color:#fff;
-  border:1px solid var(--gold);
-  padding:14px 20px;
-  border-radius:99px;
-  font-size:16px;
-  font-weight:700;
-  box-shadow:0 8px 20px rgba(184,29,36,0.28);
-  animation:pulseBtn 2.2s infinite;
-}
-@keyframes pulseBtn{
-  0%,100%{transform:scale(1)}
-  50%{transform:scale(1.025)}
-}
-
-/* Tombol Musik Melayang di Undangan */
-.bgm-fab{
-  position:fixed;
-  right:max(14px, env(safe-area-inset-right));
-  bottom:max(14px, env(safe-area-inset-bottom));
-  z-index:65;
-  width:48px;
-  height:48px;
-  min-height:48px;
-  padding:0;
-  border-radius:50%;
-  border:2px solid var(--gold);
-  background:var(--card);
-  color:var(--green);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:20px;
-  box-shadow:0 6px 18px rgba(0,0,0,0.18);
-}
-.bgm-fab.playing{
-  background:var(--green);
-  color:#fff;
-  animation:spinSlow 6s linear infinite;
-}
-@keyframes spinSlow{
-  from{transform:rotate(0deg)}
-  to{transform:rotate(360deg)}
-}
-
-/* Kartu Undangan Meriah */
-.inv{
-  text-align:center;
-  border:2px solid var(--gold);
-  position:relative;
-  overflow:hidden;
-  padding-top:34px;
-  background:
-    radial-gradient(circle at top center, rgba(197,145,44,0.14) 0%, transparent 55%),
-    radial-gradient(circle at bottom center, rgba(22,91,51,0.08) 0%, transparent 50%),
-    var(--card);
-}
-.inv::before{
-  content:"";
-  position:absolute;
-  inset:6px;
-  border:1px dashed var(--gold);
-  border-radius:12px;
-  pointer-events:none;
-  opacity:.65;
-}
-
-/* Untaian Lampu Natal */
-.lights{
-  position:absolute;top:0;left:0;right:0;height:24px;
-  display:flex;justify-content:space-around;align-items:flex-start;
-  padding:0 12px;pointer-events:none;
-}
-.lights::before{
-  content:"";position:absolute;top:-6px;left:0;right:0;height:14px;
-  border-bottom:1.5px solid var(--green);border-radius:50%;opacity:.5;
-}
-.bulb{
-  width:8px;height:12px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
-  margin-top:6px;position:relative;
-  will-change:opacity,transform;
-  animation:glow 1.8s infinite alternate;
-}
-.bulb:nth-child(4n+1){background:#e63946;box-shadow:0 0 8px #e63946;animation-delay:0s}
-.bulb:nth-child(4n+2){background:#f4a261;box-shadow:0 0 8px #f4a261;animation-delay:.45s}
-.bulb:nth-child(4n+3){background:#2a9d8f;box-shadow:0 0 8px #2a9d8f;animation-delay:.9s}
-.bulb:nth-child(4n+4){background:#ffd166;box-shadow:0 0 8px #ffd166;animation-delay:1.35s}
-@keyframes glow{
-  0%{opacity:.45;transform:scale(.92)}
-  100%{opacity:1;transform:scale(1.08)}
-}
-
-/* Ornamen Sudut & Header */
-.corner{position:absolute;font-size:18px;opacity:.85;pointer-events:none}
-.c-tl{top:18px;left:14px}
-.c-tr{top:18px;right:14px}
-.c-bl{bottom:10px;left:14px}
-.c-br{bottom:10px;right:14px}
-
-.hero-icon{
-  font-size:38px;
-  line-height:1;
-  margin:4px 0 6px;
-  filter:drop-shadow(0 3px 6px rgba(197,145,44,0.35));
-}
-.inv .tag, .cover-card .tag{
-  display:inline-block;
-  letter-spacing:.22em;
-  font-size:11px;
-  font-weight:700;
-  color:var(--accent);
-  background:var(--gold-light);
-  border:1px solid rgba(197,145,44,0.35);
-  padding:3px 12px;
-  border-radius:99px;
-  text-transform:uppercase;
-}
-.inv h1, .cover-card h1{
-  font-size:29px;
-  color:var(--green);
-  margin:10px 0 4px;
-  line-height:1.2;
-}
-.org-name{
-  font-weight:700;
-  font-size:15px;
-  color:var(--gold);
-}
-.divider{
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  margin:14px auto;color:var(--gold);font-size:13px;width:75%;
-}
-.divider::before,.divider::after{
-  content:"";flex:1;height:1px;
-  background:linear-gradient(90deg,transparent,var(--gold),transparent);
-}
-.verse{
-  font-style:italic;
-  font-size:13.5px;
-  color:var(--mute);
-  max-width:400px;
-  margin:0 auto;
-  padding:0 8px;
-}
-
-/* Penerima Undangan */
-.guest-box{
-  margin:16px 0 14px;
-  padding:12px;
-  border-radius:14px;
-  background:var(--gold-light);
-  border:1px solid rgba(197,145,44,0.35);
-}
-.inv .to, .cover-card .to{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.inv .name, .cover-card .name{
-  font-size:26px;
-  font-weight:700;
-  color:var(--accent);
-  margin:2px 0 0;
-}
-
-/* Detail Waktu & Tempat */
-.details{
-  display:grid;
-  gap:8px;
-  text-align:left;
-  background:var(--green-soft);
-  border:1px solid rgba(22,91,51,0.2);
-  border-radius:14px;
-  padding:12px 16px;
-  font-size:14px;
-  margin:14px 0;
-}
-.detail-row{display:flex;align-items:center;gap:10px}
-.detail-ico{
-  width:28px;height:28px;border-radius:8px;
-  background:var(--card);display:flex;align-items:center;justify-content:center;
-  font-size:15px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,0.05);
-}
-
-/* Area QR Code */
-.qr-wrap{
-  margin-top:16px;
-  padding-top:14px;
-  border-top:1px dashed var(--line);
-}
-.qr-label{
-  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--green);font-weight:700;margin-bottom:8px;
-}
-#qr{
-  display:inline-block;
-  background:#fff;
-  padding:12px;
-  border-radius:14px;
-  border:2px solid var(--gold);
-  box-shadow:0 6px 18px rgba(0,0,0,0.08);
-}
-#qr img,#qr canvas{display:block}
-.code{
-  font-family:ui-monospace,monospace;
-  font-size:12.5px;
-  color:var(--mute);
-  margin-top:8px;
-  background:var(--bg);
-  display:inline-block;
-  padding:2px 10px;
-  border-radius:99px;
-}
-
-/* Panduan Hadir */
-.guide-card{border-left:4px solid var(--green)}
-.guide-title{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--green);margin-bottom:6px}
-ul.how{text-align:left;font-size:13.5px;padding-left:18px;margin:0;color:var(--mute)}
-ul.how li{margin-bottom:5px}
-ul.how li:last-child{margin-bottom:0}
-
-/* Spin Wheel */
-.wheel-box{
-  position:relative;
-  width:310px;
-  height:310px;
-  margin:14px auto 10px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-.wheel-ptr{
-  position:absolute;
-  top:-8px;
-  left:50%;
-  transform:translateX(-50%);
-  width:0;height:0;
-  border-left:14px solid transparent;
-  border-right:14px solid transparent;
-  border-top:26px solid var(--accent);
-  filter:drop-shadow(0 3px 4px rgba(0,0,0,0.35));
-  z-index:5;
-}
-#wheel{
-  width:100%;
-  height:100%;
-  border-radius:50%;
-  border:5px solid var(--gold);
-  box-shadow:0 8px 24px rgba(0,0,0,0.18);
-  display:block;
-}
-
-/* Spotlight Tukar Kado 1-1 */
-.stage{
-  text-align:center;
-  background:var(--gold-light);
-  border:2px dashed var(--gold);
-  border-radius:14px;
-  padding:20px 14px;
-  margin:12px 0;
-}
-.stage-name{font-size:24px;font-weight:700;color:var(--green);margin:6px 0}
-.stage-no{font-size:36px;font-weight:800;color:var(--accent);margin:8px 0}
-
-/* Mode Fullscreen Panggung (Khusus Doorprize & Tukar Kado) */
-body.fs-mode{
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:16px;
-}
-body.fs-mode .wrap{
-  max-width:760px;
-  width:100%;
-  padding:0;
-}
-body.fs-mode .fs-hide{display:none !important}
-body.fs-mode .fs-main{
-  border:2px solid var(--gold);
-  padding:28px 24px;
-  margin:0;
-  box-shadow:0 16px 48px rgba(0,0,0,0.18);
-}
-body.fs-mode .wheel-box{
-  width:min(62vh, 450px);
-  height:min(62vh, 450px);
-}
-body.fs-mode .big{font-size:38px;margin:14px 0}
-body.fs-mode .stage{padding:36px 24px}
-body.fs-mode .stage-name{font-size:40px;margin:12px 0}
-body.fs-mode .stage-no{font-size:60px;margin:16px 0}
-body.fs-mode button{font-size:17px;padding:14px 22px}
-.fs-tools{
-  position:fixed;top:14px;right:14px;z-index:60;
-  display:flex;gap:8px;align-items:center;
-}
-.fs-tools button{
-  background:var(--card);border:1px solid var(--gold);
-  padding:8px 14px;border-radius:99px;font-size:13px;
-  box-shadow:0 4px 12px rgba(0,0,0,0.15);
-  min-height:44px;
-}
-.fs-banner{
-  display:none;
-  text-align:center;
-  margin-bottom:12px;
-}
-body.fs-mode .fs-banner{display:block}
-.fs-banner h2{font-size:24px;color:var(--green);margin:0}
-.fs-banner .mute{font-size:14px;color:var(--gold);font-weight:700}
-
-/* Panel Panitia & Kontrol */
-.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}.tabs button{flex:1;white-space:nowrap}
-button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;border-radius:10px;font-size:14px;cursor:pointer;transition:transform .1s}
 button:active{transform:scale(.98)}
 button.on,button.pri{background:var(--green);color:#fff;border-color:var(--green)}
 button.red{background:var(--accent);color:#fff;border-color:var(--accent)}
-button:disabled{opacity:.5}
-input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px}
-textarea{min-height:110px}
-.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}.row>*{flex:1}
-.item{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
-.item:last-child{border:0}.item .btns{display:flex;gap:6px;flex:none}.item button{padding:6px 10px;font-size:13px}
-.mute{color:var(--mute);font-size:13px}
-.big{font-size:26px;text-align:center;color:var(--accent);margin:10px 0;font-weight:700;min-height:36px}
-.stat{display:flex;gap:8px}.stat div{flex:1;text-align:center;background:var(--bg);border-radius:10px;padding:8px}.stat b{display:block;font-size:22px;color:var(--green)}
-#reader{width:100%;border-radius:12px;overflow:hidden}
-.res{padding:12px;border-radius:12px;background:var(--bg);margin-top:10px;font-family:system-ui,sans-serif}
-.hide{display:none}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.tabs button{padding:10px 4px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.item:last-child{border:0}
+.item>span:first-child{min-width:0;overflow-wrap:anywhere}
+.item .btns{display:flex;gap:6px;flex:none;flex-wrap:wrap}
+.item button{min-height:38px;padding:6px 10px;font-size:13px}
+.stat{display:flex;gap:8px}
+.stat div{flex:1;text-align:center;background:var(--bg);border-radius:8px;padding:10px 6px;font-size:13px;color:var(--mute)}
+.stat b{display:block;font-size:24px;color:var(--ink);font-family:"Young Serif",Georgia,serif;font-weight:400}
+.big{font-family:"Young Serif",Georgia,serif;font-size:26px;text-align:center;color:var(--accent);margin:12px 0;min-height:36px}
+#reader{width:100%;max-width:100%;border-radius:8px;overflow:hidden}
+#reader video{max-width:100%!important;object-fit:cover}
+.res{padding:12px 14px;border-radius:8px;background:var(--bg);margin-top:10px;line-height:1.6;overflow-wrap:anywhere}
 
-/* =========================================
-   CHIC & RESPONSIVE UI — NATAL 2026
-   ========================================= */
+/* ===== Roda undian & tukar kado ===== */
+.wheel-box{position:relative;width:min(82vw,360px);aspect-ratio:1;margin:16px auto 10px}
+.wheel-ptr{
+  position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:5;width:0;height:0;
+  border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid var(--accent);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));
+}
+#wheel{width:100%;height:100%;border-radius:50%;border:4px solid var(--gold);display:block}
+.stage{text-align:center;background:var(--gold-light);border:1px dashed var(--gold);border-radius:10px;padding:20px 14px;margin:12px 0;overflow-wrap:anywhere}
+.stage-name{font-family:"Young Serif",Georgia,serif;font-size:clamp(22px,5vw,40px);color:var(--ink);margin:6px 0}
+.stage-no{font-family:"Young Serif",Georgia,serif;font-size:36px;color:var(--accent);margin:8px 0}
 
-:root {
-  --radius-lg: 20px;
-  --radius-md: 14px;
-  --shadow-card: 0 8px 28px rgba(0,0,0,.055);
-  --tap-size: 46px;
+body.fs-mode{display:flex;align-items:center;justify-content:center;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+body.fs-mode .wrap{max-width:760px;padding:0}
+body.fs-mode .fs-hide{display:none!important}
+body.fs-mode .fs-main{border:1px solid var(--gold);padding:28px 24px;margin:0}
+body.fs-mode .wheel-box{width:min(62vh,450px,78vw)}
+body.fs-mode .big{font-size:38px}
+body.fs-mode .stage{padding:36px 24px}
+body.fs-mode .stage-name{font-size:clamp(28px,6vw,48px)}
+body.fs-mode .stage-no{font-size:60px}
+body.fs-mode button{font-size:17px;padding:14px 22px}
+.fs-tools{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:60;display:flex;gap:8px}
+.fs-banner{display:none;text-align:center;margin-bottom:12px}
+body.fs-mode .fs-banner{display:block}
+.fs-banner h2{font-size:24px;margin:0}
+
+/* ===== Undangan: tiket ===== */
+.inv-page .wrap{padding-top:max(20px,env(safe-area-inset-top))}
+.ticket{
+  position:relative;background:var(--paper);color:#14231c;border-radius:6px;overflow:hidden;
+  opacity:0;transform:translateY(20px);
+  transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);
+}
+.ticket.in{opacity:1;transform:none}
+.t-head{position:relative;overflow:hidden;background:var(--red);color:#f6f1e6;padding:30px 22px 26px}
+.star{position:absolute;right:-70px;top:-70px;width:250px;height:250px;color:var(--star);opacity:.32;pointer-events:none}
+.t-org{position:relative;margin:0 0 22px;font-size:14px;max-width:70%;color:rgba(246,241,230,.82)}
+.t-head h1{position:relative;font-size:clamp(34px,10vw,46px);margin:0 0 22px}
+.t-verse{position:relative;margin:0;font-family:"Young Serif",Georgia,serif;font-size:19px;color:var(--star)}
+.t-verse span{display:block;margin-top:2px;font-family:Figtree,system-ui,sans-serif;font-size:13px;color:rgba(246,241,230,.75)}
+.t-guest{padding:22px 22px 6px}
+.t-guest span{display:block;font-size:13px;color:#5b6a61}
+.t-guest strong{display:block;font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:clamp(24px,7vw,30px);line-height:1.2;overflow-wrap:anywhere}
+.facts{margin:14px 22px 0;padding:0}
+.fact{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:11px 0;border-top:1px solid #dfe2d9}
+.fact dt{font-size:13px;color:#5b6a61;padding-top:1px}
+.fact dd{margin:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.perf{position:relative;height:24px;margin-top:10px}
+.perf i{position:absolute;left:22px;right:22px;top:11px;border-top:2px dashed #c3c9bd}
+.perf::before,.perf::after{content:"";position:absolute;top:0;width:24px;height:24px;border-radius:50%;background:var(--spruce)}
+.perf::before{left:-12px}.perf::after{right:-12px}
+.stub{display:flex;align-items:center;gap:16px;padding:10px 22px 24px}
+#qr{flex:none;background:#fff;padding:8px;border:1px solid #dfe2d9;border-radius:4px;line-height:0}
+#qr img,#qr canvas{max-width:100%;height:auto!important}
+.stub p{margin:0}
+.stub-t{font-weight:700;font-size:15px}
+.stub-s{font-size:13px;color:#5b6a61;margin:2px 0 8px!important}
+.code{display:inline-block;font-size:12px;color:#14231c;background:#e8eae2;padding:2px 8px;border-radius:4px;overflow-wrap:anywhere}
+.note{margin:22px 4px 8px;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.note li{margin-bottom:8px;padding-left:14px;position:relative}
+.note li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--star)}
+
+/* ===== Sampul ===== */
+.cover{
+  position:fixed;inset:0;z-index:80;background:var(--spruce);color:#eceee8;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:28px 26px max(32px,env(safe-area-inset-bottom));
+  transition:opacity .5s ease;
+}
+.cover.out{opacity:0;pointer-events:none}
+.cover .star{right:-120px;top:-60px;width:520px;height:520px;opacity:.2}
+.cover-in{position:relative;max-width:480px;width:100%;margin:0 auto}
+.cover h1{font-size:clamp(44px,14vw,64px);margin:0 0 14px}
+.c-tag{margin:0 0 10px;font-size:15px;color:var(--star)}
+.c-org{margin:0 0 34px;color:rgba(236,238,232,.75);font-size:15px}
+.c-to span{display:block;font-size:13px;color:rgba(236,238,232,.65)}
+.c-to strong{display:block;font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:clamp(24px,7vw,30px);line-height:1.2;overflow-wrap:anywhere}
+.cover-btn{
+  margin-top:28px;width:100%;min-height:52px;background:#f6f4ee;color:var(--spruce);
+  border:0;border-radius:6px;font-size:16px;font-weight:700;
 }
 
-html {
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
+/* ===== Tombol musik ===== */
+.bgm-fab{
+  position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:65;
+  min-height:44px;padding:0 16px;border-radius:99px;border:0;
+  background:#f6f4ee;color:var(--spruce);font-size:13px;font-weight:700;
+  box-shadow:0 4px 16px rgba(0,0,0,.3);
+}
+.bgm-fab.playing{background:var(--star)}
+
+@media (max-width:380px){
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .item{flex-direction:column;align-items:flex-start}
+  .item .btns{width:100%}.item .btns button{flex:1}
+  .stub{flex-direction:column;align-items:flex-start}
+  .fact{grid-template-columns:80px 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 
-body {
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-button, input, textarea {
-  font-size: 16px;
-}
-
-button {
-  min-height: var(--tap-size);
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 3px;
-}
-
-.wrap {
-  width: 100%;
-  max-width: 960px;
-  padding: clamp(12px, 3vw, 24px);
-}
-
-.card {
-  border-radius: var(--radius-lg);
-  padding: clamp(16px, 3vw, 26px);
-  box-shadow: var(--shadow-card);
-  min-width: 0;
-}
-
-.inv,
-.guide-card {
-  max-width: 540px;
-  width: 100%;
-  margin-inline: auto;
-}
-
-.inv {
-  padding-top: 38px;
-}
-
-.inv h1, .cover-card h1 {
-  font-size: clamp(25px, 6vw, 34px);
-  overflow-wrap: anywhere;
-}
-
-.inv .name, .cover-card .name {
-  font-size: clamp(21px, 5vw, 28px);
-  overflow-wrap: anywhere;
-}
-
-.verse { max-width: 100%; }
-.details { width: 100%; }
-.detail-row { min-width: 0; }
-.detail-row > div { min-width: 0; overflow-wrap: anywhere; }
-
-/* Panel navigasi */
-.tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  overflow: visible;
-}
-
-.tabs button {
-  min-width: 0;
-  padding: 10px 6px;
-  font-weight: 600;
-  border-radius: 12px;
-}
-
-/* Form dan tombol */
-.row { gap: 10px; }
-.row > * { min-width: 0; }
-
-input, textarea {
-  min-width: 0;
-  border-radius: 12px;
-}
-
-textarea { resize: vertical; }
-
-button {
-  border-radius: 12px;
-  font-weight: 600;
-  transition: background .2s ease, transform .15s ease;
-}
-
-button:active { transform: scale(.97); }
-
-/* Daftar tamu */
-.item {
-  gap: 12px;
-  padding: 12px 0;
-  align-items: center;
-}
-
-.item > span:first-child {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.item .btns { flex-wrap: wrap; }
-.item button { min-height: 38px; }
-
-/* Hasil scan */
-.res {
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-/* QR */
-#qr { max-width: 100%; }
-#qr img, #qr canvas { max-width: 100%; height: auto !important; }
-
-/* Scanner */
-#reader { max-width: 100%; }
-#reader video { max-width: 100% !important; object-fit: cover; }
-
-/* Roda undian */
-.wheel-box {
-  width: min(82vw, 340px);
-  height: auto;
-  aspect-ratio: 1;
-}
-
-#wheel { width: 100%; height: 100%; }
-
-/* Mode fullscreen */
-body.fs-mode {
-  width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding:
-    max(12px, env(safe-area-inset-top))
-    max(12px, env(safe-area-inset-right))
-    max(12px, env(safe-area-inset-bottom))
-    max(12px, env(safe-area-inset-left));
-}
-
-body.fs-mode .wheel-box {
-  width: min(62vh, 450px, 78vw);
-  height: auto;
-  aspect-ratio: 1;
-}
-
-.fs-tools {
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
-}
-
-.stage { overflow-wrap: anywhere; }
-.stage-name { font-size: clamp(22px, 5vw, 40px); }
-
-/* Tablet */
-@media (min-width: 600px) {
-  .wrap { padding: 24px; }
-  .tabs { gap: 12px; }
-  .tabs button { padding: 12px; }
-  .wheel-box { width: min(50vw, 390px); }
-  .card { margin-bottom: 18px; }
-  .stat { gap: 14px; }
-}
-
-/* Desktop */
-@media (min-width: 900px) {
-  .wrap { max-width: 1000px; }
-  .inv, .guide-card { max-width: 560px; }
-  .wheel-box { width: 390px; }
-  .item { padding: 14px 4px; }
-}
-
-/* HP kecil */
-@media (max-width: 380px) {
-  .wrap { padding: 10px; }
-  .card { padding: 15px 13px; border-radius: 15px; }
-  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .item { align-items: flex-start; flex-direction: column; }
-  .item .btns { width: 100%; }
-  .item .btns button { flex: 1; }
-  .wheel-box { width: min(78vw, 290px); }
-  .details { padding: 12px; }
-}
-
-/* Kurangi animasi bagi pengguna yang membutuhkan */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
-  .snow-wrap { display: none !important; }
-}
 </style>
 </head>
 <body>
@@ -911,106 +452,112 @@ document.addEventListener("visibilitychange", function(){
   }
 });
 
+window.addEventListener("hashchange", route);
+
+// ===== TAMPILAN BARU: tiket undangan =====
+// Tempel menggantikan seluruh blok dari "function invitation(slug){" sampai
+// sebelum baris "// ===== Login panitia =====".
+
+EVENT.verse = "Terang di tengah kegelapan";
+EVENT.ref = "Yohanes 1:5";
+
+// Salju dimatikan (fungsi ini menimpa versi lama)
+function setSnow(){ var el = $("snow"); if(el) el.innerHTML = ""; }
+
+// Menambah kelas inv-page pada halaman undangan (menimpa route lama)
 function route(){
   stopScan(); clearInterval(H.poll); H.poll = null; exitFS(); BGM.stop(); H._resumeBgm = false;
+  document.body.classList.remove("inv-page");
   var oldFab = $("bgmBtn"); if(oldFab) oldFab.remove();
   var oldCov = $("cover"); if(oldCov) oldCov.remove();
   var h = decodeURIComponent(location.hash.replace("#",""));
-  if(!h || h === "panitia"){ setSnow(false); return gate(); }
-  setSnow(true);
+  if(!h || h === "panitia"){ return gate(); }
+  document.body.classList.add("inv-page");
   invitation(h);
 }
-window.addEventListener("hashchange", route);
+
+var STAR = '<svg class="star" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1">'+
+  '<path d="M100 0V200M0 100H200M29 29L171 171M171 29L29 171"/>'+
+  '<circle cx="100" cy="100" r="22"/><circle cx="100" cy="100" r="52"/><circle cx="100" cy="100" r="84"/></svg>';
 
 function invitation(slug){
-  var bulbs = "";
-  for(var i=0;i<14;i++) bulbs += '<span class="bulb"></span>';
   var guestName = niceName(slug);
+  var facts = [
+    ["Hari", EVENT.date],
+    ["Waktu", EVENT.time],
+    ["Tempat", EVENT.place],
+    ["Ibadah", "Dipimpin " + EVENT.preacher],
+    ["Busana", EVENT.dresscode],
+    ["Tukar kado", EVENT.giftRule]
+  ].map(function(f){
+    return '<div class="fact"><dt>'+f[0]+'</dt><dd>'+esc(f[1])+'</dd></div>';
+  }).join("");
 
   app.innerHTML =
-   '<div class="card inv">'+
-     '<div class="lights">'+bulbs+'</div>'+
-     '<span class="corner c-tl">🌿</span><span class="corner c-tr">🌿</span>'+
-     '<span class="corner c-bl">🔔</span><span class="corner c-br">🎁</span>'+
-     '<div class="hero-icon">🎄✨</div>'+
-     '<div class="tag sans">Undangan Perayaan Natal</div>'+
-     '<h1>'+esc(EVENT.title)+'</h1>'+
-     '<div class="org-name">'+esc(EVENT.org)+'</div>'+
-     '<div class="divider">★ ❄ ★</div>'+
-     '<p class="verse">'+esc(EVENT.verse)+'</p>'+
-     '<div class="guest-box">'+
-       '<div class="to sans">Kepada Yth. Bapak / Ibu / Saudara/i</div>'+
-       '<div class="name">'+esc(guestName)+'</div>'+
+   '<article class="ticket" id="ticket">'+
+     '<header class="t-head">'+STAR+
+       '<p class="t-org">'+esc(EVENT.org)+'</p>'+
+       '<h1>'+esc(EVENT.title)+'</h1>'+
+       '<p class="t-verse">'+esc(EVENT.verse)+'<span>'+esc(EVENT.ref)+'</span></p>'+
+     '</header>'+
+     '<div class="t-guest"><span>Kepada</span><strong>'+esc(guestName)+'</strong></div>'+
+     '<dl class="facts">'+facts+'</dl>'+
+     '<div class="perf"><i></i></div>'+
+     '<div class="stub">'+
+       '<div id="qr"></div>'+
+       '<div><p class="stub-t">Tiket masuk</p>'+
+       '<p class="stub-s">Tunjukkan kode ini ke panitia saat tiba. Boleh disimpan sebagai screenshot.</p>'+
+       '<span class="code">'+esc(slug)+'</span></div>'+
      '</div>'+
-     '<div class="details sans">'+
-       '<div class="detail-row"><span class="detail-ico">📅</span><div><b>Hari / Tanggal</b><br>'+esc(EVENT.date)+'</div></div>'+
-       '<div class="detail-row"><span class="detail-ico">🕐</span><div><b>Waktu</b><br>'+esc(EVENT.time)+'</div></div>'+
-       '<div class="detail-row"><span class="detail-ico">📍</span><div><b>Tempat</b><br>'+esc(EVENT.place)+'</div></div>'+
-       '<div class="detail-row"><span class="detail-ico">⛪</span><div><b>Ibadah Natal</b><br>Dipimpin oleh '+esc(EVENT.preacher)+'</div></div>'+
-       '<div class="detail-row"><span class="detail-ico">👔</span><div><b>Dress Code</b><br>'+esc(EVENT.dresscode)+'</div></div>'+
-       '<div class="detail-row"><span class="detail-ico">🎁</span><div><b>Cross Kado</b><br>'+esc(EVENT.giftRule)+'</div></div>'+
-     '</div>'+
-     '<div class="qr-wrap">'+
-       '<div class="qr-label sans">🎟️ Tiket & QR Absensi Kehadiran</div>'+
-       '<div id="qr"></div><br>'+
-       '<div class="code">'+esc(slug)+'</div>'+
-     '</div>'+
-   '</div>'+
-   '<div class="card sans guide-card">'+
-     '<div class="guide-title"><b>🎅 Panduan Kehadiran & Acara</b></div>'+
-     '<ul class="how">'+
-       '<li>Tunjukkan <b>QR Code</b> di atas kepada panitia saat tiba di lokasi (boleh disimpan dalam bentuk <i>screenshot</i>).</li>'+
-       '<li>Setelah QR di-scan, nama Anda otomatis terdaftar dalam <b>absensi & undian doorprize</b>.</li>'+
-       '<li>Membawa <b>Cross Kado</b> ? Informasikan kepada panitia saat proses scan untuk mendapatkan nomor tukar kado.</li>'+
-     '</ul>'+
-   '</div>'+
-   '<div style="text-align:center;font-size:12px;color:var(--mute);padding:4px 0 24px">✨ Selamat Menyambut Natal & Tahun Baru ✨</div>';
+   '</article>'+
+   '<ul class="note">'+
+     '<li>Setelah kode dipindai, nama Anda otomatis masuk absensi dan undian doorprize.</li>'+
+     '<li>Membawa kado? Sampaikan ke panitia saat dipindai untuk mendapat nomor tukar kado.</li>'+
+   '</ul>';
 
-  new QRCode($("qr"), {text: slug, width: 190, height: 190, colorDark: "#165b33", colorLight: "#ffffff"});
+  new QRCode($("qr"), {text: slug, width: 132, height: 132, colorDark: "#0f2e24", colorLight: "#ffffff"});
 
-  // Tombol kontrol musik melayang
   var fab = document.createElement("button");
   fab.id = "bgmBtn";
-  fab.className = "bgm-fab sans";
-  fab.textContent = "🔇";
-  fab.title = "Putar musik Natal";
-  fab.onclick = function(){ BGM.toggle(); };
+  fab.className = "bgm-fab";
+  fab.textContent = "Putar musik";
+  fab.onclick = function(){
+    BGM.toggle();
+    fab.textContent = BGM.isPlaying() ? "Matikan musik" : "Putar musik";
+    fab.classList.toggle("playing", BGM.isPlaying());
+  };
   document.body.appendChild(fab);
 
-  // Sampul pembuka agar musik langsung mengalun saat tombol Buka Undangan diklik
   var cov = document.createElement("div");
   cov.id = "cover";
   cov.className = "cover";
-  cov.innerHTML =
-    '<div class="cover-card">'+
-      '<div class="lights">'+bulbs+'</div>'+
-      '<div class="hero-icon">🎄✨</div>'+
-      '<div class="tag sans">Undangan Spesial Natal</div>'+
+  cov.innerHTML = STAR +
+    '<div class="cover-in">'+
+      '<p class="c-tag">Undangan</p>'+
       '<h1>'+esc(EVENT.title)+'</h1>'+
-      '<div class="org-name">'+esc(EVENT.org)+'</div>'+
-      '<div class="divider">★ ❄ ★</div>'+
-      '<div class="guest-box" style="margin-bottom:6px">'+
-        '<div class="to sans">Kepada Yth.</div>'+
-        '<div class="name">'+esc(guestName)+'</div>'+
-      '</div>'+
-      '<button class="cover-btn sans" id="openInv">💌 Buka Undangan</button>'+
-      '<div class="mute sans" style="margin-top:8px;font-size:12px">🎵 </div>'+
+      '<p class="c-org">'+esc(EVENT.org)+'</p>'+
+      '<div class="c-to"><span>Kepada</span><strong>'+esc(guestName)+'</strong></div>'+
+      '<button class="cover-btn" id="openInv">Buka undangan</button>'+
     '</div>';
   document.body.appendChild(cov);
 
   $("openInv").onclick = function(){
     BGM.start();
+    fab.textContent = "Matikan musik";
+    fab.classList.add("playing");
     cov.classList.add("out");
-    setTimeout(function(){ if(cov.parentNode) cov.remove(); }, 460);
+    $("ticket").classList.add("in");
+    setTimeout(function(){ if(cov.parentNode) cov.remove(); }, 520);
   };
 }
+
 
 // ===== Login panitia =====
 function gate(){
   if(!sb){ app.innerHTML = '<div class="card sans">Isi SUPABASE_URL dan SUPABASE_ANON_KEY di index.html.</div>'; return; }
   sb.auth.getSession().then(function(r){
     if(r.data.session) return panel();
-    app.innerHTML = '<div class="card sans" style="max-width:440px;margin-inline:auto"><h2>🎄 Login Panitia</h2><div class="row"><input id="em" type="email" placeholder="Email"></div>'+
+    app.innerHTML = '<div class="card sans" style="max-width:440px;margin-inline:auto"><h2>Login panitia</h2><div class="row"><input id="em" type="email" placeholder="Email"></div>'+
      '<div class="row"><input id="pw" type="password" placeholder="Password"></div><div class="row"><button class="pri" id="login">Masuk</button></div><div id="err" class="mute"></div></div>';
     $("login").onclick = function(){
       $("login").disabled = true;
@@ -1064,7 +611,7 @@ function panel(){
   if(H.tab !== "doorprize" && H.tab !== "kado") exitFS();
   app.innerHTML = '<div class="fs-hide">'+
     '<div class="row" style="margin:0 0 6px;justify-content:space-between">'+
-      '<div><h2>🎄 Panel Panitia</h2><div class="mute sans">'+esc(EVENT.title)+' — '+esc(EVENT.org)+' · <a href="#" id="out" style="color:var(--accent)">keluar</a></div></div>'+
+      '<div><h2>Panel panitia</h2><div class="mute sans">'+esc(EVENT.title)+' — '+esc(EVENT.org)+' · <a href="#" id="out" style="color:var(--accent)">keluar</a></div></div>'+
       '<button id="sndTop" style="flex:none;font-size:13px;padding:8px 12px">'+(H.sound?"🔊 Suara ON":"🔇 Suara OFF")+'</button>'+
     '</div>'+
    '<div class="tabs sans" id="tabs"></div></div><div id="body"></div>';
