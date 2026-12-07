@@ -246,10 +246,18 @@ body.inv-page .wrap{
   border:1px solid rgba(212,175,90,0.28);
   border-radius:14px;padding:10px 13px;
 }
+.ic{
+  width:18px;height:18px;flex:none;display:inline-block;
+  vertical-align:-0.18em;fill:none;stroke:currentColor;
+  stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
+}
+.ic-sm{width:15px;height:15px}
+.ic-lg{width:26px;height:26px;stroke-width:1.65}
 .info-ico{
-  width:34px;height:34px;border-radius:10px;flex:none;
-  background:rgba(212,175,90,0.18);border:1px solid rgba(212,175,90,0.4);
-  display:flex;align-items:center;justify-content:center;font-size:17px;
+  width:36px;height:36px;border-radius:10px;flex:none;
+  background:rgba(212,175,90,0.16);border:1px solid rgba(212,175,90,0.42);
+  color:var(--star);
+  display:flex;align-items:center;justify-content:center;
 }
 .info-row small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--star);font-weight:700}
 .info-row b{display:block;font-size:14.5px;color:#fffdf6;font-weight:600;overflow-wrap:anywhere}
@@ -269,7 +277,11 @@ body.inv-page .wrap{
   border:1px solid rgba(212,175,90,0.38);
   border-radius:16px;padding:14px 10px;
 }
-.gift-box .g-ico{font-size:26px;margin-bottom:4px}
+.gift-box .g-ico{
+  width:42px;height:42px;margin:0 auto 8px;border-radius:12px;
+  background:rgba(212,175,90,0.16);border:1px solid rgba(212,175,90,0.4);
+  color:var(--star);display:flex;align-items:center;justify-content:center;
+}
 .gift-box small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--star);font-weight:700}
 .gift-box strong{display:block;font-size:16px;color:#fffdf6;margin-top:3px;line-height:1.3}
 .gift-tip{
@@ -297,6 +309,7 @@ body.inv-page .wrap{
   margin:6px auto 0;
 }
 .qr-card-title{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
   font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
   color:var(--red);font-weight:700;margin-bottom:8px;
 }
@@ -322,6 +335,7 @@ body.inv-page .wrap{
   min-height:44px;padding:10px 16px;border-radius:99px;font-size:14px;font-weight:700;
   border:1px solid rgba(212,175,90,0.55);
   background:rgba(255,255,255,0.08);color:#fffdf6;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
 }
 .nav-btn.primary{
   flex:1;
@@ -346,6 +360,7 @@ body.inv-page .wrap{
   border:1.5px solid var(--star);
   background:rgba(13,51,36,0.92);color:#fffdf6;font-size:13px;font-weight:700;
   box-shadow:0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(6px);
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
 }
 .bgm-fab.playing{background:var(--star);color:#0d3324}
 
@@ -529,52 +544,82 @@ var SFX = (function(){
   };
 })();
 
-// ===== Musik Latar Undangan (Music Box "Malam Kudus / Silent Night") =====
+// ===== Koleksi Ikon SVG Minimalis (Inline, Tanpa File Eksternal) =====
+var ICONS = {
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>',
+  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23Z"/>',
+  church: '<path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 21V11l6-4 6 4v10"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/><path d="M3 21h18"/>',
+  tag: '<path d="M12 2H2v10l9.29 9.29a2.41 2.41 0 0 0 3.42 0l6.58-6.58a2.41 2.41 0 0 0 0-3.42Z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  ticket: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
+  sparkle: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  mute: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>',
+  arrowR: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  arrowL: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+  replay: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'
+};
+function ic(name, cls){
+  return '<svg class="ic '+(cls||"")+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[name]||"")+'</svg>';
+}
+
+// ===== Musik Latar Undangan (Meriah: "We Wish You a Merry Christmas") =====
 var BGM = (function(){
   var ctx = null, playing = false, timer = null, idx = 0;
-  var beat = 0.62;
+  var beat = 0.36; // Tempo ceria & meriah (~166 BPM, irama 3/4)
   var N = {
-    C3:130.81, F3:174.61, G3:196.00, A3:220.00, B3:246.94,
+    C3:130.81, D3:146.83, E3:164.81, F3:174.61, G3:196.00, A3:220.00, B3:246.94,
     C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, B4:493.88,
-    C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99
+    C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00
   };
+  // [nada melodi, ketukan, nada bas/harmoni opsional]
   var score = [
-    [N.G4,1.5,N.C3],[N.A4,0.5],[N.G4,1],[N.E4,3,N.C3],
-    [N.G4,1.5,N.C3],[N.A4,0.5],[N.G4,1],[N.E4,3,N.C3],
-    [N.D5,2,N.G3],[N.D5,1],[N.B4,3,N.G3],
-    [N.C5,2,N.C3],[N.C5,1],[N.G4,3,N.C3],
-    [N.A4,2,N.F3],[N.A4,1],[N.C5,1.5,N.F3],[N.B4,0.5],[N.A4,1],
-    [N.G4,1.5,N.C3],[N.A4,0.5],[N.G4,1],[N.E4,3,N.C3],
-    [N.A4,2,N.F3],[N.A4,1],[N.C5,1.5,N.F3],[N.B4,0.5],[N.A4,1],
-    [N.G4,1.5,N.C3],[N.A4,0.5],[N.G4,1],[N.E4,3,N.C3],
-    [N.D5,2,N.G3],[N.D5,1],[N.F5,1.5,N.G3],[N.D5,0.5],[N.B4,1],
-    [N.C5,3,N.C3],[N.E5,3,N.C3],
-    [N.C5,1,N.C3],[N.G4,1],[N.E4,1],[N.G4,1.5,N.G3],[N.F4,0.5],[N.D4,1],
-    [N.C4,4.5,N.C3],[0,1.5]
+    [N.G4,1],
+    [N.C5,1,N.C3],[N.C5,0.5],[N.D5,0.5],[N.C5,0.5],[N.B4,0.5],
+    [N.A4,1,N.F3],[N.A4,1],[N.A4,1],
+    [N.D5,1,N.D3],[N.D5,0.5],[N.E5,0.5],[N.D5,0.5],[N.C5,0.5],
+    [N.B4,1,N.G3],[N.G4,1],[N.G4,1],
+    [N.E5,1,N.E3],[N.E5,0.5],[N.F5,0.5],[N.E5,0.5],[N.D5,0.5],
+    [N.C5,1,N.A3],[N.A4,1],[N.G4,0.5],[N.G4,0.5],
+    [N.A4,1,N.F3],[N.D5,1,N.G3],[N.B4,1,N.G3],
+    [N.C5,2,N.C3],[N.G4,1],
+    [N.C5,1,N.C3],[N.C5,1],[N.C5,1],
+    [N.B4,2,N.G3],[N.B4,1],
+    [N.C5,1,N.A3],[N.B4,1],[N.A4,1],
+    [N.G4,2,N.G3],[N.D5,1],
+    [N.E5,1,N.C3],[N.D5,1,N.G3],[N.C5,1,N.A3],
+    [N.G5,1,N.G3],[N.G4,1],[N.G4,0.5],[N.G4,0.5],
+    [N.A4,1,N.F3],[N.D5,1,N.G3],[N.B4,1,N.G3],
+    [N.C5,2,N.C3],[0,1]
   ];
 
-  function playChime(freq, dur, vol){
+  function playBell(freq, dur, vol, bright){
     if(!ctx || !freq) return;
     var t = ctx.currentTime;
     var f = ctx.createBiquadFilter();
     f.type = "lowpass";
-    f.frequency.setValueAtTime(2200, t);
+    f.frequency.setValueAtTime(bright ? 3600 : 1400, t);
 
     var o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
-    o1.type = "sine"; o1.frequency.setValueAtTime(freq, t);
-    o2.type = "triangle"; o2.frequency.setValueAtTime(freq * 2, t);
+    o1.type = bright ? "triangle" : "sine";
+    o1.frequency.setValueAtTime(freq, t);
+    o2.type = "sine";
+    o2.frequency.setValueAtTime(freq * 2, t);
 
     var g2 = ctx.createGain();
-    g2.gain.setValueAtTime(0.18, t);
+    g2.gain.setValueAtTime(bright ? 0.28 : 0.12, t);
 
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0008, t + Math.max(0.45, dur));
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + Math.max(0.28, dur));
 
     o1.connect(f); o2.connect(g2); g2.connect(f);
     f.connect(g); g.connect(ctx.destination);
     o1.start(t); o2.start(t);
-    var stopAt = t + Math.max(0.5, dur) + 0.05;
+    var stopAt = t + Math.max(0.32, dur) + 0.05;
     o1.stop(stopAt); o2.stop(stopAt);
   }
 
@@ -583,34 +628,65 @@ var BGM = (function(){
     var n = score[idx % score.length];
     idx = (idx + 1) % score.length;
     var dur = n[1] * beat;
-    if(n[0]) playChime(n[0], dur * 1.15, 0.085);
-    if(n[2]) playChime(n[2], dur * 1.6, 0.045);
+    if(n[0]) playBell(n[0], dur * 1.1, 0.095, true);
+    if(n[2]) playBell(n[2], dur * 1.7, 0.055, false);
     timer = setTimeout(step, dur * 1000);
   }
 
   function updateBtn(){
     var b = $("bgmBtn");
     if(!b) return;
-    b.textContent = playing ? "🎵 Matikan musik" : "🔇 Putar musik";
+    b.innerHTML = playing ? ic("music","ic-sm") + " Matikan musik" : ic("mute","ic-sm") + " Putar musik";
     b.classList.toggle("playing", playing);
     b.title = playing ? "Matikan musik" : "Putar musik Natal";
+  }
+
+  // --- Musik utama: file MP3 yang di-host bersama index.html ---
+  var MUSIC_SRC = "natal.mp3";
+  var audio = null, useFile = true;
+
+  function startSynth(){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!ctx) ctx = new AC();
+    if(ctx.state === "suspended") ctx.resume().catch(function(){});
+    clearTimeout(timer);
+    step();
+  }
+  // Jika file MP3 tidak ada / gagal dimuat, pakai melodi lonceng sebagai cadangan
+  function fallbackToSynth(){
+    if(!useFile) return;
+    useFile = false;
+    if(audio){ try{ audio.pause(); }catch(e){} }
+    if(playing) startSynth();
   }
 
   return {
     start: function(){
       if(playing) return;
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if(!AC) return;
-      if(!ctx) ctx = new AC();
-      if(ctx.state === "suspended") ctx.resume().catch(function(){});
       playing = true;
       updateBtn();
-      step();
+      if(useFile){
+        if(!audio){
+          audio = new Audio(MUSIC_SRC);
+          audio.loop = true;
+          audio.preload = "auto";
+          audio.addEventListener("error", fallbackToSynth);
+        }
+        var p = audio.play();
+        if(p && p.catch) p.catch(function(err){
+          if(err && err.name === "AbortError") return;
+          fallbackToSynth();
+        });
+      } else {
+        startSynth();
+      }
     },
     stop: function(){
       playing = false;
       clearTimeout(timer);
       timer = null;
+      if(audio){ try{ audio.pause(); }catch(e){} }
       updateBtn();
     },
     toggle: function(){
@@ -736,6 +812,44 @@ function route(){
 }
 window.addEventListener("hashchange", route);
 
+// ===== Tambah ke Kalender (file .ics) =====
+// 18 Des 2026 pukul 17.00 WIB = 10.00 UTC; durasi diasumsikan 2 jam
+function downloadICS(){
+  var lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Persekutuan Doa Elsewedy//Natal 2026//ID",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    "UID:natal-elsewedy-2026-1218@pd-elsewedy",
+    "DTSTAMP:20261207T030000Z",
+    "DTSTART:20261218T100000Z",
+    "DTEND:20261218T120000Z",
+    "SUMMARY:" + EVENT.title + " - " + EVENT.org,
+    "LOCATION:" + EVENT.place,
+    "DESCRIPTION:Tema: " + EVENT.theme + "\\nDress code: " + EVENT.dresscode + "\\nTukar kado: " + EVENT.giftRule + "\\nPelayan Firman: " + EVENT.preacher,
+    "BEGIN:VALARM",
+    "TRIGGER:-P1D",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:Besok: Perayaan Natal Persekutuan Doa Elsewedy",
+    "END:VALARM",
+    "BEGIN:VALARM",
+    "TRIGGER:-PT1H",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:1 jam lagi: Perayaan Natal Persekutuan Doa Elsewedy",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ];
+  var blob = new Blob([lines.join("\r\n")], {type:"text/calendar;charset=utf-8"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = "Natal-Elsewedy-2026.ics";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+
 // ===== Undangan Digital 4 Halaman Bertahap =====
 function invitation(slug){
   var guestName = niceName(slug);
@@ -760,11 +874,11 @@ function invitation(slug){
             '<p class="theme-verse">'+esc(EVENT.verse)+'</p>'+
             '<span class="theme-ref">— '+esc(EVENT.ref)+' —</span>'+
           '</div>'+
-          '<div class="date-pill">📅 '+esc(EVENT.date)+'</div>'+
+          '<div class="date-pill">'+ic('calendar','ic-sm')+' '+esc(EVENT.date)+'</div>'+
           '<div class="guest-strip"><span>Kepada Yth.</span><strong>'+esc(guestName)+'</strong></div>'+
         '</div>'+
         '<div class="slide-nav" style="position:relative;z-index:2">'+
-          '<button class="nav-btn primary" data-go="1" data-play="1">💌 Buka Undangan →</button>'+
+          '<button class="nav-btn primary" data-go="1" data-play="1">'+ic('mail','ic-sm')+' Buka Undangan '+ic('arrowR','ic-sm')+'</button>'+
         '</div>'+
       '</section>'+
 
@@ -777,16 +891,17 @@ function invitation(slug){
           '<h2 style="font-size:25px;color:var(--star);margin-bottom:6px">Mari Rayakan Bersama</h2>'+
           '<p class="invite-lead">Dengan penuh sukacita dan kasih Natal, kami mengundang <b>'+esc(guestName)+'</b> untuk hadir memuji Tuhan dan merayakan kehangatan Natal bersama keluarga besar Persekutuan Doa Elsewedy.</p>'+
           '<div class="info-list">'+
-            '<div class="info-row"><span class="info-ico">📅</span><div><small>Hari &amp; Tanggal</small><b>'+esc(EVENT.date)+'</b></div></div>'+
-            '<div class="info-row"><span class="info-ico">⏰</span><div><small>Waktu</small><b>'+esc(EVENT.time)+'</b></div></div>'+
-            '<div class="info-row"><span class="info-ico">📍</span><div><small>Tempat</small><b>'+esc(EVENT.place)+'</b></div></div>'+
-            '<div class="info-row"><span class="info-ico">👔</span><div><small>Dress Code</small><b>'+esc(EVENT.dresscode)+'</b></div></div>'+
-            '<div class="info-row"><span class="info-ico">⛪</span><div><small>Pelayan Firman</small><b>'+esc(EVENT.preacher)+'</b></div></div>'+
+            '<div class="info-row"><span class="info-ico">'+ic('calendar')+'</span><div><small>Hari &amp; Tanggal</small><b>'+esc(EVENT.date)+'</b></div></div>'+
+            '<div class="info-row"><span class="info-ico">'+ic('clock')+'</span><div><small>Waktu</small><b>'+esc(EVENT.time)+'</b></div></div>'+
+            '<div class="info-row"><span class="info-ico">'+ic('pin')+'</span><div><small>Tempat</small><b>'+esc(EVENT.place)+'</b></div></div>'+
+            '<div class="info-row"><span class="info-ico">'+ic('shirt')+'</span><div><small>Dress Code</small><b>'+esc(EVENT.dresscode)+'</b></div></div>'+
+            '<div class="info-row"><span class="info-ico">'+ic('church')+'</span><div><small>Pelayan Firman</small><b>'+esc(EVENT.preacher)+'</b></div></div>'+
           '</div>'+
+          '<button class="nav-btn" data-cal="1" style="margin:6px auto 0">'+ic('calendar','ic-sm')+' Tambah ke Kalender</button>'+
         '</div>'+
         '<div class="slide-nav" style="position:relative;z-index:2">'+
-          '<button class="nav-btn" data-go="0">← Kembali</button>'+
-          '<button class="nav-btn primary" data-go="2">Info Tukar Kado →</button>'+
+          '<button class="nav-btn" data-go="0">'+ic('arrowL','ic-sm')+' Kembali</button>'+
+          '<button class="nav-btn primary" data-go="2">Info Tukar Kado '+ic('arrowR','ic-sm')+'</button>'+
         '</div>'+
       '</section>'+
 
@@ -799,14 +914,14 @@ function invitation(slug){
           '<h2 style="font-size:27px;color:var(--star);margin-bottom:6px">Tukar Kado Natal</h2>'+
           '<p class="invite-lead" style="margin-bottom:10px">Untuk menambah sukacita kebersamaan, mari ikut serta dalam sesi <b>Tukar Kado (Cross Kado)</b> dengan ketentuan berikut:</p>'+
           '<div class="gift-cards">'+
-            '<div class="gift-box"><div class="g-ico">🏷️</div><small>Harga per Kado</small><strong>'+esc(EVENT.giftPrice)+'</strong></div>'+
-            '<div class="gift-box"><div class="g-ico">📦</div><small>Bungkus Kado</small><strong>'+esc(EVENT.giftWrap)+'</strong></div>'+
+            '<div class="gift-box"><div class="g-ico">'+ic('tag','ic-lg')+'</div><small>Harga per Kado</small><strong>'+esc(EVENT.giftPrice)+'</strong></div>'+
+            '<div class="gift-box"><div class="g-ico">'+ic('gift','ic-lg')+'</div><small>Bungkus Kado</small><strong>'+esc(EVENT.giftWrap)+'</strong></div>'+
           '</div>'+
-          '<div class="gift-tip">✨ <b>Catatan:</b> Saat tiba dan scan QR di meja registrasi, sampaikan kepada panitia jika Anda membawa kado agar langsung mendapat nomor undian <i>Cross Kado</i>.</div>'+
+          '<div class="gift-tip">'+ic('sparkle','ic-sm')+' <b>Catatan:</b> Saat tiba dan scan QR di meja registrasi, sampaikan kepada panitia jika Anda membawa kado agar langsung mendapat nomor undian <i>Cross Kado</i>.</div>'+
         '</div>'+
         '<div class="slide-nav" style="position:relative;z-index:2">'+
-          '<button class="nav-btn" data-go="1">← Kembali</button>'+
-          '<button class="nav-btn primary" data-go="3">Tiket &amp; QR Code →</button>'+
+          '<button class="nav-btn" data-go="1">'+ic('arrowL','ic-sm')+' Kembali</button>'+
+          '<button class="nav-btn primary" data-go="3">Tiket &amp; QR Code '+ic('arrowR','ic-sm')+'</button>'+
         '</div>'+
       '</section>'+
 
@@ -819,7 +934,7 @@ function invitation(slug){
           '<h2 class="closing-title">Sampai Berjumpa!</h2>'+
           '<p class="closing-msg">“Kiranya kasih karunia Natal menyertai kita semua dan membawa damai sejahtera di tengah kehidupan kita.”</p>'+
           '<div class="qr-card">'+
-            '<div class="qr-card-title">🎟️ QR Code Absensi, Cross Kado &amp; Doorprize</div>'+
+            '<div class="qr-card-title">'+ic('ticket','ic-sm')+' QR Code Absensi, Cross Kado &amp; Doorprize</div>'+
             '<div id="qr"></div>'+
             '<div class="qr-name">'+esc(guestName)+'</div>'+
             '<span class="qr-code">'+esc(slug)+'</span>'+
@@ -827,8 +942,8 @@ function invitation(slug){
           '</div>'+
         '</div>'+
         '<div class="slide-nav" style="position:relative;z-index:2">'+
-          '<button class="nav-btn" data-go="2">← Kembali</button>'+
-          '<button class="nav-btn" data-go="0">↺ Awal</button>'+
+          '<button class="nav-btn" data-go="2">'+ic('arrowL','ic-sm')+' Kembali</button>'+
+          '<button class="nav-btn" data-go="0">'+ic('replay','ic-sm')+' Awal</button>'+
         '</div>'+
       '</section>'+
 
@@ -854,6 +969,7 @@ function invitation(slug){
   }
 
   app.onclick = function(e){
+    if(e.target.closest("[data-cal]")){ downloadICS(); return; }
     var btn = e.target.closest("[data-go]");
     if(!btn) return;
     goPage(parseInt(btn.dataset.go, 10), btn.dataset.play === "1");
@@ -879,7 +995,7 @@ function invitation(slug){
   var fab = document.createElement("button");
   fab.id = "bgmBtn";
   fab.className = "bgm-fab sans";
-  fab.textContent = "🔇 Putar musik";
+  fab.innerHTML = ic("mute","ic-sm") + " Putar musik";
   fab.title = "Putar musik Natal";
   fab.onclick = function(){ BGM.toggle(); };
   document.body.appendChild(fab);
@@ -960,22 +1076,25 @@ function panel(){
 
 // ===== Daftar tamu & kirim WhatsApp (Fonnte) =====
 var TPL = function(){
-  return "🎄✨ *UNDANGAN PERAYAAN NATAL* ✨🎄\n" +
+  return "🎄✨ *UNDANGAN " + EVENT.title + "* ✨🎄\n" +
     "_" + EVENT.org + "_\n\n" +
     "Shalom *{name}*,\n\n" +
-    "Dengan penuh sukacita dan kasih Natal, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam *" + EVENT.title + "*:\n" +
-    "✨ Tema: _“" + EVENT.theme + "” (" + EVENT.ref + ")_\n\n" +
-    "🗓️ *Hari/Tanggal:* " + EVENT.date + "\n" +
+    "Dengan penuh sukacita dan kasih Natal, kami mengundang Bapak/Ibu/Saudara/i untuk hadir merayakan *" + EVENT.title + "* bersama keluarga besar Persekutuan Doa Elsewedy.\n\n" +
+    "🌟 *Tema:* “" + EVENT.theme + "”\n" +
+    "_" + EVENT.verse + "_ (" + EVENT.ref + ")\n\n" +
+    "📅 *Hari/Tanggal:* " + EVENT.date + "\n" +
     "⏰ *Waktu:* " + EVENT.time + "\n" +
     "📍 *Tempat:* " + EVENT.place + "\n" +
-    "👔 *Dress Code:* " + EVENT.dresscode + "\n\n" +
-    "✨ *Rangkaian Acara:*\n" +
-    "⛪ Ibadah Natal dipimpin oleh " + EVENT.preacher + "\n" +
-    "🎁 Undian Doorprize (otomatis untuk seluruh tamu yang hadir)\n" +
-    "🎅 Cross Kado / Tukar Kado (" + EVENT.giftRule + ")\n\n" +
-    "🎟️ *Buka Kartu Undangan & QR Absensi Anda di sini:*\n" +
+    "👔 *Dress Code:* " + EVENT.dresscode + "\n" +
+    "⛪ *Pelayan Firman:* " + EVENT.preacher + "\n\n" +
+    "🎁 *Info Tukar Kado (Cross Kado):*\n" +
+    "• Harga per kado: *" + EVENT.giftPrice + "*\n" +
+    "• Bungkus: *" + EVENT.giftWrap + "*\n" +
+    "• Tersedia juga undian *Doorprize* bagi seluruh tamu yang hadir!\n\n" +
+    "🎟️ *Buka Undangan Digital & QR Code Anda di sini:*\n" +
     "{var1}\n\n" +
-    "Mohon tunjukkan QR Code pada tautan di atas kepada panitia saat tiba di lokasi. Kiranya kasih karunia Natal menyertai kita semua. 🙏🌟";
+    "Mohon tunjukkan QR Code pada halaman terakhir undangan kepada panitia saat tiba (boleh disimpan sebagai _screenshot_) untuk absensi serta undian Cross Kado & Doorprize.\n\n" +
+    "Sampai berjumpa! Kiranya kasih karunia Natal menyertai kita semua. 🙏✨";
 };
 var msgFor = function(n, link){ return TPL().replace("{name}", n).replace("{var1}", link); };
 var normPhone = function(p){ p = String(p||"").replace(/\D/g,""); if(!p) return ""; if(p.indexOf("62")===0) return "0"+p.slice(2); return p.charAt(0)==="0" ? p : "0"+p; };
