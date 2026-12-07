@@ -1878,8 +1878,11 @@ function tabDoor(){
             H.lastWin = null;
             SFX.err();
             if($("pick")) $("pick").textContent = "Gagal menyimpan pemenang: " + r.error.message;
+            H.busy = false;
+            return;
           }
-          setTimeout(function(){ H.busy = false; load(); }, 3500);
+          w.won = won.length + 1;
+          setTimeout(function(){ H.busy = false; updateTopStats(); tabDoor(); }, 500);
         });
       }
     }
