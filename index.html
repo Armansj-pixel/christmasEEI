@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Undangan Natal Persekutuan Doa Elsewedy 2026</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+/* ===== Token ===== */
+:root{
+  --bg:#eef1ec;
+  --surf:#ffffff;
+  --ink:#14231c;
+  --mute:#5b6a61;
+  --accent:#b3242b;
+  --green:#0f3a29;
+  --green-deep:#0a271c;
+  --green-mid:#154d36;
+  --green-soft:#e8f2ec;
+  --line:#d5ddd4;
+  --gold:#c9a24e;
+  --gold-soft:#f5e4b3;
+  --gold-light:#f7f2e3;
+  --paper:#fdfaf2;
+  --red:#9b1e25;
+  --star:#f0d283;
+  --shadow:0 6px 22px rgba(15,40,28,0.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c1511;
+    --surf:#14201a;
+    --ink:#eceee8;
+    --mute:#93a399;
+    --accent:#e0555c;
+    --green:#2f7a5c;
+    --green-soft:#1a2d24;
+    --line:#26382f;
+    --gold:#e2bf69;
+    --gold-light:#1c2921;
+    --shadow:0 8px 24px rgba(0,0,0,0.28);
+    color-scheme:dark;
+  }
+}
+
+/* ===== Dasar ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;min-height:100dvh;overflow-x:hidden;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+h1,h2,h3{margin:0 0 6px;font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.18}
+h2{font-size:22px}
+.sans{font-family:inherit}
+.wrap{width:100%;max-width:960px;margin:0 auto;padding:clamp(12px,3vw,24px) clamp(12px,3vw,24px) 52px;position:relative;z-index:2}
+.mute{color:var(--mute);font-size:13px}
+.hide{display:none!important}
+
+/* ===== Latar Hijau Natal Khusus Halaman Undangan ===== */
+body.inv-page{
+  background:
+    radial-gradient(circle at 18% 12%, rgba(212,175,90,0.20), transparent 42%),
+    radial-gradient(circle at 85% 82%, rgba(155,30,37,0.22), transparent 45%),
+    linear-gradient(165deg, #134732 0%, #0d3324 48%, #082016 100%);
+  color:#f7f3e8;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+body.inv-page .wrap{
+  max-width:480px;
+  padding:max(14px,env(safe-area-inset-top)) 14px max(74px,env(safe-area-inset-bottom));
+}
+
+/* Efek Salju & Kilau Halus */
+.snow-wrap{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.flake{
+  position:absolute;top:-24px;color:var(--gold-soft);opacity:.42;user-select:none;
+  will-change:transform;animation:fall linear infinite;
+}
+@keyframes fall{
+  0%{transform:translateY(-24px) rotate(0deg)}
+  100%{transform:translateY(105vh) rotate(360deg)}
+}
+
+/* ===== Untaian Lampu Natal ===== */
+.lights{
+  position:absolute;top:0;left:0;right:0;height:26px;
+  display:flex;justify-content:space-around;align-items:flex-start;
+  padding:0 14px;pointer-events:none;z-index:4;
+}
+.lights::before{
+  content:"";position:absolute;top:-8px;left:0;right:0;height:16px;
+  border-bottom:1.5px solid rgba(240,210,131,0.45);border-radius:50%;
+}
+.bulb{
+  width:8px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+  margin-top:6px;will-change:opacity,transform;
+  animation:glow 1.9s infinite alternate;
+}
+.bulb:nth-child(4n+1){background:#ff5964;box-shadow:0 0 10px #ff5964;animation-delay:0s}
+.bulb:nth-child(4n+2){background:#ffd166;box-shadow:0 0 10px #ffd166;animation-delay:.45s}
+.bulb:nth-child(4n+3){background:#4ade80;box-shadow:0 0 10px #4ade80;animation-delay:.9s}
+.bulb:nth-child(4n+4){background:#fff3c4;box-shadow:0 0 10px #fff3c4;animation-delay:1.35s}
+@keyframes glow{
+  0%{opacity:.45;transform:scale(.9)}
+  100%{opacity:1;transform:scale(1.12)}
+}
+
+/* ===== Kartu Undangan Bertahap (4 Halaman) ===== */
+.deck{position:relative}
+.slide{
+  display:none;
+  position:relative;
+  overflow:hidden;
+  border-radius:22px;
+  border:1.5px solid rgba(212,175,90,0.65);
+  background:
+    radial-gradient(circle at top center, rgba(212,175,90,0.16), transparent 58%),
+    radial-gradient(circle at bottom right, rgba(155,30,37,0.18), transparent 55%),
+    linear-gradient(180deg, #124430 0%, #0d3223 100%);
+  box-shadow:0 18px 46px rgba(0,0,0,0.38), inset 0 0 0 1px rgba(255,255,255,0.06);
+  padding:34px 22px 24px;
+  min-height:520px;
+  flex-direction:column;
+  justify-content:space-between;
+  text-align:center;
+}
+.slide::before{
+  content:"";position:absolute;inset:8px;border:1px dashed rgba(212,175,90,0.42);
+  border-radius:15px;pointer-events:none;
+}
+.slide.active{
+  display:flex;
+  animation:slideIn .42s cubic-bezier(.22,.72,.24,1);
+}
+@keyframes slideIn{
+  from{opacity:0;transform:translateY(12px) scale(.985)}
+  to{opacity:1;transform:none}
+}
+
+.orn-bg{position:absolute;pointer-events:none;opacity:.16;color:var(--star)}
+.orn-tr{top:-28px;right:-28px;width:170px;height:170px}
+.orn-bl{bottom:-24px;left:-24px;width:150px;height:150px}
+
+.page-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  margin:0 auto 10px;
+  padding:4px 13px;border-radius:99px;
+  background:rgba(212,175,90,0.16);
+  border:1px solid rgba(212,175,90,0.45);
+  color:var(--star);font-size:11px;font-weight:700;
+  letter-spacing:.16em;text-transform:uppercase;
+}
+.org-title{
+  font-size:13.5px;font-weight:600;letter-spacing:.04em;
+  color:var(--gold-soft);margin:0 0 8px;
+}
+.main-title{
+  font-family:"Young Serif",Georgia,serif;
+  font-size:clamp(30px, 8.5vw, 40px);
+  line-height:1.12;color:#fffdf6;
+  text-shadow:0 3px 14px rgba(0,0,0,0.3);
+  margin:4px 0 10px;letter-spacing:.02em;
+}
+.theme-box{
+  background:rgba(8,28,19,0.52);
+  border:1px solid rgba(212,175,90,0.42);
+  border-radius:16px;padding:14px 16px;margin:10px 0 14px;
+}
+.theme-label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--star);font-weight:700}
+.theme-name{font-family:"Young Serif",Georgia,serif;font-size:clamp(20px, 5.5vw, 24px);color:#fff8e6;margin:4px 0 6px}
+.theme-verse{margin:0;font-style:italic;font-size:13.5px;color:rgba(247,243,232,0.88);line-height:1.5}
+.theme-ref{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;font-weight:700;color:var(--star)}
+.date-pill{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg, var(--red), #7a151b);
+  border:1px solid rgba(240,210,131,0.55);color:#fff8ea;
+  padding:9px 18px;border-radius:99px;font-size:14px;font-weight:700;
+  box-shadow:0 6px 18px rgba(0,0,0,0.22);
+}
+.guest-strip{
+  margin:14px 0 6px;padding:10px 14px;border-radius:14px;
+  background:rgba(255,255,255,0.06);border:1px solid rgba(240,210,131,0.28);
+}
+.guest-strip span{display:block;font-size:11.5px;color:rgba(247,243,232,0.72);letter-spacing:.08em;text-transform:uppercase}
+.guest-strip strong{
+  display:block;font-family:"Young Serif",Georgia,serif;font-weight:400;
+  font-size:clamp(20px, 5.8vw, 25px);color:var(--star);margin-top:2px;overflow-wrap:anywhere;
+}
+.invite-lead{font-size:14px;color:rgba(247,243,232,0.92);margin:6px auto 14px;max-width:380px;line-height:1.58}
+.info-list{display:grid;gap:8px;text-align:left;margin:6px 0 10px}
+.info-row{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(8,28,19,0.5);border:1px solid rgba(212,175,90,0.28);
+  border-radius:14px;padding:10px 13px;
+}
+.ic{
+  width:18px;height:18px;flex:none;display:inline-block;
+  vertical-align:-0.18em;fill:none;stroke:currentColor;
+  stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
+}
+.ic-sm{width:15px;height:15px}
+.ic-lg{width:26px;height:26px;stroke-width:1.65}
+.info-ico{
+  width:36px;height:36px;border-radius:10px;flex:none;
+  background:rgba(212,175,90,0.16);border:1px solid rgba(212,175,90,0.42);
+  color:var(--star);display:flex;align-items:center;justify-content:center;
+}
+.info-row small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--star);font-weight:700}
+.info-row b{display:block;font-size:14.5px;color:#fffdf6;font-weight:600;overflow-wrap:anywhere}
+
+.gift-hero{
+  width:118px;height:118px;margin:4px auto 10px;
+  display:flex;align-items:center;justify-content:center;border-radius:50%;
+  background:radial-gradient(circle, rgba(212,175,90,0.24), rgba(8,28,19,0.45));
+  border:1.5px solid rgba(212,175,90,0.5);box-shadow:0 10px 26px rgba(0,0,0,0.22);
+}
+.gift-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.gift-box{
+  background:rgba(8,28,19,0.55);border:1px solid rgba(212,175,90,0.38);
+  border-radius:16px;padding:14px 10px;
+}
+.gift-box .g-ico{
+  width:42px;height:42px;margin:0 auto 8px;border-radius:12px;
+  background:rgba(212,175,90,0.16);border:1px solid rgba(212,175,90,0.4);
+  color:var(--star);display:flex;align-items:center;justify-content:center;
+}
+.gift-box small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--star);font-weight:700}
+.gift-box strong{display:block;font-size:16px;color:#fffdf6;margin-top:3px;line-height:1.3}
+.gift-tip{
+  font-size:13px;color:rgba(247,243,232,0.84);
+  background:rgba(155,30,37,0.28);border:1px solid rgba(240,210,131,0.35);
+  border-radius:12px;padding:10px 14px;margin-top:6px;
+}
+.closing-title{font-family:"Young Serif",Georgia,serif;font-size:clamp(26px, 7vw, 33px);color:var(--star);margin:4px 0 6px}
+.closing-msg{font-size:14.5px;font-style:italic;color:rgba(247,243,232,0.92);margin:0 auto 14px;max-width:350px}
+.qr-card{
+  background:var(--paper);color:#14231c;border-radius:16px;padding:16px 14px 14px;
+  border:2px solid var(--gold);box-shadow:0 10px 28px rgba(0,0,0,0.26);margin:6px auto 0;
+}
+.qr-card-title{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--red);font-weight:700;margin-bottom:8px;
+}
+#qr{display:inline-block;background:#fff;padding:10px;border-radius:12px;border:1px solid #d9dfd6;line-height:0}
+#qr img,#qr canvas{max-width:100%;height:auto!important;display:block}
+.qr-name{font-family:"Young Serif",Georgia,serif;font-size:18px;color:#0d3324;margin:8px 0 2px}
+.qr-code{
+  display:inline-block;font-family:ui-monospace,monospace;font-size:12px;
+  background:#e8ece6;color:#14231c;padding:2px 10px;border-radius:99px;
+}
+.qr-hint{font-size:12px;color:#54645a;margin:8px 0 0;line-height:1.45}
+
+.slide-nav{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:16px;padding-top:12px;border-top:1px dashed rgba(212,175,90,0.32);
+}
+.nav-btn{
+  min-height:44px;padding:10px 16px;border-radius:99px;font-size:14px;font-weight:700;
+  border:1px solid rgba(212,175,90,0.55);background:rgba(255,255,255,0.08);
+  color:#fffdf6;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+.nav-btn.primary{
+  flex:1;background:linear-gradient(135deg, #c9333b, #941920);
+  border-color:var(--star);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,0.25);
+}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.dot{
+  width:9px;height:9px;min-height:9px;padding:0;border-radius:99px;border:0;
+  background:rgba(240,210,131,0.32);cursor:pointer;transition:width .25s, background .25s;
+}
+.dot.on{width:26px;background:var(--star)}
+
+.bgm-fab{
+  position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:65;
+  min-height:42px;padding:0 15px;border-radius:99px;border:1.5px solid var(--star);
+  background:rgba(13,51,36,0.92);color:#fffdf6;font-size:13px;font-weight:700;
+  box-shadow:0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(6px);
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+.bgm-fab.playing{background:var(--star);color:#0d3324}
+
+/* ===== Dashboard Panitia (Refined) ===== */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  flex-wrap:wrap;margin-bottom:14px;
+}
+.topbar-left{min-width:0}
+.topbar-right{display:flex;align-items:center;gap:8px;flex:none}
+.role-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  padding:3px 10px;border-radius:99px;vertical-align:middle;margin-left:6px;
+}
+.role-admin{background:var(--green-soft);color:var(--green);border:1px solid rgba(15,58,41,0.22)}
+.role-scan{background:var(--gold-light);color:#8a6212;border:1px solid rgba(201,162,78,0.45)}
+@media (prefers-color-scheme:dark){
+  .role-scan{color:var(--gold)}
+}
+
+.card{
+  background:var(--surf);border:1px solid var(--line);border-radius:16px;
+  padding:clamp(16px,2.5vw,22px);margin-bottom:14px;min-width:0;box-shadow:var(--shadow);
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  flex-wrap:wrap;margin-bottom:10px;
+}
+.card-title{
+  display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:var(--ink);
+}
+button,input,textarea{font:inherit;font-size:16px}
+button{
+  min-height:44px;padding:10px 15px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surf);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:background .15s,border-color .15s,transform .1s;
+}
+button:active{transform:scale(.98)}
+button.on,button.pri{background:var(--green);color:#fff;border-color:var(--green)}
+button.red{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.soft{background:var(--bg);border-color:var(--line)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,textarea{
+  width:100%;min-width:0;padding:11px 13px;border:1px solid var(--line);
+  border-radius:10px;background:var(--bg);color:var(--ink);
+}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+
+/* KPI Stats */
+.stats-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px;
+}
+.stat-box{
+  background:var(--surf);border:1px solid var(--line);border-radius:14px;
+  padding:12px 10px;text-align:center;box-shadow:var(--shadow);
+}
+.stat-box b{
+  display:block;font-family:"Young Serif",Georgia,serif;font-weight:400;
+  font-size:26px;line-height:1.1;color:var(--green);
+}
+.stat-box span{font-size:12px;color:var(--mute);font-weight:500}
+
+/* Navigasi Tab */
+.tabs{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+  margin-bottom:16px;background:var(--surf);padding:6px;border-radius:14px;
+  border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.tabs button{border:0;background:transparent;min-height:42px;padding:8px 6px;border-radius:10px}
+.tabs button.on{background:var(--green);color:#fff}
+
+/* Filter Chips */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{
+  min-height:34px;padding:5px 12px;border-radius:99px;font-size:12.5px;
+  background:var(--bg);border:1px solid var(--line);color:var(--mute);font-weight:600;
+}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+
+/* Status Badges */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;
+  padding:2px 8px;border-radius:99px;white-space:nowrap;
+}
+.b-ok{background:var(--green-soft);color:var(--green)}
+.b-warn{background:var(--gold-light);color:#8a6212}
+.b-mute{background:var(--bg);color:var(--mute)}
+.b-red{background:rgba(179,36,43,0.12);color:var(--accent)}
+
+/* Daftar Tamu & Hasil Pencarian Manual */
+.item{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;
+}
+.item:last-child{border:0}
+.item-info{min-width:0;flex:1;overflow-wrap:anywhere}
+.item-name{font-weight:600;color:var(--ink)}
+.item-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:12.5px;color:var(--mute)}
+.item .btns{display:flex;gap:6px;flex:none;flex-wrap:wrap}
+.item button{min-height:36px;padding:6px 10px;font-size:12.5px}
+
+/* Scan & Manual Grid */
+.scan-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:820px){
+  .scan-grid{grid-template-columns:1fr 1fr;align-items:start}
+}
+#reader{width:100%;max-width:100%;border-radius:12px;overflow:hidden;background:#0c1511}
+#reader video{max-width:100%!important;object-fit:cover}
+.res{
+  padding:14px;border-radius:12px;background:var(--bg);margin-top:12px;
+  line-height:1.55;overflow-wrap:anywhere;border:1px solid var(--line);
+}
+.res.ok{border-color:var(--green);background:var(--green-soft)}
+.res.err{border-color:var(--accent);background:rgba(179,36,43,0.08)}
+.search-box{position:relative}
+.search-box .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.search-box input{padding-left:38px}
+.manual-list{max-height:380px;overflow-y:auto;margin-top:8px}
+
+/* Roda Undian & Tukar Kado */
+.big{font-family:"Young Serif",Georgia,serif;font-size:26px;text-align:center;color:var(--accent);margin:12px 0;min-height:36px}
+.wheel-box{position:relative;width:min(82vw,370px);aspect-ratio:1;margin:16px auto 10px}
+.wheel-ptr{
+  position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:5;width:0;height:0;
+  border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid var(--accent);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));
+}
+#wheel{width:100%;height:100%;border-radius:50%;border:4px solid var(--gold);display:block}
+.stage{text-align:center;background:var(--gold-light);border:1.5px dashed var(--gold);border-radius:14px;padding:22px 14px;margin:12px 0;overflow-wrap:anywhere}
+.stage-name{font-family:"Young Serif",Georgia,serif;font-size:clamp(22px,5vw,40px);color:var(--ink);margin:6px 0}
+.stage-no{font-family:"Young Serif",Georgia,serif;font-size:38px;color:var(--accent);margin:8px 0}
+
+body.fs-mode{
+  display:flex;align-items:center;justify-content:center;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+body.fs-mode .wrap{max-width:760px;padding:0}
+body.fs-mode .fs-hide{display:none!important}
+body.fs-mode .fs-main{border:2px solid var(--gold);padding:28px 24px;margin:0}
+body.fs-mode .wheel-box{width:min(62vh,450px,78vw)}
+body.fs-mode .big{font-size:38px}
+body.fs-mode .stage{padding:36px 24px}
+body.fs-mode .stage-name{font-size:clamp(28px,6vw,48px)}
+body.fs-mode .stage-no{font-size:60px}
+body.fs-mode button{font-size:17px;padding:14px 22px}
+.fs-tools{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:60;display:flex;gap:8px}
+.fs-banner{display:none;text-align:center;margin-bottom:12px}
+body.fs-mode .fs-banner{display:block}
+.fs-banner h2{font-size:24px;margin:0}
+
+@media (max-width:520px){
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:380px){
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .item{flex-direction:column;align-items:flex-start}
+  .item .btns{width:100%}.item .btns button{flex:1}
+  .gift-cards{grid-template-columns:1fr}
+  .slide{padding:30px 16px 20px;min-height:480px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .snow-wrap{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="snow-wrap" id="snow"></div>
+<div class="wrap" id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ===== KONFIGURASI =====
+var SUPABASE_URL = "https://unidbezguipmnyqyefct.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_s5RgopUgpyazva2qSyyptQ_pas6yMxl";
+var EVENT = {
+  org: "Persekutuan Doa Elsewedy Electric Indonesia",
+  title: "PERAYAAN NATAL 2026",
+  theme: "Terang di Tengah Kegelapan",
+  verse: "“Terang itu bercahaya di dalam kegelapan dan kegelapan itu tidak menguasainya.”",
+  ref: "Yohanes 1:5",
+  date: "Jumat, 18 Desember 2026",
+  time: "Pukul 17.00 WIB",
+  place: "Ruang Salak",
+  dresscode: "Hijau, Merah, atau kombinasi Hijau–Merah",
+  giftPrice: "Rp35.000",
+  giftWrap: "Kertas Roti / Sampul Coklat",
+  giftRule: "Dibungkus kertas roti (sampul coklat), harga Rp35.000",
+  preacher: "Pdt. Debora Rachelina S. Simanjuntak"
+};
+// =======================
+var app = document.getElementById("app");
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+var slugify = function(n){ return String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); };
+// Memisahkan nama-slug dan kode acak (contoh: "budi-santoso.7k9m2" -> base: "budi-santoso")
+var baseSlug = function(raw){ return String(raw||"").split(".")[0]; };
+var hasToken = function(id){ return /\.[a-z0-9]{4,}$/i.test(String(id||"")); };
+var cleanTicket = function(raw){
+  var s = String(raw||"").trim().split("#").pop().trim().toLowerCase();
+  return s.replace(/[^a-z0-9.-]+/g, "").replace(/^\.+|\.+$/g, "");
+};
+// ===== Generator Acak Kriptografis (CSPRNG + Rejection Sampling, Tanpa Bias) =====
+function cryptoRandInt(max){
+  if(max <= 1) return 0;
+  if(window.crypto && window.crypto.getRandomValues){
+    var buf = new Uint32Array(1);
+    var limit = Math.floor(0x100000000 / max) * max;
+    var val;
+    do {
+      window.crypto.getRandomValues(buf);
+      val = buf[0];
+    } while(val >= limit);
+    return val % max;
+  }
+  return Math.floor(Math.random() * max);
+}
+function cryptoRandFloat(){
+  if(window.crypto && window.crypto.getRandomValues){
+    var buf = new Uint32Array(1);
+    window.crypto.getRandomValues(buf);
+    return buf[0] / 0x100000000;
+  }
+  return Math.random();
+}
+var genCode = function(len){
+  var chars = "abcdefghjkmnpqrstuvwxyz23456789", out = "";
+  for(var i=0;i<(len||5);i++) out += chars.charAt(cryptoRandInt(chars.length));
+  return out;
+};
+var niceName = function(s){
+  return baseSlug(s).split("-").filter(Boolean).map(function(w){
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }).join(" ");
+};
+
+// ===== Penyimpanan Lokal Progres Tukar Kado & Suara =====
+var K_REV = "natal_kado_rev_v1", K_CUR = "natal_kado_cur_v1", K_SND = "natal_sfx_v1";
+function readJSON(k, fb){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
+function saveKadoState(){
+  try{
+    localStorage.setItem(K_REV, JSON.stringify(H.rev));
+    if(H.curKado) localStorage.setItem(K_CUR, H.curKado); else localStorage.removeItem(K_CUR);
+  }catch(e){}
+}
+
+var sb = null;
+var H = {
+  rows:[], tamu:[], tab:"undangan", role:"admin", userEmail:"",
+  scanner:null, scanning:false, last:null,
+  poll:null, busy:false, loading:false,
+  angle:0, lastWin:null,
+  rev: readJSON(K_REV, {}),
+  curKado: (function(){ try{ return localStorage.getItem(K_CUR) || null; }catch(e){ return null; } })(),
+  fs:false,
+  sound: (function(){ try{ return localStorage.getItem(K_SND) !== "0"; }catch(e){ return true; } })(),
+  page: 0,
+  qTamu: "", fTamu: "all",
+  qScan: ""
+};
+try{ sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }catch(e){}
+
+// Deteksi peran akun dari app_metadata / user_metadata Supabase
+function detectRole(user){
+  if(!user) return "admin";
+  var r = (user.app_metadata && user.app_metadata.role) || (user.user_metadata && user.user_metadata.role) || "";
+  if(/^(scan|usher|petugas)$/i.test(String(r))) return "scan";
+  return "admin";
+}
+
+// ===== Efek Suara Panitia (Web Audio API: Tick, Drumroll & Fanfare Meriah) =====
+var SFX = (function(){
+  var ctx = null, noiseBuf = null, drumTimer = null, drumStep = 0;
+
+  function getCtx(){
+    if(!H.sound) return null;
+    if(!ctx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) ctx = new AC();
+    }
+    if(ctx && ctx.state === "suspended") ctx.resume().catch(function(){});
+    return ctx;
+  }
+
+  function getNoise(c){
+    if(noiseBuf && noiseBuf.sampleRate === c.sampleRate) return noiseBuf;
+    var len = c.sampleRate * 1.5;
+    var buf = c.createBuffer(1, len, c.sampleRate);
+    var data = buf.getChannelData(0);
+    for(var i=0;i<len;i++) data[i] = Math.random() * 2 - 1;
+    noiseBuf = buf;
+    return buf;
+  }
+
+  function tone(freq, start, dur, type, vol){
+    var c = getCtx(); if(!c) return;
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || "triangle";
+    o.frequency.setValueAtTime(freq, start);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.linearRampToValueAtTime(vol || 0.14, start + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(start); o.stop(start + dur + 0.02);
+  }
+
+  // Pukulan snare drum tunggal untuk drumroll
+  function snareHit(c, t, accent, gainScale){
+    // Lapisan snare wire (bandpass noise)
+    var src = c.createBufferSource();
+    src.buffer = getNoise(c);
+    var bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(accent ? 2100 : 1750, t);
+    bp.Q.setValueAtTime(0.9, t);
+    var ng = c.createGain();
+    var nv = (accent ? 0.22 : 0.14) * gainScale;
+    ng.gain.setValueAtTime(Math.max(0.001, nv), t);
+    ng.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
+    src.connect(bp); bp.connect(ng); ng.connect(c.destination);
+    src.start(t); src.stop(t + 0.095);
+
+    // Lapisan body drum (membran rendah)
+    var osc = c.createOscillator(), og = c.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(accent ? 195 : 175, t);
+    osc.frequency.exponentialRampToValueAtTime(88, t + 0.06);
+    og.gain.setValueAtTime(Math.max(0.001, (accent ? 0.18 : 0.11) * gainScale), t);
+    og.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+    osc.connect(og); og.connect(c.destination);
+    osc.start(t); osc.stop(t + 0.08);
+  }
+
+  // Suara simbal crash saat pemenang berhenti
+  function cymbal(c, t, dur, vol){
+    var src = c.createBufferSource();
+    src.buffer = getNoise(c);
+    var hp = c.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.setValueAtTime(4800, t);
+    var g = c.createGain();
+    g.gain.setValueAtTime(vol || 0.22, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(hp); hp.connect(g); g.connect(c.destination);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+
+  // Tepuk tangan / sorak meriah halus di belakang fanfare
+  function cheerBurst(c, t){
+    for(var i=0;i<14;i++){
+      var at = t + 0.08 + i * 0.095 + (Math.random() * 0.03);
+      var src = c.createBufferSource();
+      src.buffer = getNoise(c);
+      var bp = c.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(1100 + Math.random() * 1400, at);
+      bp.Q.setValueAtTime(1.4, at);
+      var g = c.createGain();
+      var peak = 0.075 * (1 - i / 18);
+      g.gain.setValueAtTime(0.001, at);
+      g.gain.linearRampToValueAtTime(peak, at + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, at + 0.16);
+      src.connect(bp); bp.connect(g); g.connect(c.destination);
+      src.start(at); src.stop(at + 0.18);
+    }
+  }
+
+  return {
+    tick: function(pitch){
+      var c = getCtx(); if(!c) return;
+      tone(pitch || 720, c.currentTime, 0.038, "triangle", 0.11);
+    },
+    drumStart: function(){
+      this.drumStop();
+      var c = getCtx(); if(!c) return;
+      drumStep = 0;
+      var run = function(){
+        var cx = getCtx();
+        if(!cx){ SFX.drumStop(); return; }
+        // Crescendo bertahap agar makin tegang menjelang berhenti
+        var scale = Math.min(1.35, 0.55 + drumStep * 0.025);
+        var accent = (drumStep % 4 === 0);
+        snareHit(cx, cx.currentTime, accent, scale);
+        drumStep++;
+        // Tempo drumroll makin rapat sedikit demi sedikit (72ms -> 52ms)
+        var nextMs = Math.max(52, 72 - Math.floor(drumStep * 0.5));
+        drumTimer = setTimeout(run, nextMs);
+      };
+      run();
+    },
+    drumStop: function(){
+      if(drumTimer){ clearTimeout(drumTimer); drumTimer = null; }
+      drumStep = 0;
+    },
+    win: function(){
+      this.drumStop();
+      var c = getCtx(); if(!c) return;
+      var t = c.currentTime;
+
+      // 1. Puncak drum + simbal crash meriah
+      snareHit(c, t, true, 1.35);
+      cymbal(c, t, 1.15, 0.24);
+      cymbal(c, t + 0.62, 1.4, 0.20);
+
+      // 2. Melodi Fanfare Kemenangan (Ta-da-da-DAAA! Ta-DAAA!)
+      var lead = [
+        [523.25, 0.00, 0.13, 0.22], // C5
+        [659.25, 0.11, 0.13, 0.22], // E5
+        [783.99, 0.22, 0.14, 0.24], // G5
+        [1046.5, 0.34, 0.26, 0.28], // C6
+        [783.99, 0.50, 0.12, 0.22], // G5
+        [1046.5, 0.62, 0.95, 0.30]  // C6 panjang
+      ];
+      lead.forEach(function(n){
+        tone(n[0], t + n[1], n[2], "sawtooth", n[3] * 0.42);
+        tone(n[0], t + n[1], n[2], "triangle", n[3] * 0.78);
+      });
+
+      // 3. Harmoni akor megah (C mayor)
+      [261.63, 329.63, 392.00, 523.25, 659.25].forEach(function(freq){
+        tone(freq, t + 0.62, 1.05, "triangle", 0.11);
+      });
+
+      // 4. Kilau lonceng Natal naik (glockenspiel sparkle)
+      var bells = [1046.5, 1318.5, 1567.98, 2093.0, 2637.02];
+      bells.forEach(function(freq, i){
+        tone(freq, t + 0.66 + i * 0.075, 0.45, "sine", 0.09);
+      });
+
+      // 5. Efek sorak / tepuk tangan meriah
+      cheerBurst(c, t + 0.25);
+    },
+    ok: function(){
+      var c = getCtx(); if(!c) return;
+      var t = c.currentTime;
+      tone(660, t, 0.09, "sine", 0.14);
+      tone(990, t + 0.09, 0.14, "sine", 0.14);
+    },
+    err: function(){
+      var c = getCtx(); if(!c) return;
+      var t = c.currentTime;
+      tone(220, t, 0.16, "sawtooth", 0.12);
+      tone(170, t + 0.14, 0.2, "sawtooth", 0.12);
+    }
+  };
+})();
+
+// ===== Koleksi Ikon SVG Minimalis (Inline) =====
+var ICONS = {
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>',
+  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23Z"/>',
+  church: '<path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 21V11l6-4 6 4v10"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/><path d="M3 21h18"/>',
+  tag: '<path d="M12 2H2v10l9.29 9.29a2.41 2.41 0 0 0 3.42 0l6.58-6.58a2.41 2.41 0 0 0 0-3.42Z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  ticket: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
+  sparkle: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  mute: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>',
+  vol: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+  arrowR: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  arrowL: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+  replay: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  fs: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
+};
+function ic(name, cls){
+  return '<svg class="ic '+(cls||"")+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[name]||"")+'</svg>';
+}
+
+// ===== Musik Latar Undangan (MP3 natal.mp3 + cadangan melodi lonceng) =====
+var BGM = (function(){
+  var ctx = null, playing = false, timer = null, idx = 0;
+  var beat = 0.36;
+  var N = {
+    C3:130.81, D3:146.83, E3:164.81, F3:174.61, G3:196.00, A3:220.00, B3:246.94,
+    C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, B4:493.88,
+    C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00
+  };
+  var score = [
+    [N.G4,1],
+    [N.C5,1,N.C3],[N.C5,0.5],[N.D5,0.5],[N.C5,0.5],[N.B4,0.5],
+    [N.A4,1,N.F3],[N.A4,1],[N.A4,1],
+    [N.D5,1,N.D3],[N.D5,0.5],[N.E5,0.5],[N.D5,0.5],[N.C5,0.5],
+    [N.B4,1,N.G3],[N.G4,1],[N.G4,1],
+    [N.E5,1,N.E3],[N.E5,0.5],[N.F5,0.5],[N.E5,0.5],[N.D5,0.5],
+    [N.C5,1,N.A3],[N.A4,1],[N.G4,0.5],[N.G4,0.5],
+    [N.A4,1,N.F3],[N.D5,1,N.G3],[N.B4,1,N.G3],
+    [N.C5,2,N.C3],[N.G4,1],
+    [N.C5,1,N.C3],[N.C5,1],[N.C5,1],
+    [N.B4,2,N.G3],[N.B4,1],
+    [N.C5,1,N.A3],[N.B4,1],[N.A4,1],
+    [N.G4,2,N.G3],[N.D5,1],
+    [N.E5,1,N.C3],[N.D5,1,N.G3],[N.C5,1,N.A3],
+    [N.G5,1,N.G3],[N.G4,1],[N.G4,0.5],[N.G4,0.5],
+    [N.A4,1,N.F3],[N.D5,1,N.G3],[N.B4,1,N.G3],
+    [N.C5,2,N.C3],[0,1]
+  ];
+
+  function playBell(freq, dur, vol, bright){
+    if(!ctx || !freq) return;
+    var t = ctx.currentTime;
+    var f = ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(bright ? 3600 : 1400, t);
+    var o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+    o1.type = bright ? "triangle" : "sine"; o1.frequency.setValueAtTime(freq, t);
+    o2.type = "sine"; o2.frequency.setValueAtTime(freq * 2, t);
+    var g2 = ctx.createGain(); g2.gain.setValueAtTime(bright ? 0.28 : 0.12, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + Math.max(0.28, dur));
+    o1.connect(f); o2.connect(g2); g2.connect(f);
+    f.connect(g); g.connect(ctx.destination);
+    o1.start(t); o2.start(t);
+    var stopAt = t + Math.max(0.32, dur) + 0.05;
+    o1.stop(stopAt); o2.stop(stopAt);
+  }
+  function step(){
+    if(!playing) return;
+    var n = score[idx % score.length];
+    idx = (idx + 1) % score.length;
+    var dur = n[1] * beat;
+    if(n[0]) playBell(n[0], dur * 1.1, 0.095, true);
+    if(n[2]) playBell(n[2], dur * 1.7, 0.055, false);
+    timer = setTimeout(step, dur * 1000);
+  }
+  function updateBtn(){
+    var b = $("bgmBtn"); if(!b) return;
+    b.innerHTML = playing ? ic("music","ic-sm") + " Matikan musik" : ic("mute","ic-sm") + " Putar musik";
+    b.classList.toggle("playing", playing);
+    b.title = playing ? "Matikan musik" : "Putar musik Natal";
+  }
+
+  var MUSIC_SRC = "natal.mp3";
+  var audio = null, useFile = true;
+
+  function startSynth(){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!ctx) ctx = new AC();
+    if(ctx.state === "suspended") ctx.resume().catch(function(){});
+    clearTimeout(timer);
+    step();
+  }
+  function fallbackToSynth(){
+    if(!useFile) return;
+    useFile = false;
+    if(audio){ try{ audio.pause(); }catch(e){} }
+    if(playing) startSynth();
+  }
+
+  return {
+    start: function(){
+      if(playing) return;
+      playing = true;
+      updateBtn();
+      if(useFile){
+        if(!audio){
+          audio = new Audio(MUSIC_SRC);
+          audio.loop = true;
+          audio.preload = "auto";
+          audio.addEventListener("error", fallbackToSynth);
+        }
+        var p = audio.play();
+        if(p && p.catch) p.catch(function(err){
+          if(err && err.name === "AbortError") return;
+          fallbackToSynth();
+        });
+      } else {
+        startSynth();
+      }
+    },
+    stop: function(){
+      playing = false;
+      clearTimeout(timer); timer = null;
+      if(audio){ try{ audio.pause(); }catch(e){} }
+      updateBtn();
+    },
+    toggle: function(){ if(playing) this.stop(); else this.start(); },
+    isPlaying: function(){ return playing; }
+  };
+})();
+
+function toggleSound(){
+  H.sound = !H.sound;
+  try{ localStorage.setItem(K_SND, H.sound ? "1" : "0"); }catch(e){}
+  if(H.sound) SFX.ok(); else SFX.drumStop();
+  var b1 = $("sndTop"); if(b1) b1.innerHTML = H.sound ? ic("vol","ic-sm")+" Suara" : ic("mute","ic-sm")+" Senyap";
+  var b2 = $("sndFS"); if(b2) b2.innerHTML = H.sound ? ic("vol","ic-sm") : ic("mute","ic-sm");
+}
+
+function setSnow(on){
+  var el = $("snow");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!on || reduce){ el.innerHTML = ""; return; }
+  if(el.children.length) return;
+  var icons = ["❄","✦","❅","✨","•"];
+  var count = window.innerWidth < 600 ? 12 : 18;
+  var html = "";
+  for(var i=0;i<count;i++){
+    var left = (i * (100 / count)) % 100;
+    var dur = 8 + (i % 5) * 2;
+    var delay = -(i * 1.1);
+    var size = 10 + (i % 3) * 4;
+    html += '<span class="flake" style="left:'+left+'%;animation-duration:'+dur+'s;animation-delay:'+delay+'s;font-size:'+size+'px">'+icons[i%icons.length]+'</span>';
+  }
+  el.innerHTML = html;
+}
+
+function exitFS(){
+  if(!H.fs) return;
+  H.fs = false;
+  document.body.classList.remove("fs-mode");
+  setSnow(false);
+  if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
+}
+function toggleFS(){
+  if(H.fs){
+    exitFS();
+  } else {
+    H.fs = true;
+    document.body.classList.add("fs-mode");
+    setSnow(true);
+    if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){});
+  }
+  refresh();
+}
+document.addEventListener("fullscreenchange", function(){
+  if(!document.fullscreenElement && H.fs){
+    H.fs = false;
+    document.body.classList.remove("fs-mode");
+    setSnow(false);
+    refresh();
+  }
+});
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden){
+    if(BGM.isPlaying()){ H._resumeBgm = true; BGM.stop(); }
+  } else {
+    if(H._resumeBgm){ H._resumeBgm = false; BGM.start(); }
+    if(H.poll) load();
+  }
+});
+
+// ===== Ornamen SVG Natal untuk Tiap Halaman =====
+var SVG_STAR_BG = '<svg class="orn-bg orn-tr" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">'+
+  '<path d="M100 6V194M6 100H194M33 33L167 167M167 33L33 167"/>'+
+  '<circle cx="100" cy="100" r="24"/><circle cx="100" cy="100" r="56"/><circle cx="100" cy="100" r="88"/></svg>';
+var SVG_HOLLY_BG = '<svg class="orn-bg orn-bl" viewBox="0 0 160 160" fill="currentColor" aria-hidden="true">'+
+  '<path d="M22 136C44 96 76 74 128 66C106 104 72 132 22 136Z" opacity=".6"/>'+
+  '<path d="M28 130C34 86 52 54 90 22C94 62 74 102 28 130Z" opacity=".45"/>'+
+  '<circle cx="52" cy="112" r="8"/><circle cx="68" cy="118" r="7"/><circle cx="62" cy="102" r="7"/></svg>';
+var SVG_TREE = '<svg width="74" height="74" viewBox="0 0 80 80" aria-hidden="true" style="margin:2px auto 6px;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.28))">'+
+  '<polygon points="40,4 43,12 51,12 45,17 47,24 40,20 33,24 35,17 29,12 37,12" fill="#f0d283"/>'+
+  '<polygon points="40,18 22,40 58,40" fill="#1e6b48" stroke="#f0d283" stroke-width="1.2"/>'+
+  '<polygon points="40,30 17,54 63,54" fill="#18593c" stroke="#f0d283" stroke-width="1.2"/>'+
+  '<polygon points="40,43 13,67 67,67" fill="#12472f" stroke="#f0d283" stroke-width="1.2"/>'+
+  '<rect x="35" y="67" width="10" height="9" rx="2" fill="#8b5a2b"/>'+
+  '<circle cx="34" cy="35" r="2.5" fill="#ff5964"/><circle cx="47" cy="46" r="2.5" fill="#ffd166"/>'+
+  '<circle cx="30" cy="58" r="2.5" fill="#ffd166"/><circle cx="51" cy="60" r="2.5" fill="#ff5964"/>'+
+  '<circle cx="40" cy="51" r="2.2" fill="#fff3c4"/></svg>';
+var SVG_BELLS = '<svg width="64" height="58" viewBox="0 0 80 72" aria-hidden="true" style="margin:2px auto 4px;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.25))">'+
+  '<g transform="rotate(-14 30 34)"><path d="M30 16C20 16 14 25 14 38L10 46H50L46 38C46 25 40 16 30 16Z" fill="#f0d283" stroke="#9b7726" stroke-width="1.5"/><circle cx="30" cy="50" r="4" fill="#c9a24e"/></g>'+
+  '<g transform="rotate(14 50 34)"><path d="M50 16C40 16 34 25 34 38L30 46H70L66 38C66 25 60 16 50 16Z" fill="#e5be62" stroke="#9b7726" stroke-width="1.5"/><circle cx="50" cy="50" r="4" fill="#b38c38"/></g>'+
+  '<path d="M40 18C32 10 22 12 24 20C26 24 34 22 40 18ZM40 18C48 10 58 12 56 20C54 24 46 22 40 18Z" fill="#c9333b"/>'+
+  '<circle cx="40" cy="18" r="4" fill="#941920"/></svg>';
+var SVG_GIFT = '<svg width="72" height="72" viewBox="0 0 80 80" aria-hidden="true">'+
+  '<rect x="14" y="32" width="52" height="38" rx="5" fill="#c79b6b" stroke="#8a6239" stroke-width="2"/>'+
+  '<rect x="10" y="22" width="60" height="12" rx="4" fill="#d4ab7d" stroke="#8a6239" stroke-width="2"/>'+
+  '<rect x="35" y="22" width="10" height="48" fill="#b8242c"/>'+
+  '<rect x="14" y="45" width="52" height="8" fill="#b8242c"/>'+
+  '<path d="M40 22C31 10 18 14 23 22H40ZM40 22C49 10 62 14 57 22H40Z" fill="#e0434b" stroke="#941920" stroke-width="1.5"/>'+
+  '<circle cx="40" cy="22" r="4" fill="#f0d283"/></svg>';
+var SVG_WREATH = '<svg width="62" height="62" viewBox="0 0 80 80" aria-hidden="true" style="margin:0 auto 4px;display:block">'+
+  '<circle cx="40" cy="40" r="24" fill="none" stroke="#247a52" stroke-width="12" stroke-dasharray="9 3"/>'+
+  '<circle cx="40" cy="40" r="24" fill="none" stroke="#f0d283" stroke-width="1.5" stroke-dasharray="4 6"/>'+
+  '<circle cx="22" cy="30" r="3" fill="#ff5964"/><circle cx="58" cy="30" r="3" fill="#ff5964"/>'+
+  '<circle cx="24" cy="54" r="3" fill="#ffd166"/><circle cx="56" cy="54" r="3" fill="#ffd166"/>'+
+  '<path d="M40 16L31 8L36 20L40 16ZM40 16L49 8L44 20L40 16Z" fill="#c9333b"/>'+
+  '<circle cx="40" cy="17" r="4.5" fill="#e0434b"/></svg>';
+
+// ===== Routing =====
+function route(){
+  stopScan(); clearInterval(H.poll); H.poll = null; exitFS(); BGM.stop(); SFX.drumStop(); H._resumeBgm = false;
+  document.body.classList.remove("inv-page");
+  app.onclick = null;
+  var oldFab = $("bgmBtn"); if(oldFab) oldFab.remove();
+  var h = decodeURIComponent(location.hash.replace("#","")).trim();
+  if(!h || h === "panitia"){ setSnow(false); return gate(); }
+  document.body.classList.add("inv-page");
+  setSnow(true);
+  invitation(h);
+}
+window.addEventListener("hashchange", route);
+
+// ===== Tambah ke Kalender (file .ics) =====
+function downloadICS(){
+  var lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Persekutuan Doa Elsewedy//Natal 2026//ID",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    "UID:natal-elsewedy-2026-1218@pd-elsewedy",
+    "DTSTAMP:20261207T030000Z",
+    "DTSTART:20261218T100000Z",
+    "DTEND:20261218T120000Z",
+    "SUMMARY:" + EVENT.title + " - " + EVENT.org,
+    "LOCATION:" + EVENT.place,
+    "DESCRIPTION:Tema: " + EVENT.theme + "\\nDress code: " + EVENT.dresscode + "\\nTukar kado: " + EVENT.giftRule + "\\nPelayan Firman: " + EVENT.preacher,
+    "BEGIN:VALARM",
+    "TRIGGER:-P1D",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:Besok: Perayaan Natal Persekutuan Doa Elsewedy",
+    "END:VALARM",
+    "BEGIN:VALARM",
+    "TRIGGER:-PT1H",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:1 jam lagi: Perayaan Natal Persekutuan Doa Elsewedy",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ];
+  var blob = new Blob([lines.join("\r\n")], {type:"text/calendar;charset=utf-8"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = "Natal-Elsewedy-2026.ics";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+
+// ===== Undangan Digital 4 Halaman Bertahap =====
+function invitation(ticketCode){
+  var guestName = niceName(ticketCode);
+  var bulbs = "";
+  for(var i=0;i<14;i++) bulbs += '<span class="bulb"></span>';
+  H.page = 0;
+
+  app.innerHTML =
+    '<div class="deck" id="deck">'+
+      '<section class="slide active" data-p="0">'+
+        '<div class="lights">'+bulbs+'</div>'+SVG_STAR_BG+SVG_HOLLY_BG+
+        '<div style="position:relative;z-index:2">'+
+          SVG_TREE+
+          '<div class="page-badge">✦ Undangan Natal ✦</div>'+
+          '<p class="org-title">'+esc(EVENT.org)+'</p>'+
+          '<h1 class="main-title">'+esc(EVENT.title)+'</h1>'+
+          '<div class="theme-box">'+
+            '<div class="theme-label">Tema Natal</div>'+
+            '<div class="theme-name">“'+esc(EVENT.theme)+'”</div>'+
+            '<p class="theme-verse">'+esc(EVENT.verse)+'</p>'+
+            '<span class="theme-ref">— '+esc(EVENT.ref)+' —</span>'+
+          '</div>'+
+          '<div class="date-pill">'+ic('calendar','ic-sm')+' '+esc(EVENT.date)+'</div>'+
+          '<div class="guest-strip"><span>Kepada Yth.</span><strong>'+esc(guestName)+'</strong></div>'+
+        '</div>'+
+        '<div class="slide-nav" style="position:relative;z-index:2">'+
+          '<button class="nav-btn primary" data-go="1" data-play="1">'+ic('mail','ic-sm')+' Buka Undangan '+ic('arrowR','ic-sm')+'</button>'+
+        '</div>'+
+      '</section>'+
+
+      '<section class="slide" data-p="1">'+
+        '<div class="lights">'+bulbs+'</div>'+SVG_STAR_BG+SVG_HOLLY_BG+
+        '<div style="position:relative;z-index:2">'+
+          SVG_BELLS+
+          '<div class="page-badge">Halaman 2 · Detail Acara</div>'+
+          '<h2 style="font-size:25px;color:var(--star);margin-bottom:6px">Mari Rayakan Bersama</h2>'+
+          '<p class="invite-lead">Dengan penuh sukacita dan kasih Natal, kami mengundang <b>'+esc(guestName)+'</b> untuk hadir memuji Tuhan dan merayakan kehangatan Natal bersama keluarga besar Persekutuan Doa Elsewedy.</p>'+
+          '<div class="info-list">'+
+            '<div class="info-row"><span class="info-ico">'+ic('calendar')+'</span><div><small>Hari &amp; Tanggal</small><b>'+esc(EVENT.date)+'</b></div></div>'+
+            '<div class="info-row"><span class="info-ico">'+ic('clock')+'</span><div><small>Waktu</small><b>'+esc(EVENT.time)+'</b></div></div>'+
+            '<div class="info-row"><span class="info-ico">'+ic('pin')+'</span><div><small>Tempat</small><b>'+esc(EVENT.place)+'</b></div></div>'+
+            '<div class="info-row"><span class="info-ico">'+ic('shirt')+'</span><div><small>Dress Code</small><b>'+esc(EVENT.dresscode)+'</b></div></div>'+
+            '<div class="info-row"><span class="info-ico">'+ic('church')+'</span><div><small>Pelayan Firman</small><b>'+esc(EVENT.preacher)+'</b></div></div>'+
+          '</div>'+
+          '<button class="nav-btn" data-cal="1" style="margin:6px auto 0">'+ic('calendar','ic-sm')+' Tambah ke Kalender</button>'+
+        '</div>'+
+        '<div class="slide-nav" style="position:relative;z-index:2">'+
+          '<button class="nav-btn" data-go="0">'+ic('arrowL','ic-sm')+' Kembali</button>'+
+          '<button class="nav-btn primary" data-go="2">Info Tukar Kado '+ic('arrowR','ic-sm')+'</button>'+
+        '</div>'+
+      '</section>'+
+
+      '<section class="slide" data-p="2">'+
+        '<div class="lights">'+bulbs+'</div>'+SVG_STAR_BG+SVG_HOLLY_BG+
+        '<div style="position:relative;z-index:2">'+
+          '<div class="page-badge">Halaman 3 · Cross Kado</div>'+
+          '<div class="gift-hero">'+SVG_GIFT+'</div>'+
+          '<h2 style="font-size:27px;color:var(--star);margin-bottom:6px">Tukar Kado Natal</h2>'+
+          '<p class="invite-lead" style="margin-bottom:10px">Untuk menambah sukacita kebersamaan, mari ikut serta dalam sesi <b>Tukar Kado (Cross Kado)</b> dengan ketentuan berikut:</p>'+
+          '<div class="gift-cards">'+
+            '<div class="gift-box"><div class="g-ico">'+ic('tag','ic-lg')+'</div><small>Harga per Kado</small><strong>'+esc(EVENT.giftPrice)+'</strong></div>'+
+            '<div class="gift-box"><div class="g-ico">'+ic('gift','ic-lg')+'</div><small>Bungkus Kado</small><strong>'+esc(EVENT.giftWrap)+'</strong></div>'+
+          '</div>'+
+          '<div class="gift-tip">'+ic('sparkle','ic-sm')+' <b>Catatan:</b> Saat tiba dan scan QR di meja registrasi, sampaikan kepada panitia jika Anda membawa kado agar langsung mendapat nomor undian <i>Cross Kado</i>.</div>'+
+        '</div>'+
+        '<div class="slide-nav" style="position:relative;z-index:2">'+
+          '<button class="nav-btn" data-go="1">'+ic('arrowL','ic-sm')+' Kembali</button>'+
+          '<button class="nav-btn primary" data-go="3">Tiket &amp; QR Code '+ic('arrowR','ic-sm')+'</button>'+
+        '</div>'+
+      '</section>'+
+
+      '<section class="slide" data-p="3">'+
+        '<div class="lights">'+bulbs+'</div>'+SVG_STAR_BG+SVG_HOLLY_BG+
+        '<div style="position:relative;z-index:2">'+
+          SVG_WREATH+
+          '<div class="page-badge">Halaman 4 · Penutup &amp; Tiket</div>'+
+          '<h2 class="closing-title">Sampai Berjumpa!</h2>'+
+          '<p class="closing-msg">“Kiranya kasih karunia Natal menyertai kita semua dan membawa damai sejahtera di tengah kehidupan kita.”</p>'+
+          '<div class="qr-card">'+
+            '<div class="qr-card-title">'+ic('ticket','ic-sm')+' QR Code Absensi, Cross Kado &amp; Doorprize</div>'+
+            '<div id="qr"></div>'+
+            '<div class="qr-name">'+esc(guestName)+'</div>'+
+            '<span class="qr-code">'+esc(ticketCode)+'</span>'+
+            '<p class="qr-hint">Tunjukkan QR di atas kepada panitia saat tiba (boleh disimpan sebagai <b>screenshot</b>) untuk otomatis ikut undian <b>Doorprize</b> &amp; <b>Cross Kado</b>.</p>'+
+          '</div>'+
+        '</div>'+
+        '<div class="slide-nav" style="position:relative;z-index:2">'+
+          '<button class="nav-btn" data-go="2">'+ic('arrowL','ic-sm')+' Kembali</button>'+
+          '<button class="nav-btn" data-go="0">'+ic('replay','ic-sm')+' Awal</button>'+
+        '</div>'+
+      '</section>'+
+    '</div>'+
+    '<div class="dots" id="dots" aria-label="Navigasi halaman undangan">'+
+      '<button class="dot on" data-go="0" title="Halaman 1"></button>'+
+      '<button class="dot" data-go="1" title="Halaman 2"></button>'+
+      '<button class="dot" data-go="2" title="Halaman 3"></button>'+
+      '<button class="dot" data-go="3" title="Halaman 4"></button>'+
+    '</div>';
+
+  new QRCode($("qr"), {text: ticketCode, width: 170, height: 170, colorDark: "#0d3324", colorLight: "#ffffff"});
+
+  function goPage(n, startMusic){
+    n = Math.max(0, Math.min(3, n));
+    if(startMusic && !BGM.isPlaying()) BGM.start();
+    H.page = n;
+    var slides = app.querySelectorAll(".slide");
+    var dots = app.querySelectorAll(".dot");
+    for(var i=0;i<slides.length;i++) slides[i].classList.toggle("active", i === n);
+    for(var j=0;j<dots.length;j++) dots[j].classList.toggle("on", j === n);
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  app.onclick = function(e){
+    if(e.target.closest("[data-cal]")){ downloadICS(); return; }
+    var btn = e.target.closest("[data-go]");
+    if(!btn) return;
+    goPage(parseInt(btn.dataset.go, 10), btn.dataset.play === "1");
+  };
+
+  var sx = 0, sy = 0;
+  var deck = $("deck");
+  deck.addEventListener("touchstart", function(e){
+    sx = e.changedTouches[0].clientX;
+    sy = e.changedTouches[0].clientY;
+  }, {passive:true});
+  deck.addEventListener("touchend", function(e){
+    var dx = e.changedTouches[0].clientX - sx;
+    var dy = e.changedTouches[0].clientY - sy;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0 && H.page < 3) goPage(H.page + 1, H.page === 0);
+      else if(dx > 0 && H.page > 0) goPage(H.page - 1, false);
+    }
+  }, {passive:true});
+
+  var fab = document.createElement("button");
+  fab.id = "bgmBtn";
+  fab.className = "bgm-fab sans";
+  fab.innerHTML = ic("mute","ic-sm") + " Putar musik";
+  fab.title = "Putar musik Natal";
+  fab.onclick = function(){ BGM.toggle(); };
+  document.body.appendChild(fab);
+}
+
+// ===== Login Panitia (Admin & Petugas Scan) =====
+function gate(){
+  if(!sb){ app.innerHTML = '<div class="card sans">Isi SUPABASE_URL dan SUPABASE_ANON_KEY di index.html.</div>'; return; }
+  sb.auth.getSession().then(function(r){
+    if(r.data.session){
+      H.role = detectRole(r.data.session.user);
+      H.userEmail = r.data.session.user.email || "";
+      if(H.role === "scan") H.tab = "scan";
+      return panel();
+    }
+    app.innerHTML =
+      '<div class="card sans" style="max-width:420px;margin:28px auto 0">'+
+        '<div style="text-align:center;margin-bottom:14px">'+
+          '<div style="width:48px;height:48px;border-radius:14px;background:var(--green-soft);color:var(--green);display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px">'+ic("shield","ic-lg")+'</div>'+
+          '<h2>Panel Panitia Natal</h2>'+
+          '<div class="mute">'+esc(EVENT.org)+'</div>'+
+        '</div>'+
+        '<div class="row"><input id="em" type="email" placeholder="Email panitia / petugas" autocomplete="email"></div>'+
+        '<div class="row"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"></div>'+
+        '<div class="row"><button class="pri" id="login">Masuk</button></div>'+
+        '<div id="err" class="mute" style="color:var(--accent);text-align:center"></div>'+
+      '</div>';
+    var doLogin = function(){
+      $("login").disabled = true; $("err").textContent = "";
+      sb.auth.signInWithPassword({email:$("em").value.trim(), password:$("pw").value}).then(function(r){
+        $("login").disabled = false;
+        if(r.error){ $("err").textContent = "Login gagal: " + r.error.message; return; }
+        H.role = detectRole(r.data.user);
+        H.userEmail = r.data.user.email || "";
+        H.tab = H.role === "scan" ? "scan" : "undangan";
+        panel();
+      });
+    };
+    $("login").onclick = doLogin;
+    $("pw").onkeydown = function(e){ if(e.key === "Enter") doLogin(); };
+  });
+}
+
+// ===== Data (Optimasi Polling 10 detik + Diff Check) =====
+function load(){
+  if(!sb || H.loading || document.hidden) return Promise.resolve();
+  H.loading = true;
+  return Promise.all([
+    sb.from("hadir").select("*").order("at"),
+    sb.from("tamu").select("*").order("created_at")
+  ]).then(function(rs){
+    if(rs[0].error || rs[1].error){
+      var n = $("dbnote");
+      if(n) n.textContent = "Gagal memuat data: " + (rs[0].error || rs[1].error).message;
+      return;
+    }
+    var rows = rs[0].data || [];
+    var tamu = rs[1].data || [];
+    var changed = JSON.stringify(rows) !== JSON.stringify(H.rows) || JSON.stringify(tamu) !== JSON.stringify(H.tamu);
+    H.rows = rows;
+    H.tamu = tamu;
+    updateTopStats();
+    if(changed) refresh();
+  }).catch(function(err){
+    console.error("Supabase load error:", err);
+  }).finally(function(){
+    H.loading = false;
+  });
+}
+
+function updateTopStats(){
+  var el = $("topstats"); if(!el) return;
+  var hadirCnt = H.rows.length;
+  var kadoCnt = H.rows.filter(function(x){return x.gift;}).length;
+  var winCnt = H.rows.filter(function(x){return x.won;}).length;
+  el.innerHTML =
+    '<div class="stat-box"><b>'+H.tamu.length+'</b><span>Terdaftar</span></div>'+
+    '<div class="stat-box"><b>'+hadirCnt+'</b><span>Hadir</span></div>'+
+    '<div class="stat-box"><b>'+kadoCnt+'</b><span>Bawa Kado</span></div>'+
+    '<div class="stat-box"><b>'+winCnt+'</b><span>Doorprize</span></div>';
+}
+
+function refresh(){
+  updateTopStats();
+  if(H.tab==="scan") renderManualList();
+  else if(H.tab==="undangan") renderTamu();
+  else if(H.tab==="doorprize" && !H.busy) tabDoor();
+  else if(H.tab==="kado" && !H.busy) tabKado();
+}
+
+function panel(){
+  clearInterval(H.poll);
+  var isScan = H.role === "scan";
+  if(isScan) H.tab = "scan";
+  if(H.tab !== "doorprize" && H.tab !== "kado") exitFS();
+
+  var roleBadge = isScan
+    ? '<span class="role-pill role-scan">'+ic("scan","ic-sm")+' Petugas Scan</span>'
+    : '<span class="role-pill role-admin">'+ic("shield","ic-sm")+' Admin</span>';
+
+  app.innerHTML =
+    '<div class="fs-hide">'+
+      '<div class="topbar">'+
+        '<div class="topbar-left">'+
+          '<h2>Panel Panitia'+roleBadge+'</h2>'+
+          '<div class="mute sans">'+esc(EVENT.title)+' · '+esc(H.userEmail || EVENT.org)+'</div>'+
+        '</div>'+
+        '<div class="topbar-right">'+
+          '<button class="soft" id="sndTop" style="min-height:38px;padding:6px 12px;font-size:13px">'+(H.sound ? ic("vol","ic-sm")+" Suara" : ic("mute","ic-sm")+" Senyap")+'</button>'+
+          '<button class="soft" id="out" style="min-height:38px;padding:6px 12px;font-size:13px;color:var(--accent)">'+ic("logout","ic-sm")+' Keluar</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="stats-grid sans" id="topstats"></div>'+
+      (isScan ? '' : '<div class="tabs sans" id="tabs"></div>')+
+    '</div>'+
+    '<div id="body"></div>';
+
+  $("sndTop").onclick = toggleSound;
+  $("out").onclick = function(){
+    stopScan(); clearInterval(H.poll); H.poll = null; exitFS();
+    sb.auth.signOut().then(gate);
+  };
+
+  if(!isScan){
+    var tabs = [
+      ["undangan", ic("users","ic-sm")+" Undangan"],
+      ["scan", ic("scan","ic-sm")+" Scan"],
+      ["doorprize", ic("trophy","ic-sm")+" Doorprize"],
+      ["kado", ic("gift","ic-sm")+" Kado"]
+    ];
+    $("tabs").innerHTML = tabs.map(function(t){
+      return '<button data-t="'+t[0]+'" class="'+(H.tab===t[0]?"on":"")+'">'+t[1]+'</button>';
+    }).join("");
+    $("tabs").onclick = function(e){
+      var b = e.target.closest("[data-t]");
+      if(b && b.dataset.t !== H.tab){ stopScan(); exitFS(); H.tab = b.dataset.t; panel(); }
+    };
+  }
+
+  updateTopStats();
+  ({undangan:tabUndangan, scan:tabScan, doorprize:tabDoor, kado:tabKado})[H.tab]();
+  load();
+  H.poll = setInterval(load, 10000);
+}
+
+// ===== Daftar Tamu & Kirim WhatsApp (Fonnte) =====
+var TPL = function(){
+  return "🎄✨ *UNDANGAN " + EVENT.title + "* ✨🎄\n" +
+    "_" + EVENT.org + "_\n\n" +
+    "Shalom *{name}*,\n\n" +
+    "Dengan penuh sukacita dan kasih Natal, kami mengundang Bapak/Ibu/Saudara/i untuk hadir merayakan *" + EVENT.title + "* bersama keluarga besar Persekutuan Doa Elsewedy.\n\n" +
+    "🌟 *Tema:* “" + EVENT.theme + "”\n" +
+    "_" + EVENT.verse + "_ (" + EVENT.ref + ")\n\n" +
+    "📅 *Hari/Tanggal:* " + EVENT.date + "\n" +
+    "⏰ *Waktu:* " + EVENT.time + "\n" +
+    "📍 *Tempat:* " + EVENT.place + "\n" +
+    "👔 *Dress Code:* " + EVENT.dresscode + "\n" +
+    "⛪ *Pelayan Firman:* " + EVENT.preacher + "\n\n" +
+    "🎁 *Info Tukar Kado (Cross Kado):*\n" +
+    "• Harga per kado: *" + EVENT.giftPrice + "*\n" +
+    "• Bungkus: *" + EVENT.giftWrap + "*\n" +
+    "• Tersedia juga undian *Doorprize* bagi seluruh tamu yang hadir!\n\n" +
+    "🎟️ *Buka Undangan Digital & QR Code Anda di sini:*\n" +
+    "{var1}\n\n" +
+    "Mohon tunjukkan QR Code pada halaman terakhir undangan kepada panitia saat tiba (boleh disimpan sebagai _screenshot_) untuk absensi serta undian Cross Kado & Doorprize.\n\n" +
+    "Sampai berjumpa! Kiranya kasih karunia Natal menyertai kita semua. 🙏✨";
+};
+var normPhone = function(p){ p = String(p||"").replace(/\D/g,""); if(!p) return ""; if(p.indexOf("62")===0) return "0"+p.slice(2); return p.charAt(0)==="0" ? p : "0"+p; };
+var linkFor = function(ticketId){ return location.origin + location.pathname + "#" + ticketId; };
+
+function exportCSV(){
+  var hMap = {};
+  H.rows.forEach(function(r){ hMap[r.id] = r; });
+  var lines = [["Nama","No HP","Kode Tiket","Status WA","Hadir","No Kado","Dapat Kado No","Doorprize"].join(",")];
+  H.tamu.forEach(function(t){
+    var r = hMap[t.id] || {};
+    var cols = [
+      t.name,
+      t.phone || "",
+      t.id,
+      t.status === "antri" ? "Terkirim/Antri" : "Belum",
+      r.id ? "Ya" : "Belum",
+      r.gift_no || "",
+      r.get_no || "",
+      r.won ? ("#" + r.won) : ""
+    ].map(function(v){ return '"' + String(v).replace(/"/g,'""') + '"'; });
+    lines.push(cols.join(","));
+  });
+  var blob = new Blob(["\uFEFF" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = "Rekap-Natal-Elsewedy-2026.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+
+function tabUndangan(){
+  $("body").innerHTML =
+   '<div class="card sans">'+
+     '<div class="card-head"><span class="card-title">'+ic("users","ic-sm")+' Tambah / Perbarui Tamu</span><span class="badge b-ok">'+ic("shield","ic-sm")+' Tiket Anti-Tebak</span></div>'+
+     '<div class="mute">Satu per baris: <code>Nama, 08xxxxxxxxxx</code> (nomor boleh dikosongkan). Tamu baru otomatis mendapat kode acak 5 karakter; nama yang sudah ada hanya memperbarui nomornya.</div>'+
+     '<textarea id="names" style="margin-top:8px" placeholder="Budi Santoso, 081234567890&#10;Maria Dewi, 082233445566"></textarea>'+
+     '<div class="row"><button class="pri" id="gen">Simpan ke daftar</button></div>'+
+     '<div id="gmsg" class="mute"></div>'+
+   '</div>'+
+
+   '<div class="card sans">'+
+     '<div class="card-head"><span class="card-title">'+ic("send","ic-sm")+' Kirim Undangan via Fonnte</span></div>'+
+     '<div class="mute">Dikirim berurutan oleh server Fonnte dengan jeda acak, sehingga halaman ini boleh ditutup setelah masuk antrean.</div>'+
+     '<div class="row"><input id="dmin" type="number" min="5" value="20"><input id="dmax" type="number" min="5" value="60"></div>'+
+     '<div class="mute">Jeda acak antar pesan (detik): minimum dan maksimum</div>'+
+     '<div class="row"><button class="red" id="sendall">'+ic("send","ic-sm")+' Kirim ke semua yang belum</button></div>'+
+     '<div id="smsg" class="mute"></div>'+
+   '</div>'+
+
+   '<div class="card sans">'+
+     '<div class="card-head">'+
+       '<span class="card-title" id="tcount">'+ic("ticket","ic-sm")+' Daftar Tamu</span>'+
+       '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+         '<button class="soft hide" id="upgradeBtn" style="min-height:36px;padding:6px 10px;font-size:12.5px">'+ic("shield","ic-sm")+' Tambah Kode Acak</button>'+
+         '<button class="soft" id="csvBtn" style="min-height:36px;padding:6px 10px;font-size:12.5px">'+ic("download","ic-sm")+' Ekspor CSV</button>'+
+       '</div>'+
+     '</div>'+
+     '<div class="search-box"><input id="tq" type="search" placeholder="Cari nama atau nomor HP..." value="'+esc(H.qTamu)+'">'+ic("search","ic-sm")+'</div>'+
+     '<div class="chips" id="fchips"></div>'+
+     '<div id="tlist"></div>'+
+   '</div>';
+
+  $("gen").onclick = saveTamu;
+  $("csvBtn").onclick = exportCSV;
+  $("upgradeBtn").onclick = upgradePlainTickets;
+  $("sendall").onclick = function(){ sendTamu(H.tamu.filter(function(t){ return t.phone && t.status!=="antri"; })); };
+  $("tq").oninput = function(){ H.qTamu = $("tq").value.trim().toLowerCase(); renderTamu(); };
+
+  var filters = [["all","Semua"],["unsent","Belum Kirim"],["antri","Antri WA"],["hadir","Hadir"],["nophone","Tanpa HP"]];
+  $("fchips").innerHTML = filters.map(function(f){
+    return '<button class="chip '+(H.fTamu===f[0]?"on":"")+'" data-f="'+f[0]+'">'+f[1]+'</button>';
+  }).join("");
+  $("fchips").onclick = function(e){
+    var b = e.target.closest("[data-f]"); if(!b) return;
+    H.fTamu = b.dataset.f;
+    var cs = $("fchips").querySelectorAll(".chip");
+    for(var i=0;i<cs.length;i++) cs[i].classList.toggle("on", cs[i].dataset.f === H.fTamu);
+    renderTamu();
+  };
+
+  $("tlist").onclick = function(e){
+    var btn = e.target.closest("button[data-a]"); if(!btn) return;
+    var a = btn.dataset.a, id = btn.dataset.id;
+    var t = H.tamu.filter(function(x){ return x.id === id; })[0];
+    if(!t) return;
+    if(a==="c"){
+      var l = linkFor(t.id);
+      (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject())
+        .then(function(){ btn.innerHTML = ic("check","ic-sm"); setTimeout(function(){ btn.innerHTML = ic("copy","ic-sm")+" Salin"; }, 1400); })
+        .catch(function(){ prompt("Salin link undangan:", l); });
+    }
+    if(a==="s") sendTamu([t]);
+    if(a==="d" && confirm("Hapus " + t.name + " dari daftar?")){
+      sb.from("tamu").delete().eq("id", t.id).then(load);
+    }
+  };
+  renderTamu();
+}
+
+function renderTamu(){
+  var el = $("tlist"); if(!el) return;
+  var hadir = {}; H.rows.forEach(function(r){ hadir[r.id] = r; });
+
+  // Cek apakah ada tamu lama (belum kirim & belum hadir) yang masih pakai ID polos tanpa kode acak
+  var plainCount = H.tamu.filter(function(t){ return !hasToken(t.id) && !hadir[t.id] && t.status !== "antri"; }).length;
+  var ub = $("upgradeBtn");
+  if(ub){
+    ub.classList.toggle("hide", plainCount === 0);
+    ub.innerHTML = ic("shield","ic-sm") + " Tambah Kode Acak (" + plainCount + ")";
+  }
+
+  var list = H.tamu.filter(function(t){
+    if(H.qTamu){
+      var hay = (t.name + " " + (t.phone||"") + " " + t.id).toLowerCase();
+      if(hay.indexOf(H.qTamu) === -1) return false;
+    }
+    if(H.fTamu === "unsent") return t.status !== "antri" && !hadir[t.id];
+    if(H.fTamu === "antri") return t.status === "antri" && !hadir[t.id];
+    if(H.fTamu === "hadir") return !!hadir[t.id];
+    if(H.fTamu === "nophone") return !t.phone;
+    return true;
+  });
+
+  $("tcount").innerHTML = ic("ticket","ic-sm") + " Daftar Tamu (" + list.length + "/" + H.tamu.length + ")";
+  el.innerHTML = list.map(function(t){
+    var h = hadir[t.id];
+    var stBadge = h
+      ? '<span class="badge b-ok">Hadir'+(h.gift ? ' · Kado #'+h.gift_no : '')+'</span>'
+      : t.status==="antri"
+        ? '<span class="badge b-warn">Antri WA</span>'
+        : '<span class="badge b-mute">Belum dikirim</span>';
+    var secBadge = hasToken(t.id) ? '' : '<span class="badge b-red">Kode lama</span>';
+    return '<div class="item">'+
+      '<div class="item-info">'+
+        '<div class="item-name">'+esc(t.name)+'</div>'+
+        '<div class="item-meta"><span>'+esc(t.phone || "tanpa nomor")+'</span> · <code>'+esc(t.id)+'</code> '+stBadge+' '+secBadge+'</div>'+
+      '</div>'+
+      '<span class="btns">'+
+        '<button class="soft" data-a="c" data-id="'+esc(t.id)+'">'+ic("copy","ic-sm")+' Salin</button>'+
+        '<button class="soft" data-a="s" data-id="'+esc(t.id)+'"'+(t.phone?"":" disabled")+'>'+ic("send","ic-sm")+' Kirim</button>'+
+        '<button class="soft" data-a="d" data-id="'+esc(t.id)+'" title="Hapus">'+ic("x","ic-sm")+'</button>'+
+      '</span>'+
+    '</div>';
+  }).join("") || '<div class="mute" style="padding:14px 0;text-align:center">Tidak ada tamu yang cocok.</div>';
+}
+
+function upgradePlainTickets(){
+  var hadir = {}; H.rows.forEach(function(r){ hadir[r.id] = 1; });
+  var targets = H.tamu.filter(function(t){ return !hasToken(t.id) && !hadir[t.id] && t.status !== "antri"; });
+  if(!targets.length) return;
+  if(!confirm("Tambahkan kode acak 5 karakter ke " + targets.length + " tamu yang belum dikirim undangan? Link lama mereka akan diganti dengan link berkode acak.")) return;
+  var ub = $("upgradeBtn"); if(ub) ub.disabled = true;
+  var inserts = targets.map(function(t){
+    return {id: baseSlug(t.id) + "." + genCode(5), name: t.name, phone: t.phone};
+  });
+  var oldIds = targets.map(function(t){ return t.id; });
+  sb.from("tamu").insert(inserts).then(function(r){
+    if(r.error){ alert("Gagal upgrade: " + r.error.message); if(ub) ub.disabled = false; return; }
+    return sb.from("tamu").delete().in("id", oldIds);
+  }).finally(function(){
+    if(ub) ub.disabled = false;
+    load();
+  });
+}
+
+function saveTamu(){
+  var map = {};
+  $("names").value.split("\n").forEach(function(l){
+    l = l.trim(); if(!l) return;
+    var p = l.split(/[,\t;]/), name = p[0].trim(), slug = slugify(name); if(!slug) return;
+    var old = H.tamu.filter(function(x){ return baseSlug(x.id) === slug; })[0];
+    var id = old ? old.id : (slug + "." + genCode(5));
+    var phone = normPhone(p[1]);
+    map[id] = {id:id, name:name, phone: phone || (old && old.phone) || null};
+  });
+  var arr = Object.keys(map).map(function(k){ return map[k]; });
+  if(!arr.length){ $("gmsg").textContent = "Belum ada nama."; return; }
+  $("gen").disabled = true;
+  sb.from("tamu").upsert(arr).then(function(r){
+    $("gen").disabled = false;
+    if(r.error){ $("gmsg").textContent = "Gagal menyimpan: "+r.error.message; return; }
+    $("gmsg").textContent = arr.length+" tamu tersimpan dengan kode tiket unik.";
+    $("names").value = "";
+    load();
+  });
+}
+
+function sendTamu(list){
+  var ok = list.filter(function(t){ return t.phone; }), msg = $("smsg");
+  if(!ok.length){ msg.textContent = "Tidak ada tamu bernomor yang perlu dikirim."; return; }
+  var mn = Math.max(5, parseInt($("dmin").value)||20), mx = Math.max(mn, parseInt($("dmax").value)||60);
+  if(!confirm("Kirim undangan ke "+ok.length+" tamu dengan jeda acak "+mn+"–"+mx+" detik?")) return;
+  msg.textContent = "Mengirim ke Fonnte…";
+  sb.functions.invoke("send-wa", {body:{message:TPL(), delay: mn+"-"+mx, targets: ok.map(function(t){ return {phone:t.phone, name:t.name, link:linkFor(t.id)}; })}}).then(function(r){
+    var d = r.data;
+    if(r.error || !d || d.status===false){ msg.textContent = "Gagal: "+((d && d.reason) || (r.error && r.error.message) || "tidak diketahui"); return; }
+    msg.textContent = ok.length+" pesan masuk antrean Fonnte. Perkiraan selesai ±"+Math.ceil(ok.length*(mn+mx)/2/60)+" menit.";
+    sb.from("tamu").update({status:"antri", sent_at:new Date().toISOString()}).in("id", ok.map(function(t){ return t.id; })).then(load);
+  });
+}
+
+// ===== Scan QR + Absen Manual Pencarian Nama Instan =====
+function tabScan(){
+  $("body").innerHTML =
+    '<div class="scan-grid sans">'+
+      '<div class="card">'+
+        '<div class="card-head"><span class="card-title">'+ic("scan","ic-sm")+' Scan QR Tiket</span></div>'+
+        '<div id="dbnote" class="mute"></div>'+
+        '<div id="reader"></div>'+
+        '<div class="row">'+
+          '<button class="pri" id="start">'+ic("scan","ic-sm")+' Mulai Kamera</button>'+
+          '<button class="red hide" id="stop">'+ic("x","ic-sm")+' Stop Kamera</button>'+
+        '</div>'+
+        '<div id="res"></div>'+
+      '</div>'+
+
+      '<div class="card">'+
+        '<div class="card-head"><span class="card-title">'+ic("search","ic-sm")+' Absen Manual (Lupa QR)</span></div>'+
+        '<div class="mute" style="margin-bottom:8px">Ketik sebagian nama tamu lalu klik <b>Check-in</b> atau <b>+ Kado</b>.</div>'+
+        '<div class="search-box"><input id="manq" type="search" placeholder="Cari nama tamu (min. 2 huruf)..." value="'+esc(H.qScan)+'">'+ic("search","ic-sm")+'</div>'+
+        '<div class="manual-list" id="manlist"></div>'+
+      '</div>'+
+    '</div>';
+
+  $("start").onclick = startScan;
+  $("stop").onclick = stopScan;
+  $("manq").oninput = function(){
+    H.qScan = $("manq").value.trim().toLowerCase();
+    renderManualList();
+  };
+  $("manlist").onclick = function(e){
+    var b = e.target.closest("button[data-m]"); if(!b) return;
+    var act = b.dataset.m, id = b.dataset.id;
+    if(act === "in") checkin(id);
+    if(act === "gift"){
+      var rec = H.rows.filter(function(x){ return x.id === id; })[0];
+      if(rec) assignGift(rec, b);
+    }
+  };
+  renderManualList();
+}
+
+function renderManualList(){
+  var el = $("manlist"); if(!el) return;
+  var hadir = {}; H.rows.forEach(function(r){ hadir[r.id] = r; });
+
+  var list = H.tamu.filter(function(t){
+    if(!H.qScan) return !hadir[t.id]; // default tampilkan yang belum hadir agar praktis
+    return (t.name + " " + t.id).toLowerCase().indexOf(H.qScan) !== -1;
+  });
+
+  if(!H.qScan && list.length > 15){
+    list = list.slice(0, 15);
+  }
+
+  var headerNote = !H.qScan
+    ? '<div class="mute" style="margin-bottom:4px">Menampilkan '+list.length+' tamu yang belum hadir. Ketik nama untuk mencari cepat.</div>'
+    : '<div class="mute" style="margin-bottom:4px">Ditemukan '+list.length+' tamu cocok.</div>';
+
+  el.innerHTML = headerNote + (list.map(function(t){
+    var h = hadir[t.id];
+    var actionBtn = !h
+      ? '<button class="pri" data-m="in" data-id="'+esc(t.id)+'">'+ic("check","ic-sm")+' Check-in</button>'
+      : !h.gift
+        ? '<button class="soft" data-m="gift" data-id="'+esc(t.id)+'">'+ic("gift","ic-sm")+' + Kado</button>'
+        : '<span class="badge b-ok">Kado #'+h.gift_no+'</span>';
+
+    var sub = h
+      ? '<span class="badge b-ok">Sudah Hadir</span>' + (h.gift ? ' <span class="badge b-warn">Kado #'+h.gift_no+'</span>' : '')
+      : '<span class="badge b-mute">Belum Hadir</span>';
+
+    return '<div class="item">'+
+      '<div class="item-info"><div class="item-name">'+esc(t.name)+'</div><div class="item-meta">'+sub+'</div></div>'+
+      '<span class="btns">'+actionBtn+'</span>'+
+    '</div>';
+  }).join("") || '<div class="mute" style="padding:14px 0;text-align:center">Tidak ada tamu ditemukan.</div>');
+}
+
+function startScan(){
+  if(H.scanner || H.scanning) return;
+  H.scanning = true;
+  if($("start")) $("start").disabled = true;
+  try{
+    var s = new Html5Qrcode("reader");
+    H.scanner = s;
+    s.start({facingMode:"environment"},{fps:10,qrbox:220},function(txt){
+      if(H.last === txt) return; H.last = txt; setTimeout(function(){ H.last=null; }, 3000);
+      checkin(cleanTicket(txt));
+    }).then(function(){
+      H.scanning = false;
+      if($("start")){ $("start").disabled = false; $("start").classList.add("hide"); }
+      if($("stop")) $("stop").classList.remove("hide");
+    }).catch(function(){
+      H.scanning = false; H.scanner = null;
+      if($("start")) $("start").disabled = false;
+      if($("res")) $("res").innerHTML = '<div class="res err">Kamera tidak bisa dibuka (butuh HTTPS & izin kamera). Gunakan kolom <b>Absen Manual</b> di samping.</div>';
+    });
+  }catch(e){
+    H.scanning = false; H.scanner = null;
+    if($("start")) $("start").disabled = false;
+  }
+}
+function stopScan(){
+  if(H.scanner){
+    var s = H.scanner; H.scanner = null; H.scanning = false;
+    try{ s.stop().then(function(){ s.clear(); }).catch(function(){}); }catch(e){}
+  }
+  if($("start")){ $("start").disabled = false; $("start").classList.remove("hide"); }
+  if($("stop")) $("stop").classList.add("hide");
+}
+
+function checkin(code){
+  if(!code) return;
+  var ex = H.rows.filter(function(x){ return x.id === code; })[0];
+  if(ex){ SFX.err(); return showRes(ex, true); }
+
+  var guest = H.tamu.filter(function(x){ return x.id === code; })[0];
+  if(!guest){
+    SFX.err();
+    if($("res")) $("res").innerHTML = '<div class="res err">' +
+      '<b>⛔ Tiket Ditolak: Tidak Valid / Tidak Terdaftar</b>' +
+      '<div class="mute">Kode <code>' + esc(code) + '</code> tidak cocok dengan tiket resmi manapun.</div>' +
+      '</div>';
+    return;
+  }
+
+  sb.from("hadir").insert({id: guest.id, name: guest.name}).select().single().then(function(r){
+    if(r.error){ SFX.err(); if($("res")) $("res").innerHTML = '<div class="res err">Gagal: '+esc(r.error.message)+'</div>'; return; }
+    SFX.ok();
+    H.rows.push(r.data);
+    updateTopStats();
+    renderManualList();
+    showRes(r.data, false);
+  });
+}
+
+function assignGift(rec, btn, msgEl){
+  if(btn) btn.disabled = true;
+  var no = H.rows.reduce(function(m,x){return Math.max(m, x.gift_no||0);},0) + 1;
+  sb.from("hadir").update({gift:true, gift_no:no}).eq("id", rec.id).then(function(r){
+    if(r.error){
+      SFX.err();
+      var dupErr = r.error.code === "23505" || /duplicate|unique/i.test(r.error.message||"");
+      var errTxt = dupErr ? "Nomor kado bentrok dengan panitia lain. Memperbarui data, silakan klik lagi." : "Gagal menyimpan: " + r.error.message;
+      if(msgEl) msgEl.innerHTML = '<span style="color:var(--accent)">⚠️ ' + esc(errTxt) + '</span>';
+      else alert(errTxt);
+      if(btn) btn.disabled = false;
+      load();
+      return;
+    }
+    SFX.ok();
+    rec.gift = true; rec.gift_no = no;
+    updateTopStats();
+    renderManualList();
+    if(msgEl){
+      msgEl.textContent = "Kado No. " + no + " — tempel nomor ini pada kado.";
+      if(btn) btn.remove();
+    } else {
+      showRes(rec, false);
+    }
+  });
+}
+
+function showRes(rec, dup){
+  var el = $("res"); if(!el) return;
+  el.innerHTML =
+    '<div class="res '+(dup ? '' : 'ok')+'">'+
+      '<b>'+(dup ? "⚠️ Sudah Check-in" : "✅ Berhasil Hadir")+':</b> '+esc(rec.name)+
+      '<div class="mute" id="gs">'+(rec.gift ? "Kado No. "+rec.gift_no+" — sudah tercatat." : "Otomatis masuk undian doorprize.")+'</div>'+
+      (rec.gift ? '' : '<div class="row" style="margin-bottom:0"><button class="pri" id="gift">'+ic("gift","ic-sm")+' Bawa Kado (Beri Nomor)</button></div>')+
+    '</div>';
+  var g = $("gift");
+  if(g) g.onclick = function(){ assignGift(rec, g, $("gs")); };
+}
+
+// ===== Doorprize Spin Wheel + Suara Sinkron + Fullscreen =====
+function drawWheel(pool, angle){
+  var c = $("wheel"); if(!c) return;
+  var ctx = c.getContext("2d"), cx = c.width/2, cy = c.height/2, r = cx - 6;
+  ctx.clearRect(0, 0, c.width, c.height);
+  if(!pool.length){
+    ctx.fillStyle = "#e2d8c5"; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#636e67"; ctx.font = "bold 22px system-ui"; ctx.textAlign = "center";
+    ctx.fillText("Belum ada peserta", cx, cy+8);
+    return;
+  }
+  var colors = ["#b81d24","#165b33","#c5912c","#1d6f42","#96181e","#d4a037"];
+  var step = (Math.PI * 2) / pool.length;
+  var fontSize = pool.length > 24 ? 13 : pool.length > 14 ? 16 : 20;
+
+  pool.forEach(function(item, i){
+    var start = angle + i * step;
+    var end = start + step;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + step / 2);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold " + fontSize + "px system-ui, sans-serif";
+    var label = item.name.length > 16 ? item.name.slice(0, 15) + "…" : item.name;
+    ctx.fillText(label, r - 18, fontSize / 3);
+    ctx.restore();
+  });
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 28, 0, Math.PI*2);
+  ctx.fillStyle = "#fffdf9";
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#c5912c";
+  ctx.stroke();
+  ctx.fillStyle = "#b81d24";
+  ctx.font = "24px serif";
+  ctx.textAlign = "center";
+  ctx.fillText("★", cx, cy + 8);
+}
+
+// ===== Keyboard Spacebar untuk Start/Stop Doorprize =====
+document.addEventListener("keydown", function(e){
+  if(H.tab !== "doorprize") return;
+  if(e.code !== "Space") return;
+  var tag = (e.target && e.target.tagName) || "";
+  if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  var btn = $("draw");
+  if(btn && !btn.disabled){
+    e.preventDefault();
+    btn.click();
+  }
+});
+
+function tabDoor(){
+  var rawPool = H.rows.filter(function(x){return !x.won;});
+  // Acak urutan tampilan irisan roda setiap kali daftar peserta berubah agar tidak ikut urutan absen
+  var poolKey = rawPool.map(function(x){ return x.id; }).sort().join("|");
+  if(H._poolKey !== poolKey){
+    H._poolKey = poolKey;
+    H._doorOrder = shuffle(rawPool.map(function(x){ return x.id; }));
+  }
+  var byId = {}; rawPool.forEach(function(x){ byId[x.id] = x; });
+  var pool = (H._doorOrder || []).map(function(id){ return byId[id]; }).filter(Boolean);
+  var won = H.rows.filter(function(x){return x.won;}).sort(function(a,b){return a.won-b.won;});
+
+  if(H._spinRaf){ cancelAnimationFrame(H._spinRaf); H._spinRaf = null; } SFX.drumStop();
+  H.spinState = "idle"; // idle | spinning | stopping
+
+  $("body").innerHTML =
+   (H.fs ? '<div class="fs-tools sans"><button class="soft" id="sndFS" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="fsbtn">'+ic("x","ic-sm")+' Keluar</button></div>' : '')+
+   '<div class="card sans fs-main" style="text-align:center">'+
+     '<div class="fs-banner"><h2>🎄 Undian Doorprize '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
+     '<div class="card-head fs-hide">'+
+       '<span class="card-title">'+ic("trophy","ic-sm")+' Spin Wheel Doorprize ('+pool.length+' peserta)</span>'+
+       '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+         '<button class="soft" id="shufBtn" style="min-height:38px;padding:6px 12px"'+(pool.length<2?" disabled":"")+'>🔀 Acak Posisi</button>'+
+         '<button class="soft" id="fsbtn" style="min-height:38px;padding:6px 12px">'+ic("fs","ic-sm")+' Layar Penuh</button>'+
+       '</div>'+
+     '</div>'+
+     '<div class="wheel-box"><div class="wheel-ptr"></div><canvas id="wheel" width="460" height="460"></canvas></div>'+
+     '<div class="big" id="pick">'+(H.lastWin ? "🎉 "+esc(H.lastWin)+" 🎉" : pool.length ? "🎄 Siap Putar!" : "Semua sudah menang")+'</div>'+
+     '<div class="row"><button class="pri" id="draw"'+(pool.length?"":" disabled")+'>▶ START Putar Roda</button></div>'+
+     '<div class="mute" style="margin-top:4px">Tips: Tekan tombol <b>Spasi</b> di keyboard untuk <b>START / STOP</b> langsung.</div>'+
+   '</div>'+
+   '<div class="card sans fs-hide"><div class="card-head"><span class="card-title">'+ic("trophy","ic-sm")+' Daftar Pemenang ('+won.length+')</span></div>'+
+     (won.map(function(x){ return '<div class="item"><div class="item-info"><span class="badge b-warn">#'+x.won+'</span> <b>'+esc(x.name)+'</b></div><span>🎉</span></div>'; }).join("")||'<div class="mute">Belum ada pemenang.</div>')+
+   '</div>';
+
+  drawWheel(pool, H.angle);
+  if($("fsbtn")) $("fsbtn").onclick = toggleFS;
+  if($("sndFS")) $("sndFS").onclick = toggleSound;
+  if($("shufBtn")) $("shufBtn").onclick = function(){
+    if(H.busy || pool.length < 2) return;
+    H._doorOrder = shuffle(H._doorOrder);
+    SFX.ok();
+    tabDoor();
+  };
+
+  var step = pool.length ? (Math.PI * 2) / pool.length : 1;
+  var vel = 0;         // rad per detik
+  var decel = 0;       // perlambatan rad per detik^2
+  var lastTime = 0;
+  var lastSlice = -1;
+
+  function tickSound(){
+    if(!pool.length) return;
+    var norm = (((-Math.PI / 2 - H.angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    var slice = Math.floor(norm / step);
+    if(slice !== lastSlice){
+      lastSlice = slice;
+      SFX.tick(680 + (slice % 2) * 90);
+    }
+  }
+
+  function loop(now){
+    if(!lastTime) lastTime = now;
+    var dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if(H.spinState === "spinning"){
+      // Percepat mulus sampai kecepatan penuh (~24-28 rad/detik, tidak bisa diincar mata)
+      var targetVel = 26;
+      if(vel < targetVel) vel = Math.min(targetVel, vel + 38 * dt);
+      H.angle += vel * dt;
+      drawWheel(pool, H.angle);
+      tickSound();
+      H._spinRaf = requestAnimationFrame(loop);
+    } else if(H.spinState === "stopping"){
+      vel = Math.max(0, vel - decel * dt);
+      H.angle += vel * dt;
+      drawWheel(pool, H.angle);
+
+      if(vel > 0.04){
+        H._spinRaf = requestAnimationFrame(loop);
+      } else {
+        H._spinRaf = null;
+        H.spinState = "idle";
+        // Baca pemenang murni dari irisan yang berhenti tepat di bawah panah merah (-PI/2)
+        var norm = (((-Math.PI / 2 - H.angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        var winIdx = Math.floor(norm / step) % pool.length;
+        var w = pool[winIdx];
+        H.lastWin = w.name;
+        if($("pick")) $("pick").textContent = "🎉 " + w.name + " 🎉";
+        SFX.win();
+        sb.from("hadir").update({won: won.length + 1}).eq("id", w.id).then(function(r){
+          if(r.error){
+            H.lastWin = null;
+            SFX.err();
+            if($("pick")) $("pick").textContent = "Gagal menyimpan pemenang: " + r.error.message;
+          }
+          setTimeout(function(){ H.busy = false; load(); }, 3500);
+        });
+      }
+    }
+  }
+
+  $("draw").onclick = function(){
+    if(!pool.length) return;
+    var btn = $("draw");
+
+    if(H.spinState === "idle" && !H.busy){
+      H.busy = true;
+      H.lastWin = null;
+      H.spinState = "spinning";
+      vel = 8 + cryptoRandFloat() * 4;
+      lastTime = 0;
+      lastSlice = -1;
+      if($("shufBtn")) $("shufBtn").disabled = true;
+      btn.className = "red";
+      btn.textContent = "⏹ STOP Roda!";
+      if($("pick")) $("pick").textContent = "Roda berputar… Tekan STOP kapan saja! 🎶";
+      H._spinRaf = requestAnimationFrame(loop);
+    } else if(H.spinState === "spinning"){
+      H.spinState = "stopping";
+      // Perlambatan alami ~2.6 - 3.6 detik dengan variasi acak kriptografis + suara drumroll
+      var coastSec = 2.6 + cryptoRandFloat() * 1.0;
+      decel = vel / coastSec;
+      SFX.drumStart();
+      btn.disabled = true;
+      btn.textContent = "🥁 Drumroll…";
+      if($("pick")) $("pick").textContent = "🥁 Siapa yang dapat…? 🥁";
+    }
+  };
+}
+
+// ===== Tukar Kado 1-per-1 (Organik + Animasi & Suara + LocalStorage + Fullscreen) =====
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i = a.length - 1; i > 0; i--){
+    var j = cryptoRandInt(i + 1);
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function tabKado(){
+  var gifts = H.rows.filter(function(x){return x.gift;}).sort(function(a,b){return a.gift_no-b.gift_no;});
+  var done = gifts.length >= 2 && gifts.every(function(x){return x.get_no;});
+  var unrev = gifts.filter(function(x){ return x.get_no && !H.rev[x.id]; });
+
+  var stageHtml = "";
+  if(done){
+    if(H.curKado){
+      var cur = gifts.filter(function(x){ return x.id === H.curKado; })[0];
+      if(cur){
+        var isOpen = !!H.rev[cur.id];
+        stageHtml =
+          '<div class="stage">'+
+            '<div class="mute" id="ksub">Giliran Tukar Kado (membawa kado No. '+cur.gift_no+')</div>'+
+            '<div class="stage-name" id="kname">🎄 '+esc(cur.name)+'</div>'+
+            '<div class="stage-no" id="kno">'+(isOpen ? "🎁 Kado No. "+cur.get_no : "🎁 No. ?")+'</div>'+
+            '<div class="row">'+
+              (!isOpen ? '<button class="red" id="open1">✨ Buka Nomor Kado</button>' : '')+
+              (isOpen && unrev.length ? '<button class="pri" id="next1">🎲 Acak Peserta Berikutnya ('+unrev.length+' tersisa)</button>' : '')+
+            '</div>'+
+          '</div>';
+      }
+    } else if(unrev.length){
+      stageHtml =
+        '<div class="stage">'+
+          '<div class="mute" id="ksub">Pembagian sudah diacak & siap dibuka 1-per-1 ('+unrev.length+' peserta tersisa)</div>'+
+          '<div class="stage-name" id="kname">🎄 Siap Memanggil…</div>'+
+          '<div class="row" style="margin-top:10px"><button class="pri" id="next1">🎲 Acak Peserta Pertama</button></div>'+
+        '</div>';
+    } else {
+      stageHtml = '<div class="stage"><div class="stage-name">🎉 Semua peserta sudah mendapat kadonya!</div></div>';
+    }
+  } else {
+    stageHtml = '<div class="stage"><div class="mute">Kumpulkan minimal 2 peserta pembawa kado lalu klik <b>Acak Pembagian Kado</b> untuk memulai.</div></div>';
+  }
+
+  $("body").innerHTML =
+   (H.fs ? '<div class="fs-tools sans"><button class="soft" id="sndFS" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="fsbtn">'+ic("x","ic-sm")+' Keluar</button></div>' : '')+
+   '<div class="card sans fs-main">'+
+     '<div class="fs-banner"><h2>🎁 Tukar Kado '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
+     '<div class="card-head fs-hide">'+
+       '<div><span class="card-title">'+ic("gift","ic-sm")+' Tukar Kado 1-per-1 ('+gifts.length+' peserta)</span><div class="mute">Acak murni & tidak mungkin mendapat kado sendiri.</div></div>'+
+       '<button class="soft" id="fsbtn" style="min-height:38px;padding:6px 12px">'+ic("fs","ic-sm")+' Layar Penuh</button>'+
+     '</div>'+
+     '<div class="row fs-hide">'+
+       '<button class="red" id="mix"'+(gifts.length<2?" disabled":"")+'>'+(done?"🔀 Acak Ulang Semua":"🔀 Acak Pembagian Kado")+'</button>'+
+     '</div>'+
+     stageHtml+
+     '<div class="fs-hide" style="margin-top:10px">'+
+     gifts.map(function(x){
+       var show = !!H.rev[x.id];
+       return '<div class="item"><div class="item-info"><b>'+esc(x.name)+'</b> <span class="mute">(kado No. '+x.gift_no+')</span></div><b>'+(x.get_no ? (show ? "→ No. "+x.get_no : "🔒") : "")+'</b></div>';
+     }).join("")+
+     '</div>'+
+   '</div>';
+
+  if($("fsbtn")) $("fsbtn").onclick = toggleFS;
+  if($("sndFS")) $("sndFS").onclick = toggleSound;
+  if($("mix")) $("mix").onclick = function(){
+    if(H.busy) return;
+    if(done && !confirm("Acak ulang semua pembagian kado dari awal?")) return;
+    H.busy = true;
+    var r = shuffle(gifts);
+    $("mix").disabled = true; H.rev = {}; H.curKado = null; saveKadoState();
+    Promise.all(r.map(function(x,i){ return sb.from("hadir").update({get_no: r[(i+1)%r.length].gift_no}).eq("id", x.id); }))
+      .finally(function(){ H.busy = false; SFX.ok(); load(); });
+  };
+
+  if($("next1")) $("next1").onclick = function(){
+    if(!unrev.length || H.busy) return;
+    H.busy = true; $("next1").disabled = true;
+    if($("ksub")) $("ksub").textContent = "Mengacak peserta berikutnya…";
+    if($("kno")) $("kno").textContent = "🎁 No. ?";
+    var n = 0, pick = unrev[cryptoRandInt(unrev.length)];
+    var t = setInterval(function(){
+      var rnd = unrev[Math.floor(Math.random() * unrev.length)];
+      if($("kname")) $("kname").textContent = "🎲 " + rnd.name;
+      SFX.tick(620 + (n % 3) * 70);
+      if(++n > 15 || unrev.length === 1){
+        clearInterval(t);
+        H.curKado = pick.id;
+        saveKadoState();
+        H.busy = false;
+        SFX.ok();
+        tabKado();
+      }
+    }, 80);
+  };
+
+  if($("open1")) $("open1").onclick = function(){
+    var cur = gifts.filter(function(x){ return x.id === H.curKado; })[0];
+    if(!cur || H.busy) return;
+    H.busy = true; $("open1").disabled = true;
+    var n = 0;
+    var t = setInterval(function(){
+      var rnd = gifts[Math.floor(Math.random()*gifts.length)].gift_no;
+      $("kno").textContent = "🎁 Kado No. " + rnd;
+      SFX.tick(760 + (n % 2) * 110);
+      if(++n > 14){
+        clearInterval(t);
+        H.rev[cur.id] = true;
+        saveKadoState();
+        H.busy = false;
+        SFX.win();
+        tabKado();
+      }
+    }, 75);
+  };
+}
+route();
+</script>
+</body>
+</html>
