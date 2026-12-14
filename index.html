@@ -2016,7 +2016,7 @@ function tabKado(){
             '<div class="stage-name" id="kname">🎄 '+esc(cur.name)+'</div>'+
             '<div class="stage-no" id="kno">'+(isOpen ? "🎁 Kado "+fmtGiftNo(cur.get_no) : "🎁 No. ?")+'</div>'+
             '<div class="row">'+
-              (!isOpen ? '<button class="red" id="open1">✨ Buka Nomor Kado</button>' : '')+
+              (!isOpen ? '<button class="red" id="open1">🎲 Mulai Undi Nomor Kado</button>' : '')+
               (isOpen && unrev.length ? '<button class="pri" id="next1">🎲 Acak Peserta Berikutnya ('+unrev.length+' tersisa)</button>' : '')+
             '</div>'+
           '</div>';
@@ -2099,25 +2099,29 @@ function tabKado(){
     };
   }
 
-  if($("open1")) $("open1").onclick = function(){
-    var cur = gifts.filter(function(x){ return x.id === H.curKado; })[0];
-    if(!cur || H.busy) return;
-    H.busy = true; $("open1").disabled = true;
-    var n = 0;
-    var t = setInterval(function(){
-      var rnd = gifts[Math.floor(Math.random()*gifts.length)].gift_no;
-      $("kno").textContent = "🎁 Kado " + fmtGiftNo(rnd);
-      SFX.tick(760 + (n % 2) * 110);
-      if(++n > 14){
-        clearInterval(t);
-        H.rev[cur.id] = true;
-        saveKadoState();
-        H.busy = false;
-        SFX.win();
-        tabKado();
+  if($("open1")){
+    var nomorTimer = null, nomorTicks = 0;
+    $("open1").onclick = function(){
+      var cur = gifts.filter(function(x){ return x.id === H.curKado; })[0];
+      if(!cur) return;
+      if(!nomorTimer){
+        if(H.busy) return;
+        H.busy = true; nomorTicks = 0;
+        $("open1").textContent = "⏹ STOP — BUKA NOMOR KADO!";
+        if($("ksub")) $("ksub").textContent = "Nomor kado sedang diundi. Peserta yang dipanggil, tekan STOP!";
+        nomorTimer = setInterval(function(){
+          var rnd = gifts[Math.floor(Math.random()*gifts.length)].gift_no;
+          $("kno").textContent = "🎁 Kado " + fmtGiftNo(rnd);
+          SFX.tick(760 + (nomorTicks % 2) * 110);
+          nomorTicks++;
+        }, 90);
+        return;
       }
-    }, 75);
-  };
+      clearInterval(nomorTimer); nomorTimer = null;
+      H.rev[cur.id] = true;
+      saveKadoState(); H.busy = false; SFX.win(); tabKado();
+    };
+  }
 }
 route();
 </script>
