@@ -1595,7 +1595,7 @@ function tabScan(){
 
       '<div class="card">'+
         '<div class="card-head"><span class="card-title">'+ic("search","ic-sm")+' Absen Manual (Lupa QR)</span></div>'+
-        '<div class="mute" style="margin-bottom:8px">Ketik sebagian nama tamu lalu klik <b>Check-in</b> atau <b>+ Kado</b>.</div>'+
+        '<div class="mute" style="margin-bottom:8px">Ketik nama tamu untuk check-in. Jika tamu menyerahkan kado fisik, klik <b>Terima Kado</b> untuk memberi nomor.</div>'+
         '<div class="search-box"><input id="manq" type="search" placeholder="Cari nama tamu (min. 2 huruf)..." value="'+esc(H.qScan)+'">'+ic("search","ic-sm")+'</div>'+
         '<div class="manual-list" id="manlist"></div>'+
       '</div>'+
@@ -1641,11 +1641,11 @@ function renderManualList(){
     var actionBtn = !h
       ? '<button class="pri" data-m="in" data-id="'+esc(t.id)+'">'+ic("check","ic-sm")+' Check-in</button>'
       : !h.gift
-        ? '<button class="soft" data-m="gift" data-id="'+esc(t.id)+'">'+ic("gift","ic-sm")+' + Kado</button>'
-        : '<span class="badge b-ok">Kado #'+h.gift_no+'</span>';
+        ? '<button class="soft" data-m="gift" data-id="'+esc(t.id)+'">'+ic("gift","ic-sm")+' Terima Kado</button>'
+        : '<span class="badge b-ok">Kado '+fmtGiftNo(h.gift_no)+'</span>';
 
     var sub = h
-      ? '<span class="badge b-ok">Sudah Hadir</span>' + (h.gift ? ' <span class="badge b-warn">Kado #'+h.gift_no+'</span>' : '')
+      ? '<span class="badge b-ok">Sudah Hadir</span>' + (h.gift ? ' <span class="badge b-warn">Kado '+fmtGiftNo(h.gift_no)+'</span>' : '')
       : '<span class="badge b-mute">Belum Hadir</span>';
 
     return '<div class="item">'+
@@ -1713,6 +1713,8 @@ function checkin(code){
   });
 }
 
+function fmtGiftNo(no){ return String(no).padStart(3, "0"); }
+
 function assignGift(rec, btn, msgEl){
   if(btn) btn.disabled = true;
   var no = H.rows.reduce(function(m,x){return Math.max(m, x.gift_no||0);},0) + 1;
@@ -1732,7 +1734,7 @@ function assignGift(rec, btn, msgEl){
     updateTopStats();
     renderManualList();
     if(msgEl){
-      msgEl.textContent = "Kado No. " + no + " — tempel nomor ini pada kado.";
+      msgEl.innerHTML = '<div style="text-align:center;padding:8px 0"><div class="mute" style="font-size:11px;font-weight:700;letter-spacing:.12em">NOMOR KADO</div><div style="font:400 48px/1.15 ui-monospace,monospace;color:var(--green);margin:5px 0">' + fmtGiftNo(no) + '</div><b>Tempel nomor ini pada kado.</b></div>';
       if(btn) btn.remove();
     } else {
       showRes(rec, false);
@@ -1745,8 +1747,8 @@ function showRes(rec, dup){
   el.innerHTML =
     '<div class="res '+(dup ? '' : 'ok')+'">'+
       '<b>'+(dup ? "⚠️ Sudah Check-in" : "✅ Berhasil Hadir")+':</b> '+esc(rec.name)+
-      '<div class="mute" id="gs">'+(rec.gift ? "Kado No. "+rec.gift_no+" — sudah tercatat." : "Otomatis masuk undian doorprize.")+'</div>'+
-      (rec.gift ? '' : '<div class="row" style="margin-bottom:0"><button class="pri" id="gift">'+ic("gift","ic-sm")+' Bawa Kado (Beri Nomor)</button></div>')+
+      '<div class="mute" id="gs">'+(rec.gift ? "Kado "+fmtGiftNo(rec.gift_no)+" — sudah tercatat." : "Hadir tercatat dan otomatis masuk undian doorprize. Jika membawa kado, serahkan ke panitia untuk mendapat nomor tukar kado.")+'</div>'+
+      (rec.gift ? '' : '<div class="row" style="margin-bottom:0"><button class="pri" id="gift">'+ic("gift","ic-sm")+' Terima Kado (Beri Nomor)</button></div>')+
     '</div>';
   var g = $("gift");
   if(g) g.onclick = function(){ assignGift(rec, g, $("gs")); };
@@ -2009,9 +2011,9 @@ function tabKado(){
         var isOpen = !!H.rev[cur.id];
         stageHtml =
           '<div class="stage">'+
-            '<div class="mute" id="ksub">Giliran Tukar Kado (membawa kado No. '+cur.gift_no+')</div>'+
+            '<div class="mute" id="ksub">Giliran Tukar Kado (membawa kado '+fmtGiftNo(cur.gift_no)+')</div>'+
             '<div class="stage-name" id="kname">🎄 '+esc(cur.name)+'</div>'+
-            '<div class="stage-no" id="kno">'+(isOpen ? "🎁 Kado No. "+cur.get_no : "🎁 No. ?")+'</div>'+
+            '<div class="stage-no" id="kno">'+(isOpen ? "🎁 Kado "+fmtGiftNo(cur.get_no) : "🎁 No. ?")+'</div>'+
             '<div class="row">'+
               (!isOpen ? '<button class="red" id="open1">✨ Buka Nomor Kado</button>' : '')+
               (isOpen && unrev.length ? '<button class="pri" id="next1">🎲 Acak Peserta Berikutnya ('+unrev.length+' tersisa)</button>' : '')+
@@ -2047,7 +2049,7 @@ function tabKado(){
      '<div class="fs-hide" style="margin-top:10px">'+
      gifts.map(function(x){
        var show = !!H.rev[x.id];
-       return '<div class="item"><div class="item-info"><b>'+esc(x.name)+'</b> <span class="mute">(kado No. '+x.gift_no+')</span></div><b>'+(x.get_no ? (show ? "→ No. "+x.get_no : "🔒") : "")+'</b></div>';
+       return '<div class="item"><div class="item-info"><b>'+esc(x.name)+'</b> <span class="mute">(kado '+fmtGiftNo(x.gift_no)+')</span></div><b>'+(x.get_no ? (show ? "→ "+fmtGiftNo(x.get_no) : "🔒") : "")+'</b></div>';
      }).join("")+
      '</div>'+
    '</div>';
@@ -2092,7 +2094,7 @@ function tabKado(){
     var n = 0;
     var t = setInterval(function(){
       var rnd = gifts[Math.floor(Math.random()*gifts.length)].gift_no;
-      $("kno").textContent = "🎁 Kado No. " + rnd;
+      $("kno").textContent = "🎁 Kado " + fmtGiftNo(rnd);
       SFX.tick(760 + (n % 2) * 110);
       if(++n > 14){
         clearInterval(t);
