@@ -775,7 +775,7 @@ body::after{
   text-shadow:0 1px 4px rgba(0,0,0,.28);
 }
 @media(max-width:520px){
-  body::after{left:12px;right:88px;bottom:12px;transform:none;max-width:none;text-align:left;font-size:9px}
+  body::after{left:50%;right:auto;bottom:12px;transform:translateX(-50%);width:calc(100vw - 24px);max-width:none;text-align:center;font-size:9px}
 }
 
 </style>
