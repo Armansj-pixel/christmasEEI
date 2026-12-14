@@ -2070,8 +2070,9 @@ function tabKado(){
   if($("next1")){
     var kadoTimer = null, kadoPick = null, kadoTicks = 0, kadoStopping = false;
     $("next1").onclick = function(){
-      if(!unrev.length || H.busy) return;
+      if(!unrev.length) return;
       if(!kadoTimer){
+        if(H.busy) return;
         H.busy = true;
         kadoPick = unrev[cryptoRandInt(unrev.length)];
         kadoTicks = 0; kadoStopping = false;
