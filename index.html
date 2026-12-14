@@ -2050,7 +2050,7 @@ function tabKado(){
      '<div class="fs-hide" style="margin-top:10px">'+
      gifts.map(function(x){
        var show = !!H.rev[x.id];
-       return '<div class="item"><div class="item-info"><b>'+esc(x.name)+'</b> <span class="mute">(kado '+fmtGiftNo(x.gift_no)+')</span></div><b>'+(x.get_no ? (show ? "→ "+fmtGiftNo(x.get_no) : "🔒") : "")+'</b></div>';
+       return '<div class="item"><div class="item-info"><b>'+esc(x.name)+'</b> </div><span class="mute">'+(show ? "Selesai" : "Menunggu giliran")+'</span></div>';
      }).join("")+
      '</div>'+
    '</div>';
@@ -2067,26 +2067,36 @@ function tabKado(){
       .finally(function(){ H.busy = false; SFX.ok(); load(); });
   };
 
-  if($("next1")) $("next1").onclick = function(){
-    if(!unrev.length || H.busy) return;
-    H.busy = true; $("next1").disabled = true;
-    if($("ksub")) $("ksub").textContent = "Mengacak peserta berikutnya…";
-    if($("kno")) $("kno").textContent = "🎁 No. ?";
-    var n = 0, pick = unrev[cryptoRandInt(unrev.length)];
-    var t = setInterval(function(){
-      var rnd = unrev[Math.floor(Math.random() * unrev.length)];
-      if($("kname")) $("kname").textContent = "🎲 " + rnd.name;
-      SFX.tick(620 + (n % 3) * 70);
-      if(++n > 15 || unrev.length === 1){
-        clearInterval(t);
-        H.curKado = pick.id;
-        saveKadoState();
-        H.busy = false;
-        SFX.ok();
-        tabKado();
+  if($("next1")){
+    var kadoTimer = null, kadoPick = null, kadoTicks = 0, kadoStopping = false;
+    $("next1").onclick = function(){
+      if(!unrev.length || H.busy) return;
+      if(!kadoTimer){
+        H.busy = true;
+        kadoPick = unrev[cryptoRandInt(unrev.length)];
+        kadoTicks = 0; kadoStopping = false;
+        if($("ksub")) $("ksub").textContent = "Nama sedang diundi. Peserta yang dipanggil, tekan STOP!";
+        if($("kno")) $("kno").textContent = "🎁 No. ?";
+        $("next1").textContent = "⏹ STOP — SAYA DIPANGGIL!";
+        kadoTimer = setInterval(function(){
+          var rnd = unrev[Math.floor(Math.random() * unrev.length)];
+          if($("kname")) $("kname").textContent = "🎲 " + rnd.name;
+          SFX.tick(620 + (kadoTicks % 3) * 70);
+          kadoTicks++;
+          if(kadoStopping && kadoTicks >= 7){
+            clearInterval(kadoTimer); kadoTimer = null;
+            H.curKado = kadoPick.id;
+            saveKadoState(); H.busy = false; SFX.ok(); tabKado();
+          }
+        }, 110);
+        return;
       }
-    }, 80);
-  };
+      if(kadoStopping) return;
+      kadoStopping = true; $("next1").disabled = true;
+      $("next1").textContent = "⏳ Menghentikan undian…";
+      if($("ksub")) $("ksub").textContent = "STOP diterima. Menentukan nama peserta…";
+    };
+  }
 
   if($("open1")) $("open1").onclick = function(){
     var cur = gifts.filter(function(x){ return x.id === H.curKado; })[0];
