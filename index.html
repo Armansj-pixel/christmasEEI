@@ -2068,34 +2068,27 @@ function tabKado(){
   };
 
   if($("next1")){
-    var kadoTimer = null, kadoPick = null, kadoTicks = 0, kadoStopping = false;
+    var kadoTimer = null, kadoCurrent = null, kadoTicks = 0;
     $("next1").onclick = function(){
       if(!unrev.length) return;
       if(!kadoTimer){
         if(H.busy) return;
-        H.busy = true;
-        kadoPick = unrev[cryptoRandInt(unrev.length)];
-        kadoTicks = 0; kadoStopping = false;
-        if($("ksub")) $("ksub").textContent = "Nama sedang diundi. Peserta yang dipanggil, tekan STOP!";
+        H.busy = true; kadoTicks = 0; kadoCurrent = null;
+        if($("ksub")) $("ksub").textContent = "Nama berputar. Saat nama Anda muncul, langsung tekan STOP!";
         if($("kno")) $("kno").textContent = "🎁 No. ?";
-        $("next1").textContent = "⏹ STOP — SAYA DIPANGGIL!";
+        $("next1").textContent = "⏹ STOP — NAMA SAYA!";
         kadoTimer = setInterval(function(){
-          var rnd = unrev[Math.floor(Math.random() * unrev.length)];
-          if($("kname")) $("kname").textContent = "🎲 " + rnd.name;
+          kadoCurrent = unrev[Math.floor(Math.random() * unrev.length)];
+          if($("kname")) $("kname").textContent = "🎲 " + kadoCurrent.name;
           SFX.tick(620 + (kadoTicks % 3) * 70);
           kadoTicks++;
-          if(kadoStopping && kadoTicks >= 7){
-            clearInterval(kadoTimer); kadoTimer = null;
-            H.curKado = kadoPick.id;
-            saveKadoState(); H.busy = false; SFX.ok(); tabKado();
-          }
         }, 110);
         return;
       }
-      if(kadoStopping) return;
-      kadoStopping = true; $("next1").disabled = true;
-      $("next1").textContent = "⏳ Menghentikan undian…";
-      if($("ksub")) $("ksub").textContent = "STOP diterima. Menentukan nama peserta…";
+      if(!kadoCurrent) return;
+      clearInterval(kadoTimer); kadoTimer = null;
+      H.curKado = kadoCurrent.id;
+      saveKadoState(); H.busy = false; SFX.ok(); tabKado();
     };
   }
 
