@@ -680,6 +680,90 @@ body.inv-page .bgm-fab.playing{background:#e5c477;color:#173524}
   body.inv-page .slide{backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 
+
+
+/* ===== Final UI polish: clearer hierarchy & calmer mobile layout ===== */
+body:not(.inv-page) .topbar{
+  position:relative;align-items:center;gap:14px;
+  padding:18px 20px;margin:0 0 16px;border-radius:20px;
+  border:1px solid rgba(224,205,151,.18);
+  background:linear-gradient(110deg,rgba(24,69,48,.72),rgba(12,37,27,.36));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 32px rgba(0,0,0,.12);
+}
+body:not(.inv-page) .topbar h2{
+  font-size:clamp(23px,3vw,29px);letter-spacing:-.025em;margin:0 0 5px;
+}
+body:not(.inv-page) .topbar .mute{font-size:12px;letter-spacing:.015em}
+body:not(.inv-page) .role-pill{
+  margin-left:8px;padding:5px 10px;font-size:10px;
+  border-color:rgba(230,205,145,.3);background:rgba(218,185,105,.12);color:#f0d58e;
+}
+body:not(.inv-page) .topbar-right{gap:7px}
+body:not(.inv-page) .stats-grid{gap:11px;margin-bottom:16px}
+body:not(.inv-page) .stat-box{
+  position:relative;overflow:hidden;text-align:left;padding:15px 16px;
+  min-height:84px;display:flex;flex-direction:column;justify-content:center;gap:5px;
+}
+body:not(.inv-page) .stat-box:after{
+  content:"";position:absolute;width:76px;height:76px;right:-25px;top:-28px;
+  border-radius:50%;border:1px solid rgba(226,197,126,.13);
+  box-shadow:0 0 0 10px rgba(226,197,126,.025),0 0 0 20px rgba(226,197,126,.018);
+}
+body:not(.inv-page) .stat-box b{font-size:29px;letter-spacing:-.03em}
+body:not(.inv-page) .stat-box span{font-size:11.5px;letter-spacing:.025em}
+body:not(.inv-page) .tabs{
+  position:sticky;top:8px;z-index:20;
+  gap:6px;padding:6px;margin-bottom:18px;
+  background:rgba(8,27,19,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+body:not(.inv-page) .tabs button{
+  min-height:44px;font-size:13px;font-weight:650;letter-spacing:.005em;
+}
+body:not(.inv-page) .tabs button.on{
+  box-shadow:0 5px 16px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.13);
+}
+body:not(.inv-page) .card{
+  padding:clamp(17px,2.5vw,23px);
+  box-shadow:0 14px 36px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.055);
+}
+body:not(.inv-page) .card-head{margin-bottom:13px}
+body:not(.inv-page) .card-title{font-size:15px;gap:9px}
+body:not(.inv-page) .mute{line-height:1.55}
+body:not(.inv-page) .item{padding:13px 2px;gap:10px}
+body:not(.inv-page) .item-name{font-size:14px;letter-spacing:.005em}
+body:not(.inv-page) .item-meta{font-size:11.5px;gap:5px}
+body:not(.inv-page) .badge{padding:4px 8px;font-size:10.5px}
+body:not(.inv-page) input,body:not(.inv-page) textarea{
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.12);
+}
+body:not(.inv-page) input:focus,body:not(.inv-page) textarea:focus{
+  border-color:rgba(225,195,119,.72);outline:3px solid rgba(225,195,119,.13);
+}
+body:not(.inv-page) button{font-weight:650;letter-spacing:.005em}
+body:not(.inv-page) button:focus-visible{outline-color:#e8c979}
+body:not(.inv-page) .scan-grid{gap:16px}
+body:not(.inv-page) .stage{min-height:190px;display:flex;flex-direction:column;justify-content:center}
+@media(max-width:600px){
+  body:not(.inv-page) .topbar{padding:15px 15px;align-items:flex-start}
+  body:not(.inv-page) .topbar-right{width:100%;justify-content:flex-end}
+  body:not(.inv-page) .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  body:not(.inv-page) .stat-box{min-height:76px;padding:12px 13px}
+  body:not(.inv-page) .stat-box b{font-size:25px}
+  body:not(.inv-page) .tabs{grid-template-columns:repeat(2,minmax(0,1fr));position:static}
+  body:not(.inv-page) .tabs button{min-height:42px}
+  body:not(.inv-page) .card{margin-bottom:12px}
+  body:not(.inv-page) .topbar-right button{flex:1}
+}
+@media(max-width:360px){
+  body:not(.inv-page) .topbar h2{font-size:21px}
+  body:not(.inv-page) .role-pill{display:table;margin:7px 0 0}
+  body:not(.inv-page) .item .btns{width:100%}
+}
+@media(hover:hover){
+  body:not(.inv-page) .card{transition:border-color .2s ease,transform .2s ease}
+  body:not(.inv-page) .card:hover{border-color:rgba(224,205,151,.3)}
+}
+
 </style>
 </head>
 <body>
