@@ -456,6 +456,91 @@ body.fs-mode .fs-banner{display:block}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
   .snow-wrap{display:none!important}
 }
+
+/* ===== Christmas glass refinement: admin & operator screens ===== */
+body:not(.inv-page){
+  --bg:#091b15;--surf:rgba(19,48,37,.72);--ink:#f5f3e9;--mute:#b6c7bb;
+  --accent:#e05b5f;--green:#2b7654;--green-deep:#09251a;--green-soft:rgba(48,112,78,.24);
+  --line:rgba(222,205,157,.18);--gold:#d9b86b;--gold-soft:#f1dfad;--gold-light:rgba(185,145,65,.13);
+  --paper:#fdfaf2;--shadow:0 18px 48px rgba(0,0,0,.22);
+  color-scheme:dark;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(39,111,75,.34),transparent 38%),
+    radial-gradient(ellipse at 92% 16%,rgba(150,34,42,.22),transparent 34%),
+    radial-gradient(ellipse at 55% 100%,rgba(190,151,76,.12),transparent 42%),
+    #081811;
+  color:var(--ink);
+}
+body:not(.inv-page) .wrap{max-width:1120px;padding-top:clamp(18px,3vw,34px)}
+body:not(.inv-page) .card,
+body:not(.inv-page) .stat-box,
+body:not(.inv-page) .tabs{
+  background:linear-gradient(145deg,rgba(25,58,44,.78),rgba(12,35,26,.72));
+  border:1px solid rgba(224,205,151,.2);
+  box-shadow:0 16px 42px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.055);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+body:not(.inv-page) .card{border-radius:20px}
+body:not(.inv-page) .topbar{padding:4px 2px 12px}
+body:not(.inv-page) h1,body:not(.inv-page) h2,body:not(.inv-page) h3{color:#fff8e8}
+body:not(.inv-page) .card-title{color:#fff8e8;letter-spacing:.01em}
+body:not(.inv-page) .stat-box{border-radius:17px}
+body:not(.inv-page) .stat-box b{color:#e8c978}
+body:not(.inv-page) .tabs{border-radius:16px}
+body:not(.inv-page) .tabs button{color:#d2ded4}
+body:not(.inv-page) .tabs button.on,
+body:not(.inv-page) button.on,body:not(.inv-page) button.pri{
+  background:linear-gradient(135deg,#286747,#174832);color:#fff;border:1px solid rgba(225,201,139,.42);
+  box-shadow:0 7px 20px rgba(4,20,13,.24);
+}
+body:not(.inv-page) button.red{
+  background:linear-gradient(135deg,#b9363e,#81232a);color:#fff;border:1px solid rgba(239,197,133,.48);
+  box-shadow:0 7px 20px rgba(4,20,13,.2);
+}
+body:not(.inv-page) button.soft,
+body:not(.inv-page) button:not(.pri):not(.red):not(.on){
+  background:rgba(255,255,255,.055);color:#f0eee4;border-color:rgba(222,205,157,.2);
+}
+body:not(.inv-page) button:hover{border-color:rgba(231,202,131,.58);filter:brightness(1.08)}
+body:not(.inv-page) input,body:not(.inv-page) textarea{
+  background:rgba(3,19,13,.48);color:#fff8e8;border-color:rgba(222,205,157,.24);
+  border-radius:12px;
+}
+body:not(.inv-page) input::placeholder,body:not(.inv-page) textarea::placeholder{color:#91a69a}
+body:not(.inv-page) .item{border-color:rgba(222,205,157,.14)}
+body:not(.inv-page) .item-name,body:not(.inv-page) .item b{color:#f8f4e8}
+body:not(.inv-page) .b-ok{background:rgba(51,130,84,.24);color:#a9e1b9}
+body:not(.inv-page) .b-warn{background:rgba(188,146,54,.2);color:#f0d58e}
+body:not(.inv-page) .b-mute{background:rgba(255,255,255,.08);color:#c0cec3}
+body:not(.inv-page) .b-red{background:rgba(190,55,61,.2);color:#ffb5b5}
+body:not(.inv-page) .chip{background:rgba(255,255,255,.045);color:#c5d2c8;border-color:rgba(222,205,157,.16)}
+body:not(.inv-page) .chip.on{background:#245d40;color:#fff;border-color:#b99a56}
+body:not(.inv-page) .stage{
+  background:
+    radial-gradient(circle at 50% 0%,rgba(213,178,99,.14),transparent 65%),
+    linear-gradient(145deg,rgba(22,65,45,.88),rgba(10,34,24,.9));
+  border:1px solid rgba(224,194,119,.38);border-radius:20px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 16px 36px rgba(0,0,0,.2);
+  padding:clamp(24px,4vw,38px) 18px;
+}
+body:not(.inv-page) .stage-name{color:#fff7e5;text-shadow:0 4px 24px rgba(0,0,0,.28)}
+body:not(.inv-page) .stage-no{color:#edcc78;text-shadow:0 4px 20px rgba(0,0,0,.22)}
+body:not(.inv-page) .big{color:#f0d17e}
+body:not(.inv-page) #reader{border:1px solid rgba(224,194,119,.3)}
+body:not(.inv-page) .res{background:rgba(3,19,13,.42);border-color:rgba(222,205,157,.2)}
+body:not(.inv-page) .res.ok{background:rgba(39,112,72,.2);border-color:rgba(111,195,137,.45)}
+body:not(.inv-page) .res.err{background:rgba(154,38,43,.2);border-color:rgba(230,105,105,.45)}
+body:not(.inv-page) .fs-main{border-color:rgba(224,194,119,.34)}
+body:not(.inv-page) .snow-wrap{opacity:.5}
+@media(max-width:520px){
+  body:not(.inv-page) .wrap{padding-left:12px;padding-right:12px}
+  body:not(.inv-page) .card{border-radius:17px;padding:16px}
+  body:not(.inv-page) .tabs{gap:5px;padding:5px}
+}
+@media(prefers-reduced-transparency:reduce){
+  body:not(.inv-page) .card,body:not(.inv-page) .stat-box,body:not(.inv-page) .tabs{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
 </style>
 </head>
 <body>
@@ -2024,9 +2109,9 @@ function tabKado(){
     } else if(unrev.length){
       stageHtml =
         '<div class="stage">'+
-          '<div class="mute" id="ksub">Pembagian siap. Panggil peserta, lalu peserta tersebut menekan STOP.</div>'+
+          '<div class="mute" id="ksub">Panitia memulai undian nama, lalu tekan STOP untuk menetapkan peserta.</div>'+
           '<div class="stage-name" id="kname">🎄 Siap Memanggil…</div>'+
-          '<div class="row" style="margin-top:10px"><button class="pri" id="next1">🎲 Acak Peserta Pertama</button></div>'+
+          '<div class="row" style="margin-top:10px"><button class="pri" id="next1">🎲 Mulai Undian Nama</button></div>'+
         '</div>';
     } else {
       stageHtml = '<div class="stage"><div class="stage-name">🎉 Semua peserta sudah mendapat kadonya!</div></div>';
@@ -2074,9 +2159,9 @@ function tabKado(){
       if(!kadoTimer){
         if(H.busy) return;
         H.busy = true; kadoTicks = 0; kadoCurrent = null;
-        if($("ksub")) $("ksub").textContent = "Nama berputar. Saat nama Anda muncul, langsung tekan STOP!";
+        if($("ksub")) $("ksub").textContent = "Nama sedang berputar. Panitia tekan STOP untuk menetapkan nama yang tampil.";
         if($("kno")) $("kno").textContent = "🎁 No. ?";
-        $("next1").textContent = "⏹ STOP — NAMA SAYA!";
+        $("next1").textContent = "⏹ STOP Undian Nama";
         kadoTimer = setInterval(function(){
           kadoCurrent = unrev[Math.floor(Math.random() * unrev.length)];
           if($("kname")) $("kname").textContent = "🎲 " + kadoCurrent.name;
@@ -2100,8 +2185,8 @@ function tabKado(){
       if(!nomorTimer){
         if(H.busy) return;
         H.busy = true; nomorTicks = 0;
-        $("open1").textContent = "⏹ STOP — BUKA NOMOR KADO!";
-        if($("ksub")) $("ksub").textContent = "Nomor kado sedang diundi. Peserta yang dipanggil, tekan STOP!";
+        $("open1").textContent = "⏹ STOP Undian Nomor Kado";
+        if($("ksub")) $("ksub").textContent = "Nomor kado sedang berputar. Panitia tekan STOP untuk menetapkan nomor.";
         nomorTimer = setInterval(function(){
           var rnd = gifts[Math.floor(Math.random()*gifts.length)].gift_no;
           $("kno").textContent = "🎁 Kado " + fmtGiftNo(rnd);
@@ -2111,6 +2196,7 @@ function tabKado(){
         return;
       }
       clearInterval(nomorTimer); nomorTimer = null;
+      if($("kno")) $("kno").textContent = "🎁 Kado " + fmtGiftNo(cur.get_no);
       H.rev[cur.id] = true;
       saveKadoState(); H.busy = false; SFX.win(); tabKado();
     };
