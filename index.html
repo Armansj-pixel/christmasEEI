@@ -767,19 +767,23 @@ body:not(.inv-page) .stage{min-height:190px;display:flex;flex-direction:column;j
 }
 
 
-/* ===== EEI developer credit watermark ===== */
+/* ===== EEI identity & AMDG footer ===== */
 body::after{
-  content:"© 2026 Elsewedy Electric Indonesia\A Developed by Carlo Tech\A Arman Dion Sakti · Software Developer";
+  content:"© 2026 Elsewedy Electric Indonesia\A Developed by Carlo Tech\A AD MAIOREM DEI GLORIAM";
   display:block;white-space:pre-line;
   width:calc(100% - 32px);max-width:760px;
   margin:24px auto 16px;padding:12px 8px 0;
-  border-top:1px solid rgba(231,222,196,.12);
-  color:rgba(231,222,196,.48);
-  font:500 10px/1.8 Figtree,system-ui,sans-serif;
-  letter-spacing:.035em;text-align:center;pointer-events:none;
+  border-top:1px solid rgba(231,222,196,.16);
+  color:rgba(231,222,196,.55);
+  font:500 10px/1.9 Figtree,system-ui,sans-serif;
+  letter-spacing:.055em;text-align:center;pointer-events:none;
 }
 @media(max-width:520px){
-  body::after{width:calc(100% - 24px);margin:20px auto 14px;padding-top:10px;font-size:9px;line-height:1.75}
+  body::after{width:calc(100% - 24px);margin:20px auto 14px;padding-top:10px;font-size:9px;line-height:1.8}
+}
+body::after{ text-transform:none; }
+body::after{
+  /* Motto uses a dignified, firm serif treatment while keeping the footer in normal flow. */
 }
 
 
@@ -802,7 +806,7 @@ body::after{
 .display-title{font:400 clamp(42px,8vw,104px)/1.08 "Young Serif",Georgia,serif;color:#fff9e9;margin:24px auto;text-shadow:0 5px 30px rgba(0,0,0,.28);max-width:1100px}
 .display-subtitle{font-size:clamp(18px,2.5vw,30px);color:#f2d58d;margin:0 auto 18px;max-width:900px}
 .display-note{font-size:clamp(14px,1.6vw,21px);color:rgba(255,248,232,.78);white-space:pre-wrap;max-width:900px;margin:0 auto}
-.display-footer{position:absolute;bottom:22px;left:0;right:0;color:rgba(255,248,232,.48);font-size:12px;letter-spacing:.08em}
+.display-footer{position:absolute;bottom:22px;left:0;right:0;display:flex;flex-direction:column;gap:5px;color:rgba(255,248,232,.48);font-size:10px;line-height:1.5;letter-spacing:.08em}.display-footer strong{font:700 15px/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.16em;color:rgba(231,202,130,.88);text-transform:uppercase}
 .display-tools{position:fixed;top:14px;right:14px;z-index:5;display:flex;gap:8px}
 .display-tools button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
 .display-ornament{position:absolute;inset:18px;border:1px solid rgba(231,202,130,.2);border-radius:22px;pointer-events:none}
@@ -1463,7 +1467,7 @@ async function renderEventDisplay(){
   for(var i=0;i<18;i++) bulbs+='<i class="welcome-bulb" style="left:'+((i/17)*100)+'%"></i>';
   for(var j=0;j<38;j++) flakes+='<i class="welcome-flake" style="left:'+Math.round(Math.random()*100)+'%;font-size:'+(8+Math.round(Math.random()*13))+'px;animation-duration:'+(9+Math.random()*13)+'s;animation-delay:-'+(Math.random()*20)+'s;--drift:'+(-35+Math.round(Math.random()*70))+'px">✦</i>';
   for(var k=0;k<12;k++) sparks+='<i class="welcome-spark" style="left:'+Math.round(Math.random()*94+3)+'%;top:'+Math.round(Math.random()*78+8)+'%;animation-delay:-'+(Math.random()*3)+'s">✧</i>';
-  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-tools"><button id="displayFs">⛶ Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-note" id="displayNote"></div></main><div class="display-footer">© 2026 Elsewedy Electric Indonesia · Developed by Carlo Tech</div>';
+  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-tools"><button id="displayFs">⛶ Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-note" id="displayNote"></div></main><div class="display-footer"><span>© 2026 Elsewedy Electric Indonesia</span><span>Developed by Carlo Tech</span><strong>AD MAIOREM DEI GLORIAM</strong></div>';
   function paint(st){
     st=st||readDisplayState();
     document.body.classList.toggle("display-welcome",st.scene==="welcome");
