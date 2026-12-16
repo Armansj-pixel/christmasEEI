@@ -1439,6 +1439,11 @@ async function publishDisplayState(state){
   DISPLAY_STATE={scene:r.data.scene,title:r.data.title,subtitle:r.data.subtitle,note:r.data.note,updatedAt:r.data.updated_at};
   return readDisplayState();
 }
+async function publishEventActivity(scene,title,subtitle,note){
+  try{
+    return await publishDisplayState({scene:scene,title:title,subtitle:subtitle,note:note});
+  }catch(e){console.error("Gagal sinkronisasi aktivitas Event Display:",e);return null;}
+}
 function subscribeDisplayState(onChange){
   if(!sb) return null;
   return sb.channel("eei-event-display-live")
@@ -1485,8 +1490,14 @@ async function tabControlRoom(){
     '<div class="card sans cr-ops"><div class="card-head"><span class="card-title">🎯 Operasional Acara</span><span class="badge b-ok">Akses cepat</span></div><div class="cr-op-grid"><button class="pri" id="openDoorControl">🏆 Buka Kendali Doorprize</button><button class="pri" id="openKadoControl">🎁 Buka Kendali Tukar Kado</button></div><p class="mute" style="margin:8px 0 0">Kedua fitur menggunakan mekanisme dan data yang sudah ada. Pilih salah satu untuk mulai mengoperasikan dari Control Room.</p></div>'+
     '<div class="cr-grid"><section class="card sans"><div class="card-head"><span class="card-title">Urutan tampilan acara</span></div><div class="cr-scenes" id="sceneChoices"></div><div class="cr-field"><label for="crTitle">Judul layar</label><input id="crTitle" maxlength="120"></div><div class="cr-field"><label for="crSubtitle">Subjudul</label><input id="crSubtitle" maxlength="180"></div><div class="cr-field"><label for="crNote">Keterangan tambahan</label><textarea id="crNote" rows="4" maxlength="600"></textarea></div><div class="row"><button class="soft" id="prevScene">← Sebelumnya</button><button class="pri" id="nextScene">Berikutnya →</button></div><div class="mute" id="crStatus">Memuat status layar…</div></section>'+
     '<section class="card sans"><div class="card-head"><span class="card-title">Pratinjau layar</span><span class="badge b-warn">Preview</span></div><div class="cr-preview"><div class="display-kicker" style="font-size:10px">'+esc(EVENT.org)+'</div><h3 id="crPreviewTitle"></h3><p id="crPreviewSubtitle"></p><p id="crPreviewNote" style="white-space:pre-wrap"></p></div><p class="mute" style="margin-top:12px">Materi rundown dan peribadatan akan diisi setelah file final diterima.</p></section></div>';
-  $("openDoorControl").onclick=function(){H.controlSub="doorprize";tabDoor();};
-  $("openKadoControl").onclick=function(){H.controlSub="kado";tabKado();};
+  $("openDoorControl").onclick=async function(){
+    await publishEventActivity("doorprize","🏆 UNDian DOORPRIZE","Bersiaplah! Hadiah berikutnya segera diumumkan.","Panitia sedang menyiapkan roda undian.");
+    H.controlSub="doorprize";tabDoor();
+  };
+  $("openKadoControl").onclick=async function(){
+    await publishEventActivity("kado","🎁 TUKAR KADO","Saatnya berbagi sukacita Natal.","Panitia sedang menyiapkan undian tukar kado.");
+    H.controlSub="kado";tabKado();
+  };
   var state=Object.assign({},current),dirty=false,saveTimer=null,saveChain=Promise.resolve(),editVersion=0;
   function updatePreview(){
     $("crPreviewTitle").textContent=$("crTitle").value;
@@ -2585,6 +2596,7 @@ function tabDoor(){
         var nextWonNo = H.rows.filter(function(x){return x.won;}).length + 1;
         H.lastWin = w.name;
         if($("pick")) $("pick").textContent = "🎉 " + w.name + " 🎉";
+        publishEventActivity("doorprize","🎉 PEMENANG DOORPRIZE",w.name,"Selamat!");
         SFX.win();
 
         sb.from("hadir").update({won: nextWonNo}).eq("id", w.id).then(function(r){
@@ -2638,6 +2650,7 @@ function tabDoor(){
       btn.className = "red";
       btn.textContent = "⏹ STOP Roda!";
       if($("pick")) $("pick").textContent = "Roda berputar… Tekan STOP kapan saja! 🎶";
+      publishEventActivity("doorprize","🏆 DOORPRIZE","🎡 RODA SEDANG BERPUTAR","Bersiaplah menyambut pemenang!");
       H._spinRaf = requestAnimationFrame(loop);
     } else if(H.spinState === "spinning"){
       H.spinState = "stopping";
@@ -2647,6 +2660,7 @@ function tabDoor(){
       btn.disabled = true;
       btn.textContent = "🥁 Drumroll…";
       if($("pick")) $("pick").textContent = "🥁 Siapa yang dapat…? 🥁";
+      publishEventActivity("doorprize","🏆 DOORPRIZE","🥁 SIAPA PEMENANGNYA?","Panitia sedang menghentikan roda undian…");
     }
   };
 }
@@ -2738,11 +2752,13 @@ function tabKado(){
         if(H.busy) return;
         H.busy = true; kadoTicks = 0; kadoCurrent = null;
         if($("ksub")) $("ksub").textContent = "Nama sedang berputar. Panitia tekan STOP untuk menetapkan nama yang tampil.";
+        publishEventActivity("kado","🎁 TUKAR KADO","🎲 MENGUNDI NAMA PESERTA","Nama peserta sedang diacak…");
         if($("kno")) $("kno").textContent = "🎁 No. ?";
         $("next1").textContent = "⏹ STOP Undian Nama";
         kadoTimer = setInterval(function(){
           kadoCurrent = unrev[Math.floor(Math.random() * unrev.length)];
           if($("kname")) $("kname").textContent = "🎲 " + kadoCurrent.name;
+          publishEventActivity("kado","🎁 TUKAR KADO","🎲 "+kadoCurrent.name,"Nama peserta sedang diacak…");
           SFX.tick(620 + (kadoTicks % 3) * 70);
           kadoTicks++;
         }, 110);
@@ -2751,6 +2767,7 @@ function tabKado(){
       if(!kadoCurrent) return;
       clearInterval(kadoTimer); kadoTimer = null;
       H.curKado = kadoCurrent.id;
+      publishEventActivity("kado","🎁 PESERTA TERPILIH",kadoCurrent.name,"Menunggu pengundian nomor kado.");
       saveKadoState(); H.busy = false; SFX.ok(); tabKado();
     };
   }
@@ -2765,9 +2782,11 @@ function tabKado(){
         H.busy = true; nomorTicks = 0;
         $("open1").textContent = "⏹ STOP Undian Nomor Kado";
         if($("ksub")) $("ksub").textContent = "Nomor kado sedang berputar. Panitia tekan STOP untuk menetapkan nomor.";
+        publishEventActivity("kado","🎁 TUKAR KADO","🎁 MENGUNDI NOMOR KADO","Nomor kado sedang diacak…");
         nomorTimer = setInterval(function(){
           var rnd = gifts[Math.floor(Math.random()*gifts.length)].gift_no;
           $("kno").textContent = "🎁 Kado " + fmtGiftNo(rnd);
+          publishEventActivity("kado","🎁 TUKAR KADO","🎁 KADO "+fmtGiftNo(rnd),"Nomor sedang diacak…");
           SFX.tick(760 + (nomorTicks % 2) * 110);
           nomorTicks++;
         }, 90);
@@ -2775,6 +2794,7 @@ function tabKado(){
       }
       clearInterval(nomorTimer); nomorTimer = null;
       if($("kno")) $("kno").textContent = "🎁 Kado " + fmtGiftNo(cur.get_no);
+      publishEventActivity("kado","🎉 HASIL TUKAR KADO",cur.name,"Mendapatkan Kado "+fmtGiftNo(cur.get_no));
       H.rev[cur.id] = true;
       saveKadoState(); H.busy = false; SFX.win(); tabKado();
     };
