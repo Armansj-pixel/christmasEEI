@@ -356,7 +356,7 @@ textarea{min-height:110px;resize:vertical}
 
 /* Navigasi Tab */
 .tabs{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;
   margin-bottom:16px;background:var(--surf);padding:6px;border-radius:14px;
   border:1px solid var(--line);box-shadow:var(--shadow);
 }
@@ -444,6 +444,7 @@ body.fs-mode .fs-banner{display:block}
 
 @media (max-width:520px){
   .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:380px){
   .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -801,6 +802,7 @@ body::after{
 .display-tools{position:fixed;top:14px;right:14px;z-index:5;display:flex;gap:8px}
 .display-tools button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
 .display-ornament{position:absolute;inset:18px;border:1px solid rgba(231,202,130,.2);border-radius:22px;pointer-events:none}
+body.display-page::after{display:none}
 @media(max-width:760px){.cr-grid{grid-template-columns:1fr}.cr-scenes{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.cr-scenes{grid-template-columns:1fr}.display-page{padding:28px}}
 
