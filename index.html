@@ -1454,7 +1454,7 @@ function subscribeDisplayState(onChange){
   return sb.channel("eei-event-display-live")
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"event_display_state",filter:"id=eq.1"},function(payload){
       var row=payload.new||{};
-      DISPLAY_STATE={scene:row.scene,title:row.title,subtitle:row.subtitle,note:row.note,updatedAt:row.updated_at};
+      DISPLAY_STATE={scene:row.scene,title:row.title,subtitle:row.subtitle,note:row.note,visualData:row.visual_data||{},updatedAt:row.updated_at};
       if(onChange) onChange(readDisplayState());
     }).subscribe();
 }
@@ -1508,7 +1508,7 @@ async function renderEventDisplay(){
       if(visualRaf)cancelAnimationFrame(visualRaf);
       var last=0;function spin(now){if(!last)last=now;visualAngle+=(now-last)*.00135;last=now;drawPublicWheel(labels,visualAngle);visualRaf=requestAnimationFrame(spin);}
       visualRaf=requestAnimationFrame(spin);
-    }else if(v.phase==="result"&&visualEventKey!==v.eventKey){stopPublicWheel(labels,v.winner,v.eventKey);}
+    }else if((v.phase==="result"||v.phase==="number-result")&&visualEventKey!==v.eventKey){stopPublicWheel(labels,v.winner,v.eventKey);if(v.phase==="number-result")$("displayVisualResult").textContent="🎁 KADO "+v.winner;}
     else{if(visualRaf)cancelAnimationFrame(visualRaf);visualRaf=null;drawPublicWheel(labels,visualAngle);}
   }
   try{paint(await loadDisplayState());}
@@ -2636,7 +2636,7 @@ function tabDoor(){
         var nextWonNo = H.rows.filter(function(x){return x.won;}).length + 1;
         H.lastWin = w.name;
         if($("pick")) $("pick").textContent = "🎉 " + w.name + " 🎉";
-        publishEventActivity("doorprize","🎉 PEMENANG DOORPRIZE",w.name,"Selamat!");
+        publishEventActivity("doorprize","🎉 PEMENANG DOORPRIZE",w.name,"Selamat!",{kind:"doorprize",phase:"result",labels:pool.map(function(x){return x.name;}),winner:w.name,eventKey:"door-result-"+Date.now()});
         SFX.win();
 
         sb.from("hadir").update({won: nextWonNo}).eq("id", w.id).then(function(r){
@@ -2690,7 +2690,7 @@ function tabDoor(){
       btn.className = "red";
       btn.textContent = "⏹ STOP Roda!";
       if($("pick")) $("pick").textContent = "Roda berputar… Tekan STOP kapan saja! 🎶";
-      publishEventActivity("doorprize","🏆 DOORPRIZE","🎡 RODA SEDANG BERPUTAR","Bersiaplah menyambut pemenang!");
+      publishEventActivity("doorprize","🏆 DOORPRIZE","🎡 RODA SEDANG BERPUTAR","Bersiaplah menyambut pemenang!",{kind:"doorprize",phase:"spinning",labels:pool.map(function(x){return x.name;}),eventKey:"door-"+Date.now()});
       H._spinRaf = requestAnimationFrame(loop);
     } else if(H.spinState === "spinning"){
       H.spinState = "stopping";
@@ -2792,7 +2792,7 @@ function tabKado(){
         if(H.busy) return;
         H.busy = true; kadoTicks = 0; kadoCurrent = null;
         if($("ksub")) $("ksub").textContent = "Nama sedang berputar. Panitia tekan STOP untuk menetapkan nama yang tampil.";
-        publishEventActivity("kado","🎁 TUKAR KADO","🎲 MENGUNDI NAMA PESERTA","Nama peserta sedang diacak…");
+        publishEventActivity("kado","🎁 TUKAR KADO","🎲 MENGUNDI NAMA PESERTA","Nama peserta sedang diacak…",{kind:"kado",phase:"spinning",labels:unrev.map(function(x){return x.name;}),eventKey:"kado-name-"+Date.now()});
         if($("kno")) $("kno").textContent = "🎁 No. ?";
         $("next1").textContent = "⏹ STOP Undian Nama";
         kadoTimer = setInterval(function(){
@@ -2807,7 +2807,7 @@ function tabKado(){
       if(!kadoCurrent) return;
       clearInterval(kadoTimer); kadoTimer = null;
       H.curKado = kadoCurrent.id;
-      publishEventActivity("kado","🎁 PESERTA TERPILIH",kadoCurrent.name,"Menunggu pengundian nomor kado.");
+      publishEventActivity("kado","🎁 PESERTA TERPILIH",kadoCurrent.name,"Menunggu pengundian nomor kado.",{kind:"kado",phase:"result",labels:unrev.map(function(x){return x.name;}),winner:kadoCurrent.name,eventKey:"kado-name-result-"+Date.now()});
       saveKadoState(); H.busy = false; SFX.ok(); tabKado();
     };
   }
@@ -2822,7 +2822,7 @@ function tabKado(){
         H.busy = true; nomorTicks = 0;
         $("open1").textContent = "⏹ STOP Undian Nomor Kado";
         if($("ksub")) $("ksub").textContent = "Nomor kado sedang berputar. Panitia tekan STOP untuk menetapkan nomor.";
-        publishEventActivity("kado","🎁 TUKAR KADO","🎁 MENGUNDI NOMOR KADO","Nomor kado sedang diacak…");
+        publishEventActivity("kado","🎁 TUKAR KADO","🎁 MENGUNDI NOMOR KADO","Nomor kado sedang diacak…",{kind:"kado",phase:"number-spin",labels:gifts.map(function(x){return fmtGiftNo(x.gift_no);}),eventKey:"kado-number-"+Date.now()});
         nomorTimer = setInterval(function(){
           var rnd = gifts[Math.floor(Math.random()*gifts.length)].gift_no;
           $("kno").textContent = "🎁 Kado " + fmtGiftNo(rnd);
@@ -2834,7 +2834,7 @@ function tabKado(){
       }
       clearInterval(nomorTimer); nomorTimer = null;
       if($("kno")) $("kno").textContent = "🎁 Kado " + fmtGiftNo(cur.get_no);
-      publishEventActivity("kado","🎉 HASIL TUKAR KADO",cur.name,"Mendapatkan Kado "+fmtGiftNo(cur.get_no));
+      publishEventActivity("kado","🎉 HASIL TUKAR KADO",cur.name,"Mendapatkan Kado "+fmtGiftNo(cur.get_no),{kind:"kado",phase:"number-result",labels:gifts.map(function(x){return fmtGiftNo(x.gift_no);}),winner:fmtGiftNo(cur.get_no),eventKey:"kado-number-result-"+Date.now()});
       H.rev[cur.id] = true;
       saveKadoState(); H.busy = false; SFX.win(); tabKado();
     };
