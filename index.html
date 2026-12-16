@@ -2571,19 +2571,9 @@ function tabDoor(){
     '</div>';
 
   if($("backControl")) $("backControl").onclick=function(){H.controlSub=null;H.fs=false;exitFS();tabControlRoom();};
-  renderWonList();
-  drawWheel(pool, H.angle);
+  // Visual roda hanya ada di Event Display.
   if($("fsbtn")) $("fsbtn").onclick = toggleFS;
   if($("sndFS")) $("sndFS").onclick = toggleSound;
-  if($("shufBtn")) $("shufBtn").onclick = function(){
-    if(H.busy) return;
-    H.lastWin = null;
-    pool = getDoorPool();
-    if(pool.length < 2) return;
-    H._doorOrder = shuffle(H._doorOrder);
-    SFX.ok();
-    tabDoor();
-  };
 
   var step = pool.length ? (Math.PI * 2) / pool.length : 1;
   var vel = 0;         // rad per detik
@@ -2757,12 +2747,7 @@ function tabKado(){
        '<button class="red" id="mix"'+(gifts.length<2?" disabled":"")+'>'+(done?"🔀 Acak Ulang Semua":"🔀 Acak Pembagian Kado")+'</button>'+
      '</div>'+
      stageHtml+
-     '<div class="fs-hide" style="margin-top:10px">'+
-     gifts.map(function(x){
-       var show = !!H.rev[x.id];
-       return '<div class="item"><div class="item-info"><b>'+esc(x.name)+'</b> </div><span class="mute">'+(show ? "Selesai" : "Menunggu giliran")+'</span></div>';
-     }).join("")+
-     '</div>'+
+     '<div class="mute" style="text-align:center;margin-top:12px">Animasi roda dan nama peserta hanya ditampilkan pada Layar Event.</div>'+
    '</div>';
 
   if($("backControl")) $("backControl").onclick=function(){H.controlSub=null;H.fs=false;exitFS();tabControlRoom();};
