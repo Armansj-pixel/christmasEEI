@@ -356,7 +356,7 @@ textarea{min-height:110px;resize:vertical}
 
 /* Navigasi Tab */
 .tabs{
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;
   margin-bottom:16px;background:var(--surf);padding:6px;border-radius:14px;
   border:1px solid var(--line);box-shadow:var(--shadow);
 }
@@ -533,6 +533,7 @@ body:not(.inv-page) .res.ok{background:rgba(39,112,72,.2);border-color:rgba(111,
 body:not(.inv-page) .res.err{background:rgba(154,38,43,.2);border-color:rgba(230,105,105,.45)}
 body:not(.inv-page) .fs-main{border-color:rgba(224,194,119,.34)}
 body:not(.inv-page) .snow-wrap{opacity:.5}
+@media(max-width:760px){body:not(.inv-page) .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){
   body:not(.inv-page) .wrap{padding-left:12px;padding-right:12px}
   body:not(.inv-page) .card{border-radius:17px;padding:16px}
