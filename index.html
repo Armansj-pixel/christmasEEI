@@ -865,6 +865,16 @@ body.display-page::after{display:none}
 @media(max-width:760px){.cr-grid{grid-template-columns:1fr}.cr-scenes{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.cr-scenes{grid-template-columns:1fr}.display-page{padding:28px}}
 
+@media print{
+  body{background:#fff!important;color:#111!important}
+  body:after,.snow-wrap,.fs-hide,#tabs,.dash-actions,.topbar-right{display:none!important}
+  .wrap,#app,#body{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+  .card{box-shadow:none!important;border:1px solid #ddd!important;background:#fff!important;color:#111!important;break-inside:avoid}
+  .mute,.item-meta{color:#555!important}
+  .dash-table{font-size:10px!important}
+  .dash-table th,.dash-table td{color:#111!important;border-color:#ddd!important}
+  .dash-print-title{display:block!important}
+}
 </style>
 </head>
 <body>
@@ -874,6 +884,7 @@ body.display-page::after{display:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 // ===== KONFIGURASI =====
 var SUPABASE_URL = "https://unidbezguipmnyqyefct.supabase.co";
@@ -951,7 +962,7 @@ function saveKadoState(){
 
 var sb = null;
 var H = {
-  rows:[], tamu:[], tab:"undangan", role:"admin", userEmail:"",
+  rows:[], tamu:[], tab:"dashboard", role:"admin", userEmail:"", liveChannel:null,
   scanner:null, scanning:false, last:null,
   poll:null, busy:false, loading:false,
   angle:0, lastWin:null,
@@ -1765,7 +1776,7 @@ function gate(){
         if(r.error){ $("err").textContent = "Login gagal: " + r.error.message; return; }
         H.role = detectRole(r.data.user);
         H.userEmail = r.data.user.email || "";
-        H.tab = H.role === "scan" ? "scan" : "undangan";
+        H.tab = H.role === "scan" ? "scan" : "dashboard";
         panel();
       });
     };
@@ -1774,7 +1785,19 @@ function gate(){
   });
 }
 
-// ===== Data (Optimasi Polling 10 detik + Diff Check) =====
+// ===== Kehadiran realtime dari Supabase =====
+function ensureAttendanceRealtime(){
+  if(!sb || H.role==="scan" || H.liveChannel) return;
+  H.liveChannel=sb.channel("eei-attendance-dashboard-live")
+    .on("postgres_changes",{event:"*",schema:"public",table:"hadir"},function(){load();})
+    .on("postgres_changes",{event:"*",schema:"public",table:"tamu"},function(){load();})
+    .subscribe(function(status){
+      var el=$("dashSync");
+      if(el)el.textContent=status==="SUBSCRIBED"?"● Live · tersambung ke Supabase Realtime":(status==="CHANNEL_ERROR"?"⚠ Realtime terputus · pembaruan otomatis tetap berjalan":"Menghubungkan Realtime…");
+    });
+}
+
+// ===== Data (Realtime + polling cadangan 10 detik) =====
 function load(){
   if(!sb || H.loading || document.hidden) return Promise.resolve();
   H.loading = true;
@@ -1813,9 +1836,81 @@ function updateTopStats(){
     '<div class="stat-box"><b>'+winCnt+'</b><span>Doorprize</span></div>';
 }
 
+function dashboardDate(value){
+  if(!value)return "—";
+  var d=new Date(value);
+  return isNaN(d.getTime())?"—":d.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Jakarta"});
+}
+function downloadDataBlob(blob,filename){
+  var url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},5000);
+}
+async function exportAttendanceExcel(){
+  var btn=$("exportAttendanceXlsx");
+  if(btn){btn.disabled=true;btn.textContent="Menyiapkan Excel…";}
+  try{
+    await load();
+    if(!window.XLSX)throw new Error("Pustaka Excel belum termuat. Periksa koneksi internet lalu coba lagi.");
+    var hMap={};H.rows.forEach(function(r){hMap[r.id]=r;});
+    var records=H.tamu.map(function(t){
+      var r=hMap[t.id]||{};
+      return {"Nama Peserta":t.name,"Status Kehadiran":r.id?"Hadir":"Belum Hadir","Waktu Check-in":r.at?dashboardDate(r.at):"","Membawa Kado":r.gift?"Ya":"Tidak","Nomor Kado":r.gift_no||"","Nomor Tukar Kado":r.get_no||"","Doorprize":r.won?"Pemenang #"+r.won:""};
+    });
+    var wb=XLSX.utils.book_new();
+    var ws=XLSX.utils.json_to_sheet(records.length?records:[{"Nama Peserta":"","Status Kehadiran":"Belum ada data"}]);
+    ws["!cols"]=[{wch:28},{wch:20},{wch:24},{wch:16},{wch:14},{wch:18},{wch:18}];
+    XLSX.utils.book_append_sheet(wb,ws,"Kehadiran");
+    var summary=[
+      ["DOKUMENTASI KEHADIRAN",EVENT.title],
+      ["Organisasi",EVENT.org],["Tanggal Acara",EVENT.date],["Lokasi",EVENT.place],
+      ["Diekspor pada",dashboardDate(new Date().toISOString())],
+      ["Total Undangan",H.tamu.length],["Hadir",H.rows.length],
+      ["Belum Hadir",Math.max(0,H.tamu.length-H.rows.length)],
+      ["Membawa Kado",H.rows.filter(function(x){return x.gift;}).length],
+      ["Pemenang Doorprize",H.rows.filter(function(x){return x.won;}).length]
+    ];
+    var sm=XLSX.utils.aoa_to_sheet(summary);sm["!cols"]=[{wch:24},{wch:48}];
+    XLSX.utils.book_append_sheet(wb,sm,"Ringkasan");
+    XLSX.writeFile(wb,"Dokumentasi-Kehadiran-Natal-EEI-2026.xlsx");
+    var st=$("dashStatus");if(st)st.textContent="Excel berhasil dibuat dari data terbaru Supabase.";
+  }catch(e){alert("Ekspor Excel gagal: "+(e.message||e));}
+  finally{if(btn){btn.disabled=false;btn.textContent="↓ Ekspor Excel";}}
+}
+async function downloadAttendanceBackup(){
+  var btn=$("backupAttendance");
+  if(btn){btn.disabled=true;btn.textContent="Menyiapkan backup…";}
+  try{
+    await load();
+    var backup={document_type:"Backup dokumentasi acara",event:EVENT,created_at:new Date().toISOString(),source:"Supabase",summary:{registered:H.tamu.length,attended:H.rows.length,not_attended:Math.max(0,H.tamu.length-H.rows.length),with_gift:H.rows.filter(function(x){return x.gift;}).length},tables:{tamu:H.tamu,hadir:H.rows}};
+    var stamp=new Date().toISOString().replace(/[:.]/g,"-");
+    downloadDataBlob(new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"}),"Backup-Natal-EEI-2026-"+stamp+".json");
+    var st=$("dashStatus");if(st)st.textContent="Backup JSON berhasil diunduh. Simpan di folder dokumentasi panitia.";
+  }catch(e){alert("Backup gagal: "+(e.message||e));}
+  finally{if(btn){btn.disabled=false;btn.textContent="↓ Backup Data";}}
+}
+function tabDashboard(){
+  var total=H.tamu.length,hadir=H.rows.length,belum=Math.max(0,total-hadir),gift=H.rows.filter(function(x){return x.gift;}).length,win=H.rows.filter(function(x){return x.won;}).length;
+  var pct=total?Math.round(hadir/total*100):0;
+  var hMap={};H.rows.forEach(function(r){hMap[r.id]=r;});
+  var list=H.rows.slice().sort(function(a,b){return new Date(b.at)-new Date(a.at);});
+  $("body").innerHTML=
+    '<div class="card sans"><div class="card-head"><span class="card-title">📊 Dashboard Kehadiran</span><span class="badge b-ok">Supabase</span></div><div class="mute" id="dashSync">Menghubungkan Realtime…</div><div class="stats-grid" style="margin-top:14px">'+
+    '<div class="stat-box"><b>'+total+'</b><span>Total Undangan</span></div><div class="stat-box"><b>'+hadir+'</b><span>Sudah Hadir</span></div><div class="stat-box"><b>'+belum+'</b><span>Belum Hadir</span></div><div class="stat-box"><b>'+gift+'</b><span>Membawa Kado</span></div></div>'+
+    '<div style="margin-top:16px"><div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:7px"><b>Progres Kehadiran</b><b>'+pct+'%</b></div><div style="height:11px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#b89454,#e8d6a6);border-radius:99px;transition:width .3s"></div></div><div class="mute" style="margin-top:7px">'+gift+' peserta membawa kado · '+win+' pemenang doorprize tercatat.</div></div>'+
+    '<div class="dash-actions row" style="margin-top:16px"><button class="pri" id="exportAttendanceXlsx">↓ Ekspor Excel</button><button class="soft" id="backupAttendance">↓ Backup Data</button><button class="soft" id="printAttendance">Cetak / Simpan PDF</button></div><div class="mute" id="dashStatus" style="margin-top:8px">Data diperbarui otomatis saat ada check-in atau perubahan data undangan.</div></div>'+
+    '<div class="card sans"><div class="card-head"><span class="card-title">Riwayat Check-in</span><span class="badge b-mute">'+list.length+' peserta</span></div><div class="dash-print-title" style="display:none"><h2>Dokumentasi Kehadiran · '+esc(EVENT.title)+'</h2><p>'+esc(EVENT.org)+' · '+esc(EVENT.date)+'</p></div>'+
+    '<div style="overflow-x:auto"><table class="dash-table" style="width:100%;border-collapse:collapse;min-width:560px"><thead><tr><th style="text-align:left;padding:10px">No.</th><th style="text-align:left;padding:10px">Nama Peserta</th><th style="text-align:left;padding:10px">Waktu Hadir</th><th style="text-align:left;padding:10px">Kado</th><th style="text-align:left;padding:10px">Doorprize</th></tr></thead><tbody>'+
+    (list.length?list.map(function(r,i){return '<tr style="border-top:1px solid rgba(255,255,255,.08)"><td style="padding:10px">'+(i+1)+'</td><td style="padding:10px;font-weight:600">'+esc(r.name)+'</td><td style="padding:10px">'+esc(dashboardDate(r.at))+'</td><td style="padding:10px">'+(r.gift?"Ya · #"+esc(r.gift_no):"—")+'</td><td style="padding:10px">'+(r.won?"Pemenang #"+esc(r.won):"—")+'</td></tr>';}).join(""):'<tr><td colspan="5" style="padding:18px;text-align:center" class="mute">Belum ada peserta check-in. Data akan muncul otomatis saat scan dimulai.</td></tr>')+
+    '</tbody></table></div></div>';
+  $("exportAttendanceXlsx").onclick=exportAttendanceExcel;
+  $("backupAttendance").onclick=downloadAttendanceBackup;
+  $("printAttendance").onclick=function(){window.print();};
+}
 function refresh(){
   updateTopStats();
-  if(H.tab==="scan") renderManualList();
+  if(H.tab==="dashboard") tabDashboard();
+  else if(H.tab==="scan") renderManualList();
   else if(H.tab==="undangan") renderTamu();
   else if(H.tab==="doorprize" && !H.busy && !H.lastWin) tabDoor();
   else if(H.tab==="kado" && !H.busy) tabKado();
@@ -1851,11 +1946,13 @@ function panel(){
   $("sndTop").onclick = toggleSound;
   $("out").onclick = function(){
     stopScan(); clearInterval(H.poll); H.poll = null; exitFS();
+    if(H.liveChannel){sb.removeChannel(H.liveChannel);H.liveChannel=null;}
     sb.auth.signOut().then(gate);
   };
 
   if(!isScan){
     var tabs = [
+      ["dashboard", "📊 Dashboard"],
       ["undangan", ic("users","ic-sm")+" Undangan"],
       ["scan", ic("scan","ic-sm")+" Scan"],
       ["doorprize", ic("trophy","ic-sm")+" Doorprize"],
@@ -1872,7 +1969,8 @@ function panel(){
   }
 
   updateTopStats();
-  ({undangan:tabUndangan, scan:tabScan, doorprize:tabDoor, kado:tabKado, control:tabControlRoom})[H.tab]();
+  ({dashboard:tabDashboard, undangan:tabUndangan, scan:tabScan, doorprize:tabDoor, kado:tabKado, control:tabControlRoom})[H.tab]();
+  ensureAttendanceRealtime();
   load();
   H.poll = setInterval(load, 10000);
 }
