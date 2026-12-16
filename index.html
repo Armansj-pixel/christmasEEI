@@ -1439,9 +1439,9 @@ async function loadDisplayState(){
 async function publishDisplayState(state){
   if(!sb) throw new Error("Koneksi Supabase belum tersedia.");
   var payload={id:1,scene:state.scene,title:state.title||"",subtitle:state.subtitle||"",note:state.note||"",visual_data:state.visualData||{},updated_at:new Date().toISOString()};
-  var r=await sb.from("event_display_state").upsert(payload,{onConflict:"id"}).select("scene,title,subtitle,note,updated_at").single();
+  var r=await sb.from("event_display_state").upsert(payload,{onConflict:"id"}).select("scene,title,subtitle,note,visual_data,updated_at").single();
   if(r.error) throw r.error;
-  DISPLAY_STATE={scene:r.data.scene,title:r.data.title,subtitle:r.data.subtitle,note:r.data.note,updatedAt:r.data.updated_at};
+  DISPLAY_STATE={scene:r.data.scene,title:r.data.title,subtitle:r.data.subtitle,note:r.data.note,visualData:r.data.visual_data||{},updatedAt:r.data.updated_at};
   return readDisplayState();
 }
 async function publishEventActivity(scene,title,subtitle,note,visualData){
@@ -1491,7 +1491,7 @@ async function renderEventDisplay(){
       var p=Math.min(1,(now-started)/duration),e=1-Math.pow(1-p,4);
       visualAngle=from+(target-from)*e;drawPublicWheel(list,visualAngle);
       if(p<1)visualRaf=requestAnimationFrame(frame);
-      else{visualRaf=null;$("displayVisualResult").textContent="🎉 "+winner+" 🎉";}
+      else{visualRaf=null;$("displayVisualResult").textContent=$("displayVisualKicker").textContent.indexOf("NOMOR")>=0?"🎁 KADO "+winner:"🎉 "+winner+" 🎉";}
     }
     visualEventKey=eventKey;visualRaf=requestAnimationFrame(frame);
   }
