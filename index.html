@@ -1426,26 +1426,26 @@ var DISPLAY_SCENES = [
   {id:"kado",label:"Tukar Kado",title:"Tukar Kado",subtitle:"Saatnya berbagi sukacita Natal.",note:""},
   {id:"closing",label:"Closing",title:"Terima Kasih",subtitle:"Selamat Natal dan Tuhan memberkati.",note:"Persekutuan Doa Elsewedy Electric Indonesia"}
 ];
-var DISPLAY_STATE = {scene:"welcome",title:"Selamat Datang",subtitle:"Perayaan Natal 2026",note:"Persekutuan Doa Elsewedy Electric Indonesia"};
+var DISPLAY_STATE = {scene:"welcome",title:"Selamat Datang",subtitle:"Perayaan Natal 2026",note:"Persekutuan Doa Elsewedy Electric Indonesia",visualData:{}};
 function readDisplayState(){return Object.assign({},DISPLAY_STATE);}
 async function loadDisplayState(){
   if(!sb) throw new Error("Koneksi Supabase belum tersedia.");
-  var r=await sb.from("event_display_state").select("scene,title,subtitle,note,updated_at").eq("id",1).single();
+  var r=await sb.from("event_display_state").select("scene,title,subtitle,note,visual_data,updated_at").eq("id",1).single();
   if(r.error) throw r.error;
-  DISPLAY_STATE={scene:r.data.scene,title:r.data.title,subtitle:r.data.subtitle,note:r.data.note,updatedAt:r.data.updated_at};
+  DISPLAY_STATE={scene:r.data.scene,title:r.data.title,subtitle:r.data.subtitle,note:r.data.note,visualData:r.data.visual_data||{},updatedAt:r.data.updated_at};
   return readDisplayState();
 }
 async function publishDisplayState(state){
   if(!sb) throw new Error("Koneksi Supabase belum tersedia.");
-  var payload={id:1,scene:state.scene,title:state.title||"",subtitle:state.subtitle||"",note:state.note||"",updated_at:new Date().toISOString()};
+  var payload={id:1,scene:state.scene,title:state.title||"",subtitle:state.subtitle||"",note:state.note||"",visual_data:state.visualData||{},updated_at:new Date().toISOString()};
   var r=await sb.from("event_display_state").upsert(payload,{onConflict:"id"}).select("scene,title,subtitle,note,updated_at").single();
   if(r.error) throw r.error;
   DISPLAY_STATE={scene:r.data.scene,title:r.data.title,subtitle:r.data.subtitle,note:r.data.note,updatedAt:r.data.updated_at};
   return readDisplayState();
 }
-async function publishEventActivity(scene,title,subtitle,note){
+async function publishEventActivity(scene,title,subtitle,note,visualData){
   try{
-    return await publishDisplayState({scene:scene,title:title,subtitle:subtitle,note:note});
+    return await publishDisplayState({scene:scene,title:title,subtitle:subtitle,note:note,visualData:visualData||{}});
   }catch(e){console.error("Gagal sinkronisasi aktivitas Event Display:",e);return null;}
 }
 function subscribeDisplayState(onChange){
