@@ -1466,14 +1466,43 @@ async function tabControlRoom(){
   try{current=await loadDisplayState();}
   catch(e){current=readDisplayState();console.error(e);}
   $("body").innerHTML=
-    '<div class="card sans"><div class="card-head"><span class="card-title">🎛️ Control Room</span><span class="badge b-ok">Terhubung ke Supabase</span></div><p class="mute">Perubahan yang diterbitkan disimpan langsung ke database Supabase dan disiarkan ke Event Display secara realtime. Tidak menggunakan penyimpanan lokal.</p><div class="row"><button class="pri" id="openDisplay">⛶ Buka Event Display</button><button class="soft" id="publishDisplay">Terapkan ke Layar</button></div></div>'+
+    '<div class="card sans"><div class="card-head"><span class="card-title">🎛️ Control Room</span><span class="badge b-ok">Terhubung ke Supabase</span></div><p class="mute">Setiap perubahan teks dan pilihan scene disimpan otomatis ke Supabase, lalu disiarkan ke Event Display secara realtime. Tombol Terapkan ke Layar tetap tersedia untuk menyimpan langsung.</p><div class="row"><button class="pri" id="openDisplay">⛶ Buka Event Display</button><button class="soft" id="publishDisplay">Terapkan ke Layar</button></div></div>'+
     '<div class="cr-grid"><section class="card sans"><div class="card-head"><span class="card-title">Urutan tampilan acara</span></div><div class="cr-scenes" id="sceneChoices"></div><div class="cr-field"><label for="crTitle">Judul layar</label><input id="crTitle" maxlength="120"></div><div class="cr-field"><label for="crSubtitle">Subjudul</label><input id="crSubtitle" maxlength="180"></div><div class="cr-field"><label for="crNote">Keterangan tambahan</label><textarea id="crNote" rows="4" maxlength="600"></textarea></div><div class="row"><button class="soft" id="prevScene">← Sebelumnya</button><button class="pri" id="nextScene">Berikutnya →</button></div><div class="mute" id="crStatus">Memuat status layar…</div></section>'+
     '<section class="card sans"><div class="card-head"><span class="card-title">Pratinjau layar</span><span class="badge b-warn">Preview</span></div><div class="cr-preview"><div class="display-kicker" style="font-size:10px">'+esc(EVENT.org)+'</div><h3 id="crPreviewTitle"></h3><p id="crPreviewSubtitle"></p><p id="crPreviewNote" style="white-space:pre-wrap"></p></div><p class="mute" style="margin-top:12px">Materi rundown dan peribadatan akan diisi setelah file final diterima.</p></section></div>';
-  var state=Object.assign({},current),dirty=false;
+  var state=Object.assign({},current),dirty=false,saveTimer=null,saveChain=Promise.resolve(),editVersion=0;
   function updatePreview(){
     $("crPreviewTitle").textContent=$("crTitle").value;
     $("crPreviewSubtitle").textContent=$("crSubtitle").value;
     $("crPreviewNote").textContent=$("crNote").value;
+  }
+  function queueDisplaySave(showStatus){
+    capture();
+    dirty=true;
+    var version=++editVersion,snapshot=Object.assign({},state);
+    if(saveTimer)clearTimeout(saveTimer);
+    if(showStatus!==false)$("crStatus").textContent="Menyimpan perubahan otomatis ke Supabase…";
+    saveChain=saveChain.then(async function(){
+      if(version!==editVersion)return;
+      await publishDisplayState(snapshot);
+      if(version===editVersion){
+        dirty=false;
+        $("crStatus").textContent="✓ Tersimpan otomatis di Supabase. Layar lain tersinkron realtime.";
+      }
+    }).catch(function(e){
+      if(version===editVersion)$("crStatus").textContent="⚠ Gagal menyimpan: "+(e.message||e)+". Periksa koneksi lalu ubah teks kembali untuk mencoba.";
+      console.error(e);
+    });
+    return saveChain;
+  }
+  function scheduleDisplaySave(){
+    capture();dirty=true;editVersion++;
+    if(saveTimer)clearTimeout(saveTimer);
+    $("crStatus").textContent="Perubahan terdeteksi. Menyimpan otomatis…";
+    saveTimer=setTimeout(function(){saveTimer=null;queueDisplaySave(false);},450);
+  }
+  function flushDisplaySave(){
+    if(saveTimer){clearTimeout(saveTimer);saveTimer=null;return queueDisplaySave(false);}
+    return saveChain;
   }
   function fill(){
     var sc=DISPLAY_SCENES.filter(function(x){return x.id===state.scene;})[0]||DISPLAY_SCENES[0];
@@ -1488,16 +1517,17 @@ async function tabControlRoom(){
     capture();
     var sc=DISPLAY_SCENES.filter(function(x){return x.id===id;})[0];if(!sc)return;
     state.scene=id;state.title=sc.title;state.subtitle=sc.subtitle;state.note=sc.note;dirty=true;fill();
-    $("crStatus").textContent="Scene dipilih. Klik Terapkan ke Layar untuk menyimpan ke Supabase.";
+    queueDisplaySave(false);
   }
   $("sceneChoices").onclick=function(e){var b=e.target.closest("[data-scene]");if(b)choose(b.dataset.scene);};
-  ["crTitle","crSubtitle","crNote"].forEach(function(id){$(id).addEventListener("input",function(){dirty=true;updatePreview();$("crStatus").textContent="Ada perubahan yang belum disimpan ke Supabase.";});});
+  ["crTitle","crSubtitle","crNote"].forEach(function(id){
+    $(id).addEventListener("input",function(){updatePreview();scheduleDisplaySave();});
+    $(id).addEventListener("blur",function(){flushDisplaySave();});
+  });
   $("publishDisplay").onclick=async function(){
-    capture();var btn=$("publishDisplay");btn.disabled=true;btn.textContent="Menyimpan…";
-    try{
-      await publishDisplayState(state);dirty=false;
-      $("crStatus").textContent="✓ Berhasil disimpan ke Supabase. Event Display akan diperbarui otomatis.";
-    }catch(e){$("crStatus").textContent="⚠ Gagal menyimpan ke Supabase: "+(e.message||e);console.error(e);}
+    var btn=$("publishDisplay");btn.disabled=true;btn.textContent="Menyimpan…";
+    await flushDisplaySave();
+    if(dirty)await queueDisplaySave(false);
     btn.disabled=false;btn.textContent="Terapkan ke Layar";
   };
   $("openDisplay").onclick=openEventDisplay;
