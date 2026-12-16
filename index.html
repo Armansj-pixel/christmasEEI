@@ -786,6 +786,9 @@ body::after{
 /* ===== Control Room & Event Display ===== */
 .cr-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
 .cr-scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cr-op-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cr-op-grid button{min-height:54px;white-space:normal}
+@media(max-width:620px){.cr-op-grid{grid-template-columns:1fr}.cr-grid{grid-template-columns:1fr}}
 .cr-scene{justify-content:flex-start;text-align:left;min-height:58px;padding:12px;background:var(--bg)}
 .cr-scene.on{background:var(--green);color:#fff;border-color:var(--green)}
 .cr-preview{border:1px solid rgba(201,162,78,.45);border-radius:16px;padding:20px;background:radial-gradient(circle at 50% 0,rgba(201,162,78,.18),transparent 55%),linear-gradient(145deg,#123c2b,#081f16);color:#fff8e8;text-align:center;min-height:220px;display:flex;flex-direction:column;justify-content:center}
@@ -1479,8 +1482,11 @@ async function tabControlRoom(){
   catch(e){current=readDisplayState();console.error(e);}
   $("body").innerHTML=
     '<div class="card sans"><div class="card-head"><span class="card-title">🎛️ Control Room</span><span class="badge b-ok">Terhubung ke Supabase</span></div><p class="mute">Setiap perubahan teks dan pilihan scene disimpan otomatis ke Supabase, lalu disiarkan ke Event Display secara realtime. Tombol Terapkan ke Layar tetap tersedia untuk menyimpan langsung.</p><div class="row"><button class="pri" id="openDisplay">⛶ Buka Event Display</button><button class="soft" id="publishDisplay">Terapkan ke Layar</button></div></div>'+
+    '<div class="card sans cr-ops"><div class="card-head"><span class="card-title">🎯 Operasional Acara</span><span class="badge b-ok">Akses cepat</span></div><div class="cr-op-grid"><button class="pri" id="openDoorControl">🏆 Buka Kendali Doorprize</button><button class="pri" id="openKadoControl">🎁 Buka Kendali Tukar Kado</button></div><p class="mute" style="margin:8px 0 0">Kedua fitur menggunakan mekanisme dan data yang sudah ada. Pilih salah satu untuk mulai mengoperasikan dari Control Room.</p></div>'+
     '<div class="cr-grid"><section class="card sans"><div class="card-head"><span class="card-title">Urutan tampilan acara</span></div><div class="cr-scenes" id="sceneChoices"></div><div class="cr-field"><label for="crTitle">Judul layar</label><input id="crTitle" maxlength="120"></div><div class="cr-field"><label for="crSubtitle">Subjudul</label><input id="crSubtitle" maxlength="180"></div><div class="cr-field"><label for="crNote">Keterangan tambahan</label><textarea id="crNote" rows="4" maxlength="600"></textarea></div><div class="row"><button class="soft" id="prevScene">← Sebelumnya</button><button class="pri" id="nextScene">Berikutnya →</button></div><div class="mute" id="crStatus">Memuat status layar…</div></section>'+
     '<section class="card sans"><div class="card-head"><span class="card-title">Pratinjau layar</span><span class="badge b-warn">Preview</span></div><div class="cr-preview"><div class="display-kicker" style="font-size:10px">'+esc(EVENT.org)+'</div><h3 id="crPreviewTitle"></h3><p id="crPreviewSubtitle"></p><p id="crPreviewNote" style="white-space:pre-wrap"></p></div><p class="mute" style="margin-top:12px">Materi rundown dan peribadatan akan diisi setelah file final diterima.</p></section></div>';
+  $("openDoorControl").onclick=function(){H.controlSub="doorprize";tabDoor();};
+  $("openKadoControl").onclick=function(){H.controlSub="kado";tabKado();};
   var state=Object.assign({},current),dirty=false,saveTimer=null,saveChain=Promise.resolve(),editVersion=0;
   function updatePreview(){
     $("crPreviewTitle").textContent=$("crTitle").value;
@@ -1913,15 +1919,15 @@ function refresh(){
   if(H.tab==="dashboard") tabDashboard();
   else if(H.tab==="scan") renderManualList();
   else if(H.tab==="undangan") renderTamu();
-  else if(H.tab==="doorprize" && !H.busy && !H.lastWin) tabDoor();
-  else if(H.tab==="kado" && !H.busy) tabKado();
+  else if((H.tab==="doorprize" || (H.tab==="control" && H.controlSub==="doorprize")) && !H.busy && !H.lastWin) tabDoor();
+  else if((H.tab==="kado" || (H.tab==="control" && H.controlSub==="kado")) && !H.busy) tabKado();
 }
 
 function panel(){
   clearInterval(H.poll);
   var isScan = H.role === "scan";
   if(isScan) H.tab = "scan";
-  if(H.tab !== "doorprize" && H.tab !== "kado") exitFS();
+  if(H.tab !== "doorprize" && H.tab !== "kado" && !H.controlSub) exitFS();
 
   var roleBadge = isScan
     ? '<span class="role-pill role-scan">'+ic("scan","ic-sm")+' Petugas Scan</span>'
@@ -1956,8 +1962,6 @@ function panel(){
       ["dashboard", "📊 Dashboard"],
       ["undangan", ic("users","ic-sm")+" Undangan"],
       ["scan", ic("scan","ic-sm")+" Scan"],
-      ["doorprize", ic("trophy","ic-sm")+" Doorprize"],
-      ["kado", ic("gift","ic-sm")+" Kado"],
       ["control", "🎛️ Control Room"]
     ];
     $("tabs").innerHTML = tabs.map(function(t){
@@ -1970,7 +1974,9 @@ function panel(){
   }
 
   updateTopStats();
-  ({dashboard:tabDashboard, undangan:tabUndangan, scan:tabScan, doorprize:tabDoor, kado:tabKado, control:tabControlRoom})[H.tab]();
+  if(H.tab==="control" && H.controlSub==="doorprize") tabDoor();
+  else if(H.tab==="control" && H.controlSub==="kado") tabKado();
+  else ({dashboard:tabDashboard, undangan:tabUndangan, scan:tabScan, control:tabControlRoom})[H.tab]();
   ensureAttendanceRealtime();
   load();
   H.poll = setInterval(load, 10000);
@@ -2463,7 +2469,7 @@ function drawWheel(pool, angle){
 
 // ===== Keyboard Spacebar untuk Start/Stop Doorprize =====
 document.addEventListener("keydown", function(e){
-  if(H.tab !== "doorprize") return;
+  if(H.tab !== "doorprize" && !(H.tab==="control" && H.controlSub==="doorprize")) return;
   if(e.code !== "Space") return;
   var tag = (e.target && e.target.tagName) || "";
   if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -2503,7 +2509,7 @@ function tabDoor(){
   $("body").innerHTML =
    (H.fs ? '<div class="fs-tools sans"><button class="soft" id="sndFS" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="fsbtn">'+ic("x","ic-sm")+' Keluar</button></div>' : '')+
    '<div class="card sans fs-main" style="text-align:center">'+
-     '<div class="fs-banner"><h2>🎄 Undian Doorprize '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
+     '<div class="fs-banner"><button class="soft" id="backControl" style="margin-bottom:10px">← Kembali ke Control Room</button><h2>🎄 Undian Doorprize '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
      '<div class="card-head fs-hide">'+
        '<span class="card-title" id="doorTitle">'+ic("trophy","ic-sm")+' Spin Wheel Doorprize ('+pool.length+' peserta)</span>'+
        '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
@@ -2519,6 +2525,7 @@ function tabDoor(){
    '</div>'+
    '<div class="card sans fs-hide"><div class="card-head"><span class="card-title" id="wonCount"></span></div><div id="wonList"></div></div>';
 
+  if($("backControl")) $("backControl").onclick=function(){H.controlSub=null;H.fs=false;exitFS();tabControlRoom();};
   renderWonList();
   drawWheel(pool, H.angle);
   if($("fsbtn")) $("fsbtn").onclick = toggleFS;
@@ -2693,7 +2700,7 @@ function tabKado(){
   $("body").innerHTML =
    (H.fs ? '<div class="fs-tools sans"><button class="soft" id="sndFS" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="fsbtn">'+ic("x","ic-sm")+' Keluar</button></div>' : '')+
    '<div class="card sans fs-main">'+
-     '<div class="fs-banner"><h2>🎁 Tukar Kado '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
+     '<div class="fs-banner"><button class="soft" id="backControl" style="margin-bottom:10px">← Kembali ke Control Room</button><h2>🎁 Tukar Kado '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
      '<div class="card-head fs-hide">'+
        '<div><span class="card-title">'+ic("gift","ic-sm")+' Tukar Kado 1-per-1 ('+gifts.length+' peserta)</span><div class="mute">Acak murni & tidak mungkin mendapat kado sendiri.</div></div>'+
        '<button class="soft" id="fsbtn" style="min-height:38px;padding:6px 12px">'+ic("fs","ic-sm")+' Layar Penuh</button>'+
@@ -2710,6 +2717,7 @@ function tabKado(){
      '</div>'+
    '</div>';
 
+  if($("backControl")) $("backControl").onclick=function(){H.controlSub=null;H.fs=false;exitFS();tabControlRoom();};
   if($("fsbtn")) $("fsbtn").onclick = toggleFS;
   if($("sndFS")) $("sndFS").onclick = toggleSound;
   if($("mix")) $("mix").onclick = function(){
