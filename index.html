@@ -780,6 +780,30 @@ body::after{
   body::after{width:calc(100% - 24px);margin:20px auto 14px;padding-top:10px;font-size:9px;line-height:1.75}
 }
 
+
+/* ===== Control Room & Event Display ===== */
+.cr-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+.cr-scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cr-scene{justify-content:flex-start;text-align:left;min-height:58px;padding:12px;background:var(--bg)}
+.cr-scene.on{background:var(--green);color:#fff;border-color:var(--green)}
+.cr-preview{border:1px solid rgba(201,162,78,.45);border-radius:16px;padding:20px;background:radial-gradient(circle at 50% 0,rgba(201,162,78,.18),transparent 55%),linear-gradient(145deg,#123c2b,#081f16);color:#fff8e8;text-align:center;min-height:220px;display:flex;flex-direction:column;justify-content:center}
+.cr-preview h3{font-size:clamp(24px,4vw,36px);color:#f2d58d;margin:8px 0}
+.cr-preview p{color:rgba(255,248,232,.82);margin:4px 0}
+.cr-field{margin:10px 0}
+.cr-field label{display:block;font-size:12px;color:var(--mute);font-weight:700;margin-bottom:5px}
+.display-page{min-height:100vh;min-height:100dvh;background:radial-gradient(circle at 50% 0,rgba(201,162,78,.18),transparent 45%),linear-gradient(145deg,#123c2b,#081f16);color:#fff8e8;display:flex;align-items:center;justify-content:center;text-align:center;padding:5vw;position:relative;overflow:hidden}
+.display-inner{width:min(1100px,100%);position:relative;z-index:2}
+.display-kicker{font-size:clamp(12px,1.6vw,20px);letter-spacing:.24em;text-transform:uppercase;color:#e7ca82;font-weight:700}
+.display-title{font:400 clamp(42px,8vw,104px)/1.08 "Young Serif",Georgia,serif;color:#fff9e9;margin:24px auto;text-shadow:0 5px 30px rgba(0,0,0,.28);max-width:1100px}
+.display-subtitle{font-size:clamp(18px,2.5vw,30px);color:#f2d58d;margin:0 auto 18px;max-width:900px}
+.display-note{font-size:clamp(14px,1.6vw,21px);color:rgba(255,248,232,.78);white-space:pre-wrap;max-width:900px;margin:0 auto}
+.display-footer{position:absolute;bottom:22px;left:0;right:0;color:rgba(255,248,232,.48);font-size:12px;letter-spacing:.08em}
+.display-tools{position:fixed;top:14px;right:14px;z-index:5;display:flex;gap:8px}
+.display-tools button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.display-ornament{position:absolute;inset:18px;border:1px solid rgba(231,202,130,.2);border-radius:22px;pointer-events:none}
+@media(max-width:760px){.cr-grid{grid-template-columns:1fr}.cr-scenes{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.cr-scenes{grid-template-columns:1fr}.display-page{padding:28px}}
+
 </style>
 </head>
 <body>
@@ -1312,12 +1336,94 @@ var SVG_WREATH = '<svg width="62" height="62" viewBox="0 0 80 80" aria-hidden="t
   '<path d="M40 16L31 8L36 20L40 16ZM40 16L49 8L44 20L40 16Z" fill="#c9333b"/>'+
   '<circle cx="40" cy="17" r="4.5" fill="#e0434b"/></svg>';
 
+
+/* ===== Event Display State (disimpan lokal pada perangkat operator) ===== */
+var DISPLAY_KEY = "eei_natal_2026_display_v1";
+var DISPLAY_SCENES = [
+  {id:"welcome",label:"Welcome Screen",title:"Selamat Datang",subtitle:"Perayaan Natal 2026",note:"Persekutuan Doa Elsewedy Electric Indonesia"},
+  {id:"prayer",label:"Peribadatan",title:"Ibadah Natal",subtitle:"Materi peribadatan akan dimasukkan setelah rundown diterima.",note:"Tampilan ini disiapkan untuk urutan doa, bacaan, lagu, dan liturgi."},
+  {id:"rundown",label:"Rundown Acara",title:"Rangkaian Acara",subtitle:"Rundown final akan dimasukkan setelah diterima.",note:"Setiap sesi akan memiliki judul, pengisi acara, dan penanda sesi."},
+  {id:"doorprize",label:"Doorprize",title:"Undian Doorprize",subtitle:"Bersiaplah untuk melihat siapa pemenangnya!",note:""},
+  {id:"kado",label:"Tukar Kado",title:"Tukar Kado",subtitle:"Saatnya berbagi sukacita Natal.",note:""},
+  {id:"closing",label:"Closing",title:"Terima Kasih",subtitle:"Selamat Natal dan Tuhan memberkati.",note:"Persekutuan Doa Elsewedy Electric Indonesia"}
+];
+function defaultDisplayState(){
+  return {scene:"welcome",title:"Selamat Datang",subtitle:"Perayaan Natal 2026",note:"Persekutuan Doa Elsewedy Electric Indonesia",updatedAt:Date.now()};
+}
+function readDisplayState(){
+  try{var v=JSON.parse(localStorage.getItem(DISPLAY_KEY)||"null");return v&&v.scene?v:defaultDisplayState();}catch(e){return defaultDisplayState();}
+}
+function publishDisplayState(state){
+  state.updatedAt=Date.now();
+  try{localStorage.setItem(DISPLAY_KEY,JSON.stringify(state));}catch(e){}
+  return state;
+}
+function openEventDisplay(){
+  var w=window.open(location.pathname+"?display=1","EEIEventDisplay");
+  if(!w) alert("Browser memblokir pop-up. Izinkan pop-up untuk membuka Event Display.");
+}
+function renderEventDisplay(){
+  document.body.className="display-page";
+  document.body.innerHTML='<div class="display-ornament"></div><div class="display-tools"><button id="displayFs">⛶ Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle"></div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-note" id="displayNote"></div></main><div class="display-footer">© 2026 Elsewedy Electric Indonesia · Developed by Carlo Tech</div>';
+  function paint(){
+    var st=readDisplayState();
+    $("displayTitle").textContent=st.title||"";
+    $("displaySubtitle").textContent=st.subtitle||"";
+    $("displayNote").textContent=st.note||"";
+  }
+  paint();
+  window.addEventListener("storage",function(e){if(e.key===DISPLAY_KEY)paint();});
+  $("displayFs").onclick=function(){
+    var el=document.documentElement;
+    if(!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(function(){});
+    else if(document.exitFullscreen) document.exitFullscreen();
+  };
+  setInterval(paint,1500);
+}
+function tabControlRoom(){
+  var current=readDisplayState();
+  var selected=DISPLAY_SCENES.filter(function(x){return x.id===current.scene;})[0]||DISPLAY_SCENES[0];
+  $("body").innerHTML=
+    '<div class="card sans"><div class="card-head"><span class="card-title">🎛️ Control Room</span><span class="badge b-ok">Siap digunakan</span></div><p class="mute">Kendalikan layar besar dari sini. Perubahan yang diterbitkan akan langsung muncul pada Event Display di monitor.</p><div class="row"><button class="pri" id="openDisplay">⛶ Buka Event Display</button><button class="soft" id="publishDisplay">Terapkan ke Layar</button></div></div>'+
+    '<div class="cr-grid"><section class="card sans"><div class="card-head"><span class="card-title">Urutan tampilan acara</span></div><div class="cr-scenes" id="sceneChoices"></div><div class="cr-field"><label for="crTitle">Judul layar</label><input id="crTitle" maxlength="120"></div><div class="cr-field"><label for="crSubtitle">Subjudul</label><input id="crSubtitle" maxlength="180"></div><div class="cr-field"><label for="crNote">Keterangan tambahan</label><textarea id="crNote" rows="4" maxlength="600"></textarea></div><div class="row"><button class="soft" id="prevScene">← Sebelumnya</button><button class="pri" id="nextScene">Berikutnya →</button></div><div class="mute" id="crStatus">Perubahan belum diterbitkan.</div></section>'+
+    '<section class="card sans"><div class="card-head"><span class="card-title">Pratinjau layar</span><span class="badge b-warn">Preview</span></div><div class="cr-preview"><div class="display-kicker" style="font-size:10px">'+esc(EVENT.org)+'</div><h3 id="crPreviewTitle"></h3><p id="crPreviewSubtitle"></p><p id="crPreviewNote" style="white-space:pre-wrap"></p></div><p class="mute" style="margin-top:12px">Materi rundown dan peribadatan akan diisi setelah file final diterima. Sementara itu, seluruh scene sudah disiapkan sebagai kerangka.</p></section></div>';
+  var state=Object.assign({},current);
+  function updatePreview(){
+    $("crPreviewTitle").textContent=$("crTitle").value;
+    $("crPreviewSubtitle").textContent=$("crSubtitle").value;
+    $("crPreviewNote").textContent=$("crNote").value;
+  }
+  function fill(){
+    var sc=DISPLAY_SCENES.filter(function(x){return x.id===state.scene;})[0]||DISPLAY_SCENES[0];
+    $("crTitle").value=state.title||sc.title;
+    $("crSubtitle").value=state.subtitle||sc.subtitle;
+    $("crNote").value=state.note==null?sc.note:state.note;
+    $("sceneChoices").innerHTML=DISPLAY_SCENES.map(function(x){return '<button class="cr-scene '+(x.id===state.scene?'on':'')+'" data-scene="'+x.id+'">'+x.label+'</button>';}).join("");
+    updatePreview();
+  }
+  function capture(){state.title=$("crTitle").value;state.subtitle=$("crSubtitle").value;state.note=$("crNote").value;}
+  function choose(id){
+    capture();
+    var sc=DISPLAY_SCENES.filter(function(x){return x.id===id;})[0];if(!sc)return;
+    state.scene=id;state.title=sc.title;state.subtitle=sc.subtitle;state.note=sc.note;fill();
+    $("crStatus").textContent="Scene dipilih. Klik Terapkan ke Layar untuk menayangkan.";
+  }
+  $("sceneChoices").onclick=function(e){var b=e.target.closest("[data-scene]");if(b)choose(b.dataset.scene);};
+  ["crTitle","crSubtitle","crNote"].forEach(function(id){$(id).addEventListener("input",updatePreview);});
+  $("publishDisplay").onclick=function(){capture();publishDisplayState(state);$("crStatus").textContent="✓ Tampilan berhasil diterbitkan ke Event Display.";};
+  $("openDisplay").onclick=openEventDisplay;
+  $("prevScene").onclick=function(){var i=DISPLAY_SCENES.findIndex(function(x){return x.id===state.scene;});choose(DISPLAY_SCENES[(i-1+DISPLAY_SCENES.length)%DISPLAY_SCENES.length].id);};
+  $("nextScene").onclick=function(){var i=DISPLAY_SCENES.findIndex(function(x){return x.id===state.scene;});choose(DISPLAY_SCENES[(i+1)%DISPLAY_SCENES.length].id);};
+  fill();
+}
+
 // ===== Routing =====
 function route(){
   stopScan(); clearInterval(H.poll); H.poll = null; exitFS(); BGM.stop(); SFX.drumStop(); H._resumeBgm = false;
   document.body.classList.remove("inv-page");
   app.onclick = null;
   var oldFab = $("bgmBtn"); if(oldFab) oldFab.remove();
+  if(new URLSearchParams(location.search).get("display")==="1"){ setSnow(false); renderEventDisplay(); return; }
   var h = decodeURIComponent(location.hash.replace("#","")).trim();
   if(!h || h === "panitia"){ setSnow(false); return gate(); }
   document.body.classList.add("inv-page");
@@ -1629,7 +1735,8 @@ function panel(){
       ["undangan", ic("users","ic-sm")+" Undangan"],
       ["scan", ic("scan","ic-sm")+" Scan"],
       ["doorprize", ic("trophy","ic-sm")+" Doorprize"],
-      ["kado", ic("gift","ic-sm")+" Kado"]
+      ["kado", ic("gift","ic-sm")+" Kado"],
+      ["control", "🎛️ Control Room"]
     ];
     $("tabs").innerHTML = tabs.map(function(t){
       return '<button data-t="'+t[0]+'" class="'+(H.tab===t[0]?"on":"")+'">'+t[1]+'</button>';
@@ -1641,7 +1748,7 @@ function panel(){
   }
 
   updateTopStats();
-  ({undangan:tabUndangan, scan:tabScan, doorprize:tabDoor, kado:tabKado})[H.tab]();
+  ({undangan:tabUndangan, scan:tabScan, doorprize:tabDoor, kado:tabKado, control:tabControlRoom})[H.tab]();
   load();
   H.poll = setInterval(load, 10000);
 }
