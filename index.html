@@ -802,6 +802,65 @@ body::after{
 .display-tools{position:fixed;top:14px;right:14px;z-index:5;display:flex;gap:8px}
 .display-tools button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
 .display-ornament{position:absolute;inset:18px;border:1px solid rgba(231,202,130,.2);border-radius:22px;pointer-events:none}
+
+/* ===== Welcome Screen: Christmas Celebration Motion ===== */
+.display-page.display-welcome{
+  background:
+    radial-gradient(ellipse at 50% 44%,rgba(225,185,92,.22),transparent 34%),
+    radial-gradient(ellipse at 12% 85%,rgba(175,35,48,.2),transparent 35%),
+    radial-gradient(ellipse at 88% 85%,rgba(23,112,70,.28),transparent 38%),
+    linear-gradient(145deg,#123c2b 0%,#09291d 52%,#061b13 100%);
+}
+.display-welcome .display-inner{padding:5vh 10vw}
+.display-welcome .display-title{animation:welcomeRise 1.15s cubic-bezier(.2,.8,.2,1) both}
+.display-welcome .display-kicker{animation:welcomeFade 1s .15s both}
+.display-welcome .display-subtitle{animation:welcomeFade 1s .45s both}
+.display-welcome .display-note{animation:welcomeFade 1s .7s both}
+@keyframes welcomeRise{from{opacity:0;transform:translateY(26px) scale(.97);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes welcomeFade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.welcome-lights{position:absolute;z-index:1;top:0;left:4%;right:4%;height:76px;pointer-events:none}
+.welcome-lights:before{content:"";position:absolute;left:0;right:0;top:-36px;height:88px;border-bottom:2px solid rgba(236,205,132,.65);border-radius:0 0 50% 50%}
+.welcome-bulb{position:absolute;top:25px;width:13px;height:17px;border-radius:50% 50% 45% 45%;background:#ffdb82;box-shadow:0 0 16px currentColor;animation:welcomeTwinkle 1.5s ease-in-out infinite alternate}
+.welcome-bulb:nth-child(4n+1){color:#ff5b63;background:#ff5b63}
+.welcome-bulb:nth-child(4n+2){color:#ffdb82;background:#ffdb82;animation-delay:.35s}
+.welcome-bulb:nth-child(4n+3){color:#62d89b;background:#62d89b;animation-delay:.7s}
+.welcome-bulb:nth-child(4n+4){color:#fff2c6;background:#fff2c6;animation-delay:1s}
+@keyframes welcomeTwinkle{from{opacity:.45;transform:scale(.78)}to{opacity:1;transform:scale(1.15)}}
+.welcome-tree{position:absolute;z-index:1;bottom:7%;width:clamp(125px,17vw,245px);height:clamp(190px,29vw,365px);pointer-events:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.3));animation:treeSway 5s ease-in-out infinite}
+.welcome-tree.left{left:2.5%}
+.welcome-tree.right{right:2.5%;animation-delay:-2.5s;transform-origin:50% 100%}
+.welcome-tree:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#27764c,#0c432d 68%,#06291c);clip-path:polygon(50% 0,65% 25%,59% 25%,78% 48%,69% 48%,94% 76%,58% 76%,58% 100%,42% 100%,42% 76%,6% 76%,31% 48%,22% 48%,41% 25%,35% 25%);border:1px solid rgba(240,210,131,.35)}
+.welcome-tree:after{content:"";position:absolute;left:46%;bottom:-2%;width:8%;height:18%;background:linear-gradient(90deg,#5a321c,#9a6335,#4c2b19);border-radius:3px}
+.welcome-tree .tree-star{position:absolute;z-index:2;top:-7%;left:42%;font-size:clamp(25px,3vw,42px);color:#ffe6a2;text-shadow:0 0 18px #ffda78;animation:starPulse 2s infinite alternate}
+.tree-bauble{position:absolute;z-index:2;width:12px;height:12px;border-radius:50%;background:#e74a50;box-shadow:0 0 12px currentColor}
+.tree-bauble.gold{background:#f6d37d}
+.tree-bauble.green{background:#70d69c}
+@keyframes treeSway{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -5px;rotate:1deg}}
+@keyframes starPulse{from{transform:scale(.9);opacity:.75}to{transform:scale(1.12);opacity:1}}
+.welcome-gifts{position:absolute;z-index:1;bottom:5%;left:50%;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
+.welcome-gift{width:clamp(30px,4vw,54px);height:clamp(27px,3.5vw,46px);position:relative;border-radius:4px;background:#a92530;box-shadow:0 8px 18px rgba(0,0,0,.28);animation:giftBob 2.8s ease-in-out infinite}
+.welcome-gift:nth-child(2){background:#d2a64e;animation-delay:.4s}
+.welcome-gift:nth-child(3){background:#1b754a;animation-delay:.8s}
+.welcome-gift:before{content:"";position:absolute;left:43%;top:0;width:14%;height:100%;background:#f8df9b}
+.welcome-gift:after{content:"";position:absolute;left:30%;top:-9px;width:40%;height:12px;border:3px solid #f8df9b;border-bottom:0;border-radius:50% 50% 0 0}
+@keyframes giftBob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.welcome-snow{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.welcome-flake{position:absolute;top:-30px;color:#fff8e8;opacity:.8;text-shadow:0 0 8px rgba(255,255,255,.5);animation:welcomeSnow linear infinite}
+@keyframes welcomeSnow{to{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
+.welcome-spark{position:absolute;z-index:1;color:#ffe6a2;font-size:clamp(12px,2vw,24px);text-shadow:0 0 14px #ffdb82;animation:sparkle 2.2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes sparkle{from{opacity:.2;transform:scale(.65) rotate(0)}to{opacity:1;transform:scale(1.2) rotate(35deg)}}
+@media(max-width:760px){
+ .display-welcome .display-inner{padding:10vh 7vw}
+ .welcome-tree{width:clamp(75px,22vw,125px);height:clamp(125px,35vw,205px);bottom:9%}
+ .welcome-tree.left{left:-2%}.welcome-tree.right{right:-2%}
+ .welcome-gifts{bottom:5%}
+ .display-welcome .display-title{font-size:clamp(38px,10vw,68px);margin:18px auto}
+ .display-welcome .display-note{max-width:75%}
+}
+@media(prefers-reduced-motion:reduce){
+ .display-welcome *, .display-welcome *:before,.display-welcome *:after{animation:none!important;transition:none!important}
+}
+
 body.display-page::after{display:none}
 @media(max-width:760px){.cr-grid{grid-template-columns:1fr}.cr-scenes{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.cr-scenes{grid-template-columns:1fr}.display-page{padding:28px}}
@@ -1366,9 +1425,14 @@ function openEventDisplay(){
 }
 function renderEventDisplay(){
   document.body.className="display-page";
-  document.body.innerHTML='<div class="display-ornament"></div><div class="display-tools"><button id="displayFs">⛶ Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle"></div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-note" id="displayNote"></div></main><div class="display-footer">© 2026 Elsewedy Electric Indonesia · Developed by Carlo Tech</div>';
+  var bulbs="",flakes="",sparks="";
+  for(var i=0;i<18;i++) bulbs+='<i class="welcome-bulb" style="left:'+((i/17)*100)+'%"></i>';
+  for(var j=0;j<38;j++) flakes+='<i class="welcome-flake" style="left:'+Math.round(Math.random()*100)+'%;font-size:'+(8+Math.round(Math.random()*13))+'px;animation-duration:'+(9+Math.random()*13)+'s;animation-delay:-'+(Math.random()*20)+'s;--drift:'+(-35+Math.round(Math.random()*70))+'px">✦</i>';
+  for(var k=0;k<12;k++) sparks+='<i class="welcome-spark" style="left:'+Math.round(Math.random()*94+3)+'%;top:'+Math.round(Math.random()*78+8)+'%;animation-delay:-'+(Math.random()*3)+'s">✧</i>';
+  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-tools"><button id="displayFs">⛶ Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle"></div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-note" id="displayNote"></div></main><div class="display-footer">© 2026 Elsewedy Electric Indonesia · Developed by Carlo Tech</div>';
   function paint(){
     var st=readDisplayState();
+    document.body.classList.toggle("display-welcome",st.scene==="welcome");
     $("displayTitle").textContent=st.title||"";
     $("displaySubtitle").textContent=st.subtitle||"";
     $("displayNote").textContent=st.note||"";
