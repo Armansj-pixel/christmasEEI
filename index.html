@@ -2758,7 +2758,7 @@ function tabKado(){
         kadoTimer = setInterval(function(){
           kadoCurrent = unrev[Math.floor(Math.random() * unrev.length)];
           if($("kname")) $("kname").textContent = "🎲 " + kadoCurrent.name;
-          publishEventActivity("kado","🎁 TUKAR KADO","🎲 "+kadoCurrent.name,"Nama peserta sedang diacak…");
+
           SFX.tick(620 + (kadoTicks % 3) * 70);
           kadoTicks++;
         }, 110);
@@ -2786,7 +2786,7 @@ function tabKado(){
         nomorTimer = setInterval(function(){
           var rnd = gifts[Math.floor(Math.random()*gifts.length)].gift_no;
           $("kno").textContent = "🎁 Kado " + fmtGiftNo(rnd);
-          publishEventActivity("kado","🎁 TUKAR KADO","🎁 KADO "+fmtGiftNo(rnd),"Nomor sedang diacak…");
+
           SFX.tick(760 + (nomorTicks % 2) * 110);
           nomorTicks++;
         }, 90);
