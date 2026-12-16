@@ -806,6 +806,7 @@ body::after{
 .display-title{font:400 clamp(42px,8vw,104px)/1.08 "Young Serif",Georgia,serif;color:#fff9e9;margin:24px auto;text-shadow:0 5px 30px rgba(0,0,0,.28);max-width:1100px}
 .display-subtitle{font-size:clamp(18px,2.5vw,30px);color:#f2d58d;margin:0 auto 18px;max-width:900px}
 .display-note{font-size:clamp(14px,1.6vw,21px);color:rgba(255,248,232,.78);white-space:pre-wrap;max-width:900px;margin:0 auto}
+.display-visual{width:min(780px,92vw);margin:18px auto 12px;position:relative;z-index:3;animation:welcomeRise .45s both}.display-visual-kicker{font-size:clamp(12px,1.5vw,18px);letter-spacing:.24em;color:#e7ca82;font-weight:800;margin:6px auto 12px}.display-wheel-wrap{width:min(56vh,68vw,540px);aspect-ratio:1;margin:0 auto;position:relative;filter:drop-shadow(0 16px 34px rgba(0,0,0,.38))}.display-wheel-wrap canvas{width:100%;height:100%;display:block}.display-wheel-pointer{position:absolute;z-index:2;top:-10px;left:50%;transform:translateX(-50%);font-size:clamp(28px,4vw,48px);line-height:1;color:#f5d27c;text-shadow:0 3px 8px #000}.display-visual-result{font:700 clamp(22px,3vw,38px)/1.2 "Young Serif",Georgia,serif;color:#f5d27c;min-height:1.3em;margin:12px auto;text-shadow:0 4px 18px rgba(0,0,0,.45)}.display-page .display-inner{width:min(1180px,100%)}.display-page:has(.display-visual:not([hidden])) .display-title{font-size:clamp(30px,5vw,62px);margin:10px auto 8px}.display-page:has(.display-visual:not([hidden])) .display-subtitle{margin-bottom:8px}.display-visual[hidden]{display:none}
 .display-footer{position:absolute;bottom:22px;left:0;right:0;display:flex;flex-direction:column;gap:5px;color:rgba(255,248,232,.48);font-size:10px;line-height:1.5;letter-spacing:.08em}.display-footer strong{font:700 15px/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.16em;color:rgba(231,202,130,.88);text-transform:uppercase}
 .display-tools{position:fixed;top:14px;right:14px;z-index:5;display:flex;gap:8px}
 .display-tools button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
@@ -1467,13 +1468,48 @@ async function renderEventDisplay(){
   for(var i=0;i<18;i++) bulbs+='<i class="welcome-bulb" style="left:'+((i/17)*100)+'%"></i>';
   for(var j=0;j<38;j++) flakes+='<i class="welcome-flake" style="left:'+Math.round(Math.random()*100)+'%;font-size:'+(8+Math.round(Math.random()*13))+'px;animation-duration:'+(9+Math.random()*13)+'s;animation-delay:-'+(Math.random()*20)+'s;--drift:'+(-35+Math.round(Math.random()*70))+'px">✦</i>';
   for(var k=0;k<12;k++) sparks+='<i class="welcome-spark" style="left:'+Math.round(Math.random()*94+3)+'%;top:'+Math.round(Math.random()*78+8)+'%;animation-delay:-'+(Math.random()*3)+'s">✧</i>';
-  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-tools"><button id="displayFs">⛶ Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-note" id="displayNote"></div></main><div class="display-footer"><span>© 2026 Elsewedy Electric Indonesia</span><span>Developed by Carlo Tech</span><strong>AD MAIOREM DEI GLORIAM</strong></div>';
+  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-tools"><button id="displayFs">⛶ Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-visual" id="displayVisual" hidden><div class="display-visual-kicker" id="displayVisualKicker">UNDIAN BERLANGSUNG</div><div class="display-wheel-wrap"><div class="display-wheel-pointer">▼</div><canvas id="displayWheel" width="720" height="720"></canvas></div><div class="display-visual-result" id="displayVisualResult"></div></div><div class="display-note" id="displayNote"></div></main><div class="display-footer"><span>© 2026 Elsewedy Electric Indonesia</span><span>Developed by Carlo Tech</span><strong>AD MAIOREM DEI GLORIAM</strong></div>';
+  var visualRaf=null,visualAngle=0,visualEventKey=null;
+  function drawPublicWheel(labels,angle){
+    var c=$("displayWheel");if(!c)return;
+    var ctx=c.getContext("2d"),cx=c.width/2,cy=c.height/2,r=cx-10,items=(labels||[]).slice(0,80);
+    if(!items.length)items=["Selamat Natal"];
+    var colors=["#a91f2b","#17613c","#c99b3d","#24764b","#7e1824","#e0bd69"],step=Math.PI*2/items.length,fs=items.length>32?13:items.length>18?16:items.length>10?20:25;
+    items.forEach(function(label,i){
+      var a=angle+i*step,b=a+step;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a,b);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle="rgba(255,248,225,.75)";ctx.lineWidth=2;ctx.stroke();
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(a+step/2);ctx.textAlign="right";ctx.fillStyle="#fffdf4";ctx.font="700 "+fs+"px system-ui,sans-serif";var t=String(label);if(t.length>20)t=t.slice(0,19)+"…";ctx.fillText(t,r-24,fs/3);ctx.restore();
+    });
+    ctx.beginPath();ctx.arc(cx,cy,43,0,Math.PI*2);ctx.fillStyle="#fff8e8";ctx.fill();ctx.lineWidth=7;ctx.strokeStyle="#d4ae5b";ctx.stroke();ctx.fillStyle="#a51d2a";ctx.font="bold 34px Georgia";ctx.textAlign="center";ctx.fillText("★",cx,cy+12);
+  }
+  function stopPublicWheel(labels,winner,eventKey){
+    if(visualRaf)cancelAnimationFrame(visualRaf);
+    var list=(labels||[]).slice(0,80),idx=list.indexOf(winner);if(idx<0)idx=0;
+    var step=Math.PI*2/Math.max(1,list.length),target=-Math.PI/2-(idx+.5)*step;
+    target+=(Math.max(5,Math.ceil((visualAngle-target)/(Math.PI*2)))*Math.PI*2);
+    var from=visualAngle,started=performance.now(),duration=2600;
+    function frame(now){
+      var p=Math.min(1,(now-started)/duration),e=1-Math.pow(1-p,4);
+      visualAngle=from+(target-from)*e;drawPublicWheel(list,visualAngle);
+      if(p<1)visualRaf=requestAnimationFrame(frame);
+      else{visualRaf=null;$("displayVisualResult").textContent="🎉 "+winner+" 🎉";}
+    }
+    visualEventKey=eventKey;visualRaf=requestAnimationFrame(frame);
+  }
   function paint(st){
-    st=st||readDisplayState();
-    document.body.classList.toggle("display-welcome",st.scene==="welcome");
-    $("displayTitle").textContent=st.title||"";
-    $("displaySubtitle").textContent=st.subtitle||"";
-    $("displayNote").textContent=st.note||"";
+    st=st||readDisplayState();document.body.classList.toggle("display-welcome",st.scene==="welcome");
+    $("displayTitle").textContent=st.title||"";$("displaySubtitle").textContent=st.subtitle||"";$("displayNote").textContent=st.note||"";
+    var v=st.visualData||{},active=(st.scene==="doorprize"||st.scene==="kado")&&!!v.kind,panel=$("displayVisual");
+    panel.hidden=!active;
+    if(!active){if(visualRaf)cancelAnimationFrame(visualRaf);visualRaf=null;return;}
+    var labels=v.labels||[];
+    $("displayVisualKicker").textContent=v.kind==="doorprize"?"RODA UNDIAN DOORPRIZE":((v.phase==="number-spin"||v.phase==="number-result")?"PENGUNDIAN NOMOR KADO":"PENGUNDIAN PESERTA TUKAR KADO");
+    $("displayVisualResult").textContent=(v.phase==="result"?"🎉 "+(v.winner||"")+" 🎉":v.phase==="number-result"?"🎁 KADO "+(v.winner||""):"");
+    if(v.phase==="spinning"||v.phase==="number-spin"){
+      if(visualRaf)cancelAnimationFrame(visualRaf);
+      var last=0;function spin(now){if(!last)last=now;visualAngle+=(now-last)*.00135;last=now;drawPublicWheel(labels,visualAngle);visualRaf=requestAnimationFrame(spin);}
+      visualRaf=requestAnimationFrame(spin);
+    }else if(v.phase==="result"&&visualEventKey!==v.eventKey){stopPublicWheel(labels,v.winner,v.eventKey);}
+    else{if(visualRaf)cancelAnimationFrame(visualRaf);visualRaf=null;drawPublicWheel(labels,visualAngle);}
   }
   try{paint(await loadDisplayState());}
   catch(e){$("displayTitle").textContent="Koneksi layar belum tersedia";$("displaySubtitle").textContent="Periksa koneksi internet dan Supabase.";console.error(e);}
