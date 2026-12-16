@@ -1398,8 +1398,7 @@ var SVG_WREATH = '<svg width="62" height="62" viewBox="0 0 80 80" aria-hidden="t
   '<circle cx="40" cy="17" r="4.5" fill="#e0434b"/></svg>';
 
 
-/* ===== Event Display State (disimpan lokal pada perangkat operator) ===== */
-var DISPLAY_KEY = "eei_natal_2026_display_v1";
+/* ===== Event Display State (Supabase sebagai sumber data utama) ===== */
 var DISPLAY_SCENES = [
   {id:"welcome",label:"Welcome Screen",title:"Selamat Datang",subtitle:"Perayaan Natal 2026",note:"Persekutuan Doa Elsewedy Electric Indonesia"},
   {id:"prayer",label:"Peribadatan",title:"Ibadah Natal",subtitle:"Materi peribadatan akan dimasukkan setelah rundown diterima.",note:"Tampilan ini disiapkan untuk urutan doa, bacaan, lagu, dan liturgi."},
@@ -1408,52 +1407,69 @@ var DISPLAY_SCENES = [
   {id:"kado",label:"Tukar Kado",title:"Tukar Kado",subtitle:"Saatnya berbagi sukacita Natal.",note:""},
   {id:"closing",label:"Closing",title:"Terima Kasih",subtitle:"Selamat Natal dan Tuhan memberkati.",note:"Persekutuan Doa Elsewedy Electric Indonesia"}
 ];
-function defaultDisplayState(){
-  return {scene:"welcome",title:"Selamat Datang",subtitle:"Perayaan Natal 2026",note:"Persekutuan Doa Elsewedy Electric Indonesia",updatedAt:Date.now()};
+var DISPLAY_STATE = {scene:"welcome",title:"Selamat Datang",subtitle:"Perayaan Natal 2026",note:"Persekutuan Doa Elsewedy Electric Indonesia"};
+function readDisplayState(){return Object.assign({},DISPLAY_STATE);}
+async function loadDisplayState(){
+  if(!sb) throw new Error("Koneksi Supabase belum tersedia.");
+  var r=await sb.from("event_display_state").select("scene,title,subtitle,note,updated_at").eq("id",1).single();
+  if(r.error) throw r.error;
+  DISPLAY_STATE={scene:r.data.scene,title:r.data.title,subtitle:r.data.subtitle,note:r.data.note,updatedAt:r.data.updated_at};
+  return readDisplayState();
 }
-function readDisplayState(){
-  try{var v=JSON.parse(localStorage.getItem(DISPLAY_KEY)||"null");return v&&v.scene?v:defaultDisplayState();}catch(e){return defaultDisplayState();}
+async function publishDisplayState(state){
+  if(!sb) throw new Error("Koneksi Supabase belum tersedia.");
+  var payload={id:1,scene:state.scene,title:state.title||"",subtitle:state.subtitle||"",note:state.note||"",updated_at:new Date().toISOString()};
+  var r=await sb.from("event_display_state").upsert(payload,{onConflict:"id"}).select("scene,title,subtitle,note,updated_at").single();
+  if(r.error) throw r.error;
+  DISPLAY_STATE={scene:r.data.scene,title:r.data.title,subtitle:r.data.subtitle,note:r.data.note,updatedAt:r.data.updated_at};
+  return readDisplayState();
 }
-function publishDisplayState(state){
-  state.updatedAt=Date.now();
-  try{localStorage.setItem(DISPLAY_KEY,JSON.stringify(state));}catch(e){}
-  return state;
+function subscribeDisplayState(onChange){
+  if(!sb) return null;
+  return sb.channel("eei-event-display-live")
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"event_display_state",filter:"id=eq.1"},function(payload){
+      var row=payload.new||{};
+      DISPLAY_STATE={scene:row.scene,title:row.title,subtitle:row.subtitle,note:row.note,updatedAt:row.updated_at};
+      if(onChange) onChange(readDisplayState());
+    }).subscribe();
 }
 function openEventDisplay(){
   var w=window.open(location.pathname+"?display=1","EEIEventDisplay");
   if(!w) alert("Browser memblokir pop-up. Izinkan pop-up untuk membuka Event Display.");
 }
-function renderEventDisplay(){
+async function renderEventDisplay(){
   document.body.className="display-page";
   var bulbs="",flakes="",sparks="";
   for(var i=0;i<18;i++) bulbs+='<i class="welcome-bulb" style="left:'+((i/17)*100)+'%"></i>';
   for(var j=0;j<38;j++) flakes+='<i class="welcome-flake" style="left:'+Math.round(Math.random()*100)+'%;font-size:'+(8+Math.round(Math.random()*13))+'px;animation-duration:'+(9+Math.random()*13)+'s;animation-delay:-'+(Math.random()*20)+'s;--drift:'+(-35+Math.round(Math.random()*70))+'px">✦</i>';
   for(var k=0;k<12;k++) sparks+='<i class="welcome-spark" style="left:'+Math.round(Math.random()*94+3)+'%;top:'+Math.round(Math.random()*78+8)+'%;animation-delay:-'+(Math.random()*3)+'s">✧</i>';
-  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-tools"><button id="displayFs">⛶ Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle"></div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-note" id="displayNote"></div></main><div class="display-footer">© 2026 Elsewedy Electric Indonesia · Developed by Carlo Tech</div>';
-  function paint(){
-    var st=readDisplayState();
+  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-tools"><button id="displayFs">⛶ Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-note" id="displayNote"></div></main><div class="display-footer">© 2026 Elsewedy Electric Indonesia · Developed by Carlo Tech</div>';
+  function paint(st){
+    st=st||readDisplayState();
     document.body.classList.toggle("display-welcome",st.scene==="welcome");
     $("displayTitle").textContent=st.title||"";
     $("displaySubtitle").textContent=st.subtitle||"";
     $("displayNote").textContent=st.note||"";
   }
-  paint();
-  window.addEventListener("storage",function(e){if(e.key===DISPLAY_KEY)paint();});
+  try{paint(await loadDisplayState());}
+  catch(e){$("displayTitle").textContent="Koneksi layar belum tersedia";$("displaySubtitle").textContent="Periksa koneksi internet dan Supabase.";console.error(e);}
+  var channel=subscribeDisplayState(paint);
+  window.addEventListener("beforeunload",function(){if(channel)sb.removeChannel(channel);});
   $("displayFs").onclick=function(){
     var el=document.documentElement;
     if(!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(function(){});
     else if(document.exitFullscreen) document.exitFullscreen();
   };
-  setInterval(paint,1500);
 }
-function tabControlRoom(){
-  var current=readDisplayState();
-  var selected=DISPLAY_SCENES.filter(function(x){return x.id===current.scene;})[0]||DISPLAY_SCENES[0];
+async function tabControlRoom(){
+  var current;
+  try{current=await loadDisplayState();}
+  catch(e){current=readDisplayState();console.error(e);}
   $("body").innerHTML=
-    '<div class="card sans"><div class="card-head"><span class="card-title">🎛️ Control Room</span><span class="badge b-ok">Siap digunakan</span></div><p class="mute">Kendalikan layar besar dari sini. Perubahan yang diterbitkan akan langsung muncul pada Event Display di monitor.</p><div class="row"><button class="pri" id="openDisplay">⛶ Buka Event Display</button><button class="soft" id="publishDisplay">Terapkan ke Layar</button></div></div>'+
-    '<div class="cr-grid"><section class="card sans"><div class="card-head"><span class="card-title">Urutan tampilan acara</span></div><div class="cr-scenes" id="sceneChoices"></div><div class="cr-field"><label for="crTitle">Judul layar</label><input id="crTitle" maxlength="120"></div><div class="cr-field"><label for="crSubtitle">Subjudul</label><input id="crSubtitle" maxlength="180"></div><div class="cr-field"><label for="crNote">Keterangan tambahan</label><textarea id="crNote" rows="4" maxlength="600"></textarea></div><div class="row"><button class="soft" id="prevScene">← Sebelumnya</button><button class="pri" id="nextScene">Berikutnya →</button></div><div class="mute" id="crStatus">Perubahan belum diterbitkan.</div></section>'+
-    '<section class="card sans"><div class="card-head"><span class="card-title">Pratinjau layar</span><span class="badge b-warn">Preview</span></div><div class="cr-preview"><div class="display-kicker" style="font-size:10px">'+esc(EVENT.org)+'</div><h3 id="crPreviewTitle"></h3><p id="crPreviewSubtitle"></p><p id="crPreviewNote" style="white-space:pre-wrap"></p></div><p class="mute" style="margin-top:12px">Materi rundown dan peribadatan akan diisi setelah file final diterima. Sementara itu, seluruh scene sudah disiapkan sebagai kerangka.</p></section></div>';
-  var state=Object.assign({},current);
+    '<div class="card sans"><div class="card-head"><span class="card-title">🎛️ Control Room</span><span class="badge b-ok">Terhubung ke Supabase</span></div><p class="mute">Perubahan yang diterbitkan disimpan langsung ke database Supabase dan disiarkan ke Event Display secara realtime. Tidak menggunakan penyimpanan lokal.</p><div class="row"><button class="pri" id="openDisplay">⛶ Buka Event Display</button><button class="soft" id="publishDisplay">Terapkan ke Layar</button></div></div>'+
+    '<div class="cr-grid"><section class="card sans"><div class="card-head"><span class="card-title">Urutan tampilan acara</span></div><div class="cr-scenes" id="sceneChoices"></div><div class="cr-field"><label for="crTitle">Judul layar</label><input id="crTitle" maxlength="120"></div><div class="cr-field"><label for="crSubtitle">Subjudul</label><input id="crSubtitle" maxlength="180"></div><div class="cr-field"><label for="crNote">Keterangan tambahan</label><textarea id="crNote" rows="4" maxlength="600"></textarea></div><div class="row"><button class="soft" id="prevScene">← Sebelumnya</button><button class="pri" id="nextScene">Berikutnya →</button></div><div class="mute" id="crStatus">Memuat status layar…</div></section>'+
+    '<section class="card sans"><div class="card-head"><span class="card-title">Pratinjau layar</span><span class="badge b-warn">Preview</span></div><div class="cr-preview"><div class="display-kicker" style="font-size:10px">'+esc(EVENT.org)+'</div><h3 id="crPreviewTitle"></h3><p id="crPreviewSubtitle"></p><p id="crPreviewNote" style="white-space:pre-wrap"></p></div><p class="mute" style="margin-top:12px">Materi rundown dan peribadatan akan diisi setelah file final diterima.</p></section></div>';
+  var state=Object.assign({},current),dirty=false;
   function updatePreview(){
     $("crPreviewTitle").textContent=$("crTitle").value;
     $("crPreviewSubtitle").textContent=$("crSubtitle").value;
@@ -1471,16 +1487,28 @@ function tabControlRoom(){
   function choose(id){
     capture();
     var sc=DISPLAY_SCENES.filter(function(x){return x.id===id;})[0];if(!sc)return;
-    state.scene=id;state.title=sc.title;state.subtitle=sc.subtitle;state.note=sc.note;fill();
-    $("crStatus").textContent="Scene dipilih. Klik Terapkan ke Layar untuk menayangkan.";
+    state.scene=id;state.title=sc.title;state.subtitle=sc.subtitle;state.note=sc.note;dirty=true;fill();
+    $("crStatus").textContent="Scene dipilih. Klik Terapkan ke Layar untuk menyimpan ke Supabase.";
   }
   $("sceneChoices").onclick=function(e){var b=e.target.closest("[data-scene]");if(b)choose(b.dataset.scene);};
-  ["crTitle","crSubtitle","crNote"].forEach(function(id){$(id).addEventListener("input",updatePreview);});
-  $("publishDisplay").onclick=function(){capture();publishDisplayState(state);$("crStatus").textContent="✓ Tampilan berhasil diterbitkan ke Event Display.";};
+  ["crTitle","crSubtitle","crNote"].forEach(function(id){$(id).addEventListener("input",function(){dirty=true;updatePreview();$("crStatus").textContent="Ada perubahan yang belum disimpan ke Supabase.";});});
+  $("publishDisplay").onclick=async function(){
+    capture();var btn=$("publishDisplay");btn.disabled=true;btn.textContent="Menyimpan…";
+    try{
+      await publishDisplayState(state);dirty=false;
+      $("crStatus").textContent="✓ Berhasil disimpan ke Supabase. Event Display akan diperbarui otomatis.";
+    }catch(e){$("crStatus").textContent="⚠ Gagal menyimpan ke Supabase: "+(e.message||e);console.error(e);}
+    btn.disabled=false;btn.textContent="Terapkan ke Layar";
+  };
   $("openDisplay").onclick=openEventDisplay;
   $("prevScene").onclick=function(){var i=DISPLAY_SCENES.findIndex(function(x){return x.id===state.scene;});choose(DISPLAY_SCENES[(i-1+DISPLAY_SCENES.length)%DISPLAY_SCENES.length].id);};
   $("nextScene").onclick=function(){var i=DISPLAY_SCENES.findIndex(function(x){return x.id===state.scene;});choose(DISPLAY_SCENES[(i+1)%DISPLAY_SCENES.length].id);};
   fill();
+  subscribeDisplayState(function(remote){
+    if(dirty)return;
+    state=Object.assign({},remote);fill();
+    $("crStatus").textContent="✓ Tersinkron dari Supabase.";
+  });
 }
 
 // ===== Routing =====
