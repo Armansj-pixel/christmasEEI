@@ -1969,7 +1969,7 @@ function panel(){
     }).join("");
     $("tabs").onclick = function(e){
       var b = e.target.closest("[data-t]");
-      if(b && b.dataset.t !== H.tab){ stopScan(); exitFS(); H.tab = b.dataset.t; panel(); }
+      if(b && b.dataset.t !== H.tab){ stopScan(); exitFS(); H.controlSub=null; H.tab = b.dataset.t; panel(); }
     };
   }
 
