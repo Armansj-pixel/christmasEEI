@@ -806,7 +806,7 @@ body::after{
 .display-title{font:400 clamp(42px,8vw,104px)/1.08 "Young Serif",Georgia,serif;color:#fff9e9;margin:24px auto;text-shadow:0 5px 30px rgba(0,0,0,.28);max-width:1100px}
 .display-subtitle{font-size:clamp(18px,2.5vw,30px);color:#f2d58d;margin:0 auto 18px;max-width:900px}
 .display-note{font-size:clamp(14px,1.6vw,21px);color:rgba(255,248,232,.78);white-space:pre-wrap;max-width:900px;margin:0 auto}
-.display-visual{width:min(780px,92vw);margin:18px auto 12px;position:relative;z-index:3;animation:welcomeRise .45s both}.display-visual-kicker{font-size:clamp(12px,1.5vw,18px);letter-spacing:.24em;color:#e7ca82;font-weight:800;margin:6px auto 12px}.display-wheel-wrap{width:min(56vh,68vw,540px);aspect-ratio:1;margin:0 auto;position:relative;filter:drop-shadow(0 16px 34px rgba(0,0,0,.38))}.display-wheel-wrap canvas{width:100%;height:100%;display:block}.display-wheel-pointer{position:absolute;z-index:2;top:-10px;left:50%;transform:translateX(-50%);font-size:clamp(28px,4vw,48px);line-height:1;color:#f5d27c;text-shadow:0 3px 8px #000}.display-visual-result{font:700 clamp(22px,3vw,38px)/1.2 "Young Serif",Georgia,serif;color:#f5d27c;min-height:1.3em;margin:12px auto;text-shadow:0 4px 18px rgba(0,0,0,.45)}.display-page .display-inner{width:min(1180px,100%)}.display-page:has(.display-visual:not([hidden])) .display-title{font-size:clamp(30px,5vw,62px);margin:10px auto 8px}.display-page:has(.display-visual:not([hidden])) .display-subtitle{margin-bottom:8px}.display-visual[hidden]{display:none}
+.display-visual{width:min(780px,92vw);margin:18px auto 12px;position:relative;z-index:3}.display-visual-kicker{font-size:clamp(12px,1.5vw,18px);letter-spacing:.24em;color:#e7ca82;font-weight:800;margin:6px auto 12px}.display-wheel-wrap{width:min(56vh,68vw,540px);aspect-ratio:1;margin:0 auto;position:relative;filter:drop-shadow(0 16px 34px rgba(0,0,0,.38))}.display-wheel-wrap canvas{width:100%;height:100%;display:block}.display-wheel-pointer{position:absolute;z-index:2;top:-10px;left:50%;transform:translateX(-50%);font-size:clamp(28px,4vw,48px);line-height:1;color:#f5d27c;text-shadow:0 3px 8px #000}.display-visual-result{font:700 clamp(22px,3vw,38px)/1.2 "Young Serif",Georgia,serif;color:#f5d27c;min-height:1.3em;margin:12px auto;text-shadow:0 4px 18px rgba(0,0,0,.45)}.display-page .display-inner{width:min(1180px,100%)}.display-page:has(.display-visual:not([hidden])) .display-title{font-size:clamp(30px,5vw,62px);margin:10px auto 8px}.display-page:has(.display-visual:not([hidden])) .display-subtitle{margin-bottom:8px}.display-visual[hidden]{display:none}
 .display-footer{position:absolute;bottom:22px;left:0;right:0;display:flex;flex-direction:column;gap:5px;color:rgba(255,248,232,.48);font-size:10px;line-height:1.5;letter-spacing:.08em}.display-footer strong{font:700 15px/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.16em;color:rgba(231,202,130,.88);text-transform:uppercase}
 .display-tools{position:fixed;top:14px;right:14px;z-index:5;display:flex;gap:8px}
 .display-tools button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
@@ -1423,7 +1423,7 @@ var DISPLAY_SCENES = [
   {id:"welcome",label:"Welcome Screen",title:"Selamat Datang",subtitle:"Perayaan Natal 2026",note:"Persekutuan Doa Elsewedy Electric Indonesia"},
   {id:"prayer",label:"Peribadatan",title:"Ibadah Natal",subtitle:"Materi peribadatan akan dimasukkan setelah rundown diterima.",note:"Tampilan ini disiapkan untuk urutan doa, bacaan, lagu, dan liturgi."},
   {id:"rundown",label:"Rundown Acara",title:"Rangkaian Acara",subtitle:"Rundown final akan dimasukkan setelah diterima.",note:"Setiap sesi akan memiliki judul, pengisi acara, dan penanda sesi."},
-  {id:"doorprize",label:"Doorprize",title:"Undian Doorprize",subtitle:"Bersiaplah untuk melihat siapa pemenangnya!",note:""},
+  {id:"doorprize",label:"Doorprize",title:"Undian Doorprize",subtitle:"Roda undian doorprize.",note:""},
   {id:"kado",label:"Tukar Kado",title:"Tukar Kado",subtitle:"Saatnya berbagi sukacita Natal.",note:""},
   {id:"closing",label:"Closing",title:"Terima Kasih",subtitle:"Selamat Natal dan Tuhan memberkati.",note:"Persekutuan Doa Elsewedy Electric Indonesia"}
 ];
@@ -2617,7 +2617,7 @@ function tabDoor(){
       btn.disabled=true;btn.textContent="Menyimpan hasil…";
       if($("pick")) $("pick").textContent="Pemenang: "+w.name;
       // Publikasikan sudut final apa adanya; Event Display tidak menggeser roda lagi.
-      publishEventActivity("doorprize","🎉 PEMENANG DOORPRIZE",w.name,"Roda berhenti. Pemenang adalah nama tepat di bawah penunjuk.",{
+      publishEventActivity("doorprize","🏆 UNDIAN DOORPRIZE","Roda berhenti.","Hasil ditentukan langsung dari posisi roda saat STOP.",{
         kind:"doorprize",phase:"result",labels:pool.map(function(x){return x.name;}),
         angle:H.angle,winner:w.name,eventKey:"door-result-"+stoppedAt
       });
