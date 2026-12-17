@@ -816,18 +816,143 @@ body::after{
 
 
 /* ===== Control Room & Event Display ===== */
-.cr-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
-.cr-scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body.cr-wide:not(.inv-page) .wrap{max-width:1240px}
+.cr-master{
+  padding:14px 18px;margin-bottom:14px;border-radius:20px;
+  border:1px solid rgba(231,202,130,.32);
+  background:radial-gradient(circle at 0% 0%,rgba(231,202,130,.12),transparent 42%),linear-gradient(125deg,rgba(19,54,39,.94),rgba(7,23,16,.96));
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;
+}
+.cr-master-l{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cr-master-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.cr-onair{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;
+  background:rgba(185,54,62,.24);border:1px solid rgba(242,118,125,.55);
+  color:#ffcfd2;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+}
+.cr-dot{width:7px;height:7px;border-radius:50%;background:#ff5c66;box-shadow:0 0 8px #ff5c66;animation:crPulse 1.6s ease-in-out infinite}
+.cr-dot.ok{background:#52e088;box-shadow:0 0 8px #52e088}
+@keyframes crPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+.cr-clock{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;
+  font-size:13px;font-weight:700;letter-spacing:.08em;color:#f2d58d;
+  padding:4px 10px;border-radius:8px;background:rgba(4,16,11,.65);border:1px solid rgba(231,202,130,.24);
+}
+.cr-master-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cr-master-r button{min-height:40px;padding:8px 13px;font-size:13px;flex:0 0 auto}
+.cr-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:16px;align-items:start}
+.cr-desk-left,.cr-desk-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media(min-width:960px){.cr-desk-right{position:sticky;top:76px}}
+.cr-mod{padding:16px 18px}
+.cr-mod-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cr-mod-title{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#f2d58d}
+.cr-mod-code{padding:2px 7px;border-radius:6px;background:rgba(231,202,130,.14);border:1px solid rgba(231,202,130,.3);font-size:10px;color:#f2d58d}
+.cr-scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cr-op-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cr-op-grid button{min-height:54px;white-space:normal}
-@media(max-width:620px){.cr-op-grid{grid-template-columns:1fr}.cr-grid{grid-template-columns:1fr}}
-.cr-scene{justify-content:flex-start;text-align:left;min-height:58px;padding:12px;background:var(--bg)}
-.cr-scene.on{background:var(--green);color:#fff;border-color:var(--green)}
-.cr-preview{border:1px solid rgba(201,162,78,.45);border-radius:16px;padding:20px;background:radial-gradient(circle at 50% 0,rgba(201,162,78,.18),transparent 55%),linear-gradient(145deg,#123c2b,#081f16);color:#fff8e8;text-align:center;min-height:220px;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center}
-.cr-preview h3{font-size:clamp(22px,3.6vw,32px);color:#f2d58d;margin:8px 0}
-.cr-preview p{color:rgba(255,248,232,.86);margin:4px 0;font-size:14px;line-height:1.5}
-.cr-field{margin:10px 0}
-.cr-field label{display:block;font-size:12px;color:var(--mute);font-weight:700;margin-bottom:5px}
+.cr-scene{
+  position:relative;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;
+  text-align:left;min-height:74px;padding:10px 11px;border-radius:13px;
+  background:rgba(4,18,12,.52);border:1px solid rgba(222,205,157,.18);transition:all .16s ease;
+}
+.cr-scene-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cr-scene-num{font-family:ui-monospace,monospace;font-size:10.5px;font-weight:700;color:rgba(231,202,130,.68);letter-spacing:.06em}
+.cr-scene-live{display:none;align-items:center;gap:4px;font-size:9.5px;font-weight:800;letter-spacing:.09em;color:#a9f0c0;text-transform:uppercase}
+.cr-scene-lbl{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;line-height:1.25;color:#f5f0e2}
+.cr-scene.on{
+  background:linear-gradient(135deg,#256344,#14422d);color:#fff;
+  border-color:rgba(240,210,131,.82);box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.cr-scene.on .cr-scene-live{display:inline-flex}
+.cr-scene.on .cr-scene-num{color:#f5d27c}
+.cr-nav-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(222,205,157,.12)}
+.cr-nav-strip button{min-height:36px;padding:6px 12px;font-size:12.5px}
+.cr-monitor{
+  padding:14px;border-radius:20px;border:1px solid rgba(231,202,130,.34);
+  background:linear-gradient(160deg,rgba(14,35,26,.94),rgba(5,14,10,.98));
+  box-shadow:0 18px 46px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.cr-mon-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.cr-pgm-tag{
+  display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:7px;
+  background:rgba(185,54,62,.25);border:1px solid rgba(240,120,126,.45);
+  color:#ffd5d7;font-size:10.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;
+}
+.cr-mon-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cr-preview{
+  position:relative;aspect-ratio:16/9;min-height:230px;max-height:360px;overflow-y:auto;
+  border:1px solid rgba(231,202,130,.45);border-radius:14px;padding:22px 20px 38px;
+  background:radial-gradient(circle at 50% 0,rgba(201,162,78,.2),transparent 58%),linear-gradient(145deg,#123c2b,#071a12);
+  color:#fff8e8;text-align:center;display:flex;flex-direction:column;justify-content:safe center;
+  box-shadow:inset 0 0 40px rgba(0,0,0,.32);
+}
+.cr-preview h3{font-size:clamp(20px,2.7vw,30px);color:#f2d58d;margin:6px 0}
+.cr-preview p{color:rgba(255,248,232,.86);margin:3px 0;font-size:13.5px;line-height:1.45}
+.cr-mon-banner{
+  margin:12px auto 0;display:none;align-items:center;justify-content:center;gap:7px;
+  padding:6px 12px;border-radius:10px;background:rgba(8,29,21,.92);
+  border:1px solid rgba(231,202,130,.65);color:#fff8e8;font-size:12px;font-weight:600;max-width:95%;
+}
+.cr-mon-banner .ic{color:#f5d27c;width:14px;height:14px;flex:none}
+.cr-field{margin:8px 0}
+.cr-field label{display:block;font-size:11.5px;color:var(--mute);font-weight:700;margin-bottom:5px;letter-spacing:.03em}
+.cr-fields-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.cr-fields-2{grid-template-columns:1fr}}
+.cr-worship{display:none;padding:15px 18px;border:1px solid rgba(231,202,130,.48);border-radius:18px;background:linear-gradient(145deg,rgba(26,64,46,.85),rgba(11,34,24,.9))}
+.cr-worship.active{display:block}
+.cr-worship .row{margin-top:10px}
+.cr-progress{height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin:8px 0 4px}
+.cr-progress i{display:block;height:100%;background:linear-gradient(90deg,#c9a24e,#f3d995);border-radius:99px;transition:width .24s ease}
+.cr-ops{display:grid;gap:12px}
+.cr-ops-block{padding:12px 13px;border-radius:13px;background:rgba(4,18,12,.45);border:1px solid rgba(222,205,157,.16)}
+.cr-ops-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:#f2d58d;margin-bottom:8px}
+.cr-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.cr-preset{
+  min-height:28px!important;padding:4px 9px!important;font-size:11.5px!important;font-weight:600!important;
+  border-radius:99px!important;background:rgba(255,255,255,.055)!important;border:1px solid rgba(222,205,157,.2)!important;color:#dfd9c6!important;
+}
+.cr-preset:hover{border-color:rgba(240,210,131,.65)!important;color:#fff!important}
+.cr-switch{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;user-select:none;font-size:13px;font-weight:600;color:#efeadd}
+.cr-switch input{appearance:none;-webkit-appearance:none;width:40px;height:22px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(222,205,157,.28);position:relative;cursor:pointer;flex:none;transition:background .2s ease}
+.cr-switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff8e8;transition:transform .2s ease}
+.cr-switch input:checked{background:#286e4a;border-color:rgba(240,210,131,.7)}
+.cr-switch input:checked::after{transform:translateX(18px);background:#f5d27c}
+.cr-worship-deck{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.cr-worship-deck.active{display:grid}
+@media(max-width:520px){.cr-worship-deck{grid-template-columns:1fr}}
+.cr-slide-card{border:1px solid rgba(201,162,78,.35);border-radius:12px;padding:8px;background:#071710;display:flex;flex-direction:column;gap:6px;text-align:left;min-width:0}
+.cr-slide-card.live{border-color:rgba(242,118,125,.65);box-shadow:0 0 0 1px rgba(242,118,125,.2)}
+.cr-slide-card.clickable{cursor:pointer;transition:border-color .18s ease,transform .18s ease}
+.cr-slide-card.clickable:hover{border-color:rgba(240,210,131,.8);transform:translateY(-1px)}
+.cr-slide-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#e7ca82}
+.cr-slide-thumb{position:relative;aspect-ratio:16/9;background:#050f0b;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.08)}
+.cr-slide-thumb canvas{width:100%;height:100%;object-fit:contain;display:block}
+.cr-slide-fallback{padding:8px;text-align:center;font-size:11.5px;line-height:1.35;color:rgba(255,248,232,.86)}
+.cr-slide-name{font-size:12px;font-weight:600;color:#fff8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr-tips{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;border-radius:15px;background:rgba(4,18,12,.5);border:1px solid rgba(222,205,157,.16)}
+.cr-kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);font:700 11px ui-monospace,monospace;color:#f2d58d}
+.cr-statusbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:rgba(4,18,12,.58);border:1px solid rgba(222,205,157,.16);font-size:12.5px;color:#c9d6cc}
+.cr-mon-overlay{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;backdrop-filter:blur(3px)}
+.cr-mon-overlay.dim{display:flex;background:rgba(3,12,8,.84)}
+.cr-mon-overlay.black{display:flex;background:rgba(2,5,3,.96)}
+.cr-mon-overlay strong{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#f5d27c}
+.cr-mon-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cr-mon-controls button{min-height:34px;padding:5px 11px;font-size:12px}
+.cr-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.cr-check-item{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:11px;background:rgba(4,18,12,.48);border:1px solid rgba(222,205,157,.16);font-size:12px;line-height:1.38}
+.cr-check-item .ic{width:15px;height:15px;flex:none;margin-top:1px;color:#62d89b}
+.cr-check-item.warn .ic{color:#f5d27c}
+.cr-check-item b{display:block;color:#fff8e8;font-size:12px;margin-bottom:1px}
+.cr-check-item span{color:#b9c7bd;font-size:11.5px}
+.cr-sim-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cr-sim-grid button{min-height:42px;padding:7px 10px;font-size:12.5px}
+.door-prize-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;padding:11px 13px;margin:0 0 12px;border-radius:14px;background:rgba(4,18,12,.48);border:1px solid rgba(222,205,157,.2);text-align:left}
+.door-prize-field{flex:1 1 230px;min-width:0}
+.door-prize-field label{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#f2d58d;margin-bottom:4px;letter-spacing:.03em}
+.door-prize-mgr{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:rgba(4,18,12,.6);border:1px solid rgba(231,202,130,.28);text-align:left}
+.door-prize-mgr[hidden]{display:none}
+@media(max-width:959px){.cr-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.cr-op-grid,.cr-checklist,.cr-sim-grid{grid-template-columns:1fr}.cr-scenes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .display-page{height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;background:radial-gradient(circle at 50% 0,rgba(201,162,78,.18),transparent 45%),linear-gradient(145deg,#123c2b,#081f16);color:#fff8e8;display:flex;align-items:center;justify-content:center;text-align:center;padding:clamp(54px,7vh,82px) clamp(20px,4vw,64px) clamp(68px,10vh,92px);position:relative;overflow:hidden;transition:background .6s ease,padding .4s ease}
 .display-inner{width:min(1180px,100%);max-height:100%;margin:0 auto;position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .22s ease,transform .22s ease,filter .22s ease;will-change:opacity,transform}
 .display-page.display-scene-exiting .display-inner{opacity:0;transform:translateY(10px) scale(.985);filter:blur(4px)}
@@ -849,32 +974,32 @@ body::after{
 .worship-lines{font-size:clamp(18px,2.1vw,30px);line-height:1.5;color:#fff8e8;white-space:pre-wrap}
 .worship-lines p{margin:0 0 .65em}.worship-lines p:first-child{margin-top:0}
 .worship-count{color:#e7ca82;text-align:right;font-weight:700;margin-top:18px;font-size:14px}
-.cr-worship{display:none;margin-top:14px;padding:14px;border:1px solid rgba(201,162,78,.38);border-radius:14px;background:var(--bg)}
-.cr-worship.active{display:block}.cr-worship .row{margin-top:10px}
-.cr-ops{margin-top:14px;padding:14px;border:1px solid rgba(201,162,78,.3);border-radius:14px;background:var(--bg);display:grid;gap:12px}
-.cr-ops-block{border-top:1px solid rgba(222,205,157,.14);padding-top:10px}
-.cr-ops-block:first-child{border-top:0;padding-top:0}
-.cr-ops-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:#f2d58d;margin-bottom:6px}
-.cr-check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;user-select:none}
-.cr-check input[type="checkbox"]{width:18px;height:18px;accent-color:var(--gold);flex:none}
-.cr-worship-deck{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.cr-worship-deck.active{display:grid}
-@media(max-width:520px){.cr-worship-deck{grid-template-columns:1fr}}
-.cr-slide-card{border:1px solid rgba(201,162,78,.35);border-radius:12px;padding:8px;background:#081811;display:flex;flex-direction:column;gap:6px;text-align:left;min-width:0}
-.cr-slide-card.clickable{cursor:pointer;transition:border-color .18s ease,transform .18s ease}
-.cr-slide-card.clickable:hover{border-color:rgba(240,210,131,.75);transform:translateY(-1px)}
-.cr-slide-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#e7ca82}
-.cr-slide-thumb{position:relative;aspect-ratio:16/9;background:#06120d;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.08)}
-.cr-slide-thumb canvas{width:100%;height:100%;object-fit:contain;display:block}
-.cr-slide-fallback{padding:8px;text-align:center;font-size:11.5px;line-height:1.35;color:rgba(255,248,232,.86)}
-.cr-slide-name{font-size:12px;font-weight:600;color:#fff8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .display-visual{width:min(820px,100%);margin:clamp(4px,1.2vh,12px) auto;position:relative;z-index:3;display:flex;flex-direction:column;align-items:center}
 .display-visual-kicker{font-size:clamp(11px,min(1.4vw,1.9vh),17px);letter-spacing:.22em;color:#e7ca82;font-weight:800;margin:2px auto clamp(6px,1.2vh,12px)}
+.display-name-stage{width:min(820px,100%);margin:clamp(10px,2vh,22px) auto;padding:clamp(22px,3.6vh,40px) clamp(20px,3.5vw,44px);border-radius:24px;background:radial-gradient(circle at 50% 0,rgba(231,202,130,.16),transparent 65%),rgba(7,27,19,.78);border:1.5px solid rgba(231,202,130,.52);box-shadow:0 20px 50px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.8vh,18px);transition:border-color .25s ease,box-shadow .25s ease}
+.display-name-stage[hidden]{display:none}
+.display-name-stage.spinning{border-color:rgba(245,210,124,.85);box-shadow:0 20px 56px rgba(0,0,0,.5),0 0 36px rgba(231,202,130,.18)}
+.display-name-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:rgba(201,162,78,.16);border:1px solid rgba(231,202,130,.45);color:#f2d58d;font-size:clamp(11px,1.3vw,15px);font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.display-name-card{display:inline-flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;font:400 clamp(30px,min(5.8vw,7.2vh),70px)/1.12 "Young Serif",Georgia,serif;color:#fff8e8;text-shadow:0 4px 22px rgba(0,0,0,.45);min-height:1.25em;max-width:100%;overflow-wrap:anywhere}
+.display-name-card .ic{width:clamp(26px,4vw,44px);height:clamp(26px,4vw,44px);color:#f5d27c;flex:none}
+.display-name-sub{font-size:clamp(13px,1.65vw,21px);color:rgba(255,248,232,.8);line-height:1.45;max-width:680px}
 .display-wheel-wrap{width:min(42vh,62vw,450px);aspect-ratio:1;margin:0 auto;position:relative;filter:drop-shadow(0 16px 34px rgba(0,0,0,.38))}
+.display-wheel-wrap[hidden]{display:none}
 .display-wheel-wrap canvas{width:100%;height:100%;display:block}
 .display-wheel-pointer{position:absolute;z-index:4;top:-10px;left:50%;transform:translateX(-50%);font-size:clamp(26px,min(3.8vw,4.5vh),44px);line-height:1;color:#f5d27c;text-shadow:0 3px 8px #000;pointer-events:none}
 .display-visual-result{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font:700 clamp(20px,min(3vw,4vh),36px)/1.2 "Young Serif",Georgia,serif;color:#f5d27c;min-height:1.25em;margin:clamp(6px,1.2vh,12px) auto 2px;text-shadow:0 4px 18px rgba(0,0,0,.45);max-width:100%;overflow-wrap:anywhere}
+.display-visual-result[hidden]{display:none}
+.display-prize-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 16px;margin:0 auto clamp(8px,1.4vh,14px);border-radius:999px;background:linear-gradient(135deg,rgba(201,162,78,.24),rgba(139,37,44,.28));border:1px solid rgba(245,210,124,.65);color:#fff8e8;font-size:clamp(13px,1.65vw,21px);font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.28);max-width:92%}
+.display-prize-pill[hidden]{display:none}
+.display-prize-pill .ic{width:18px;height:18px;color:#f5d27c;flex:none}
+.display-test-badge{position:fixed;top:14px;left:14px;z-index:18;display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(179,36,43,.92);border:1px solid rgba(245,210,124,.75);color:#fff8e8;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.display-test-badge[hidden]{display:none}
+.display-blackout{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:24px;pointer-events:none;opacity:0;transition:opacity .45s ease,background-color .45s ease}
+.display-blackout[hidden]{display:none}
+body.display-blackout-dim .display-blackout{opacity:1;background:rgba(3,12,8,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.display-blackout-black .display-blackout{opacity:1;background:#000}
+.display-blackout-note{font-size:clamp(12px,1.5vw,18px);letter-spacing:.26em;text-transform:uppercase;color:rgba(231,202,130,.38);font-weight:700}
 .display-page.display-visual-active .display-kicker,.display-page:has(.display-visual:not([hidden])) .display-kicker{font-size:clamp(11px,1.2vw,15px)}
 .display-page.display-visual-active .display-title,.display-page:has(.display-visual:not([hidden])) .display-title{font-size:clamp(24px,min(4.2vw,5.2vh),52px);margin:clamp(4px,0.9vh,8px) auto clamp(2px,0.6vh,6px)}
 .display-page.display-visual-active .display-subtitle,.display-page:has(.display-visual:not([hidden])) .display-subtitle{font-size:clamp(14px,min(2vw,2.5vh),24px);margin-bottom:clamp(2px,0.6vh,6px)}
@@ -893,7 +1018,7 @@ body::after{
 .display-banner .ic{color:#f5d27c;width:20px;height:20px;flex:none}
 .display-footer{position:absolute;bottom:clamp(10px,2vh,20px);left:0;right:0;display:flex;flex-direction:column;gap:3px;color:rgba(255,248,232,.48);font-size:10px;line-height:1.4;letter-spacing:.08em;pointer-events:none;transition:opacity .35s ease}.display-footer strong{font:700 14px/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.16em;color:rgba(231,202,130,.88);text-transform:uppercase}
 body.display-banner-on:not(.display-worship) .display-footer{opacity:.14}
-.display-tools{position:fixed;top:14px;right:14px;z-index:9;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.display-tools{position:fixed;top:14px;right:14px;z-index:30;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .display-tools button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff;min-height:38px;padding:6px 12px;font-size:13px}
 .display-tools button.audio-unlock{background:rgba(179,36,43,.85);border-color:#f5d27c;color:#fff8e8;animation:audioPulse 1.6s ease-in-out infinite}
 @keyframes audioPulse{0%,100%{box-shadow:0 0 0 0 rgba(245,210,124,.5)}50%{box-shadow:0 0 0 8px rgba(245,210,124,0)}}
@@ -905,7 +1030,7 @@ body.display-banner-on:not(.display-worship) .display-footer{opacity:.14}
 .display-page.display-worship .display-tools{opacity:.35;transition:opacity .2s}
 .display-page.display-worship .display-tools:hover{opacity:1}
 @media(prefers-reduced-motion:reduce){
-  .display-page,.display-inner,.display-footer,.display-ornament,.display-banner,.display-page.display-scene-entering .display-inner,.display-page.display-text-pulse .display-title,.display-page.display-text-pulse .display-subtitle,.display-page.display-text-pulse .display-note,.worship-slide-canvas.slide-next,.worship-slide-canvas.slide-prev,.worship-fallback.slide-next,.worship-fallback.slide-prev,.display-tools button.audio-unlock{animation:none!important;transition:none!important}
+  .display-page,.display-inner,.display-footer,.display-ornament,.display-banner,.display-blackout,.display-page.display-scene-entering .display-inner,.display-page.display-text-pulse .display-title,.display-page.display-text-pulse .display-subtitle,.display-page.display-text-pulse .display-note,.worship-slide-canvas.slide-next,.worship-slide-canvas.slide-prev,.worship-fallback.slide-next,.worship-fallback.slide-prev,.display-tools button.audio-unlock{animation:none!important;transition:none!important}
 }
 
 /* ===== Welcome Screen: Christmas Celebration Motion ===== */
@@ -967,7 +1092,6 @@ body.display-banner-on:not(.display-worship) .display-footer{opacity:.14}
 }
 
 body.display-page::after{display:none}
-@media(max-width:760px){.cr-grid{grid-template-columns:1fr}.cr-scenes{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.cr-scenes{grid-template-columns:1fr}.display-page:not(.display-worship){padding:56px 16px 72px}}
 
 @media print{
@@ -1282,6 +1406,10 @@ var SFX = (function(){
       var t = c.currentTime;
       tone(220, t, 0.16, "sawtooth", 0.12);
       tone(170, t + 0.14, 0.2, "sawtooth", 0.12);
+    },
+    unlock: function(){
+      if(!H.sound) return;
+      getCtx();
     }
   };
 })();
@@ -1328,7 +1456,9 @@ var ICONS = {
   target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   play: '<polygon points="6 3 20 12 6 21 6 3"/>',
   stop: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
-  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
 };
 function ic(name, cls){
   return '<svg class="ic '+(cls||"")+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[name]||"")+'</svg>';
@@ -1620,7 +1750,7 @@ async function loadDisplayState(){
   DISPLAY_STATE={scene:r.data.scene,title:r.data.title,subtitle:r.data.subtitle,note:r.data.note,visualData:r.data.visual_data||{},updatedAt:r.data.updated_at};
   return readDisplayState();
 }
-var DISPLAY_PREF_KEYS = ["countdownOn","countdownTarget","countdownLabel","bannerOn","bannerText","bgmOn"];
+var DISPLAY_PREF_KEYS = ["countdownOn","countdownTarget","countdownLabel","bannerOn","bannerText","bgmOn","blackoutMode","doorPrizes","displaySfx"];
 function mergeDisplayPrefs(nextVisualData){
   var prev = DISPLAY_STATE.visualData || {};
   var merged = Object.assign({}, nextVisualData || {});
@@ -1628,6 +1758,62 @@ function mergeDisplayPrefs(nextVisualData){
     if(merged[k] === undefined && prev[k] !== undefined) merged[k] = prev[k];
   });
   return merged;
+}
+function normalizeDoorPrizesMap(raw){
+  var out = {};
+  if(!raw || typeof raw !== "object") return out;
+  Object.keys(raw).forEach(function(k){
+    var num = parseInt(k, 10);
+    var val = String(raw[k] == null ? "" : raw[k]).trim();
+    if(Number.isFinite(num) && num > 0 && val) out[String(num)] = val.slice(0, 120);
+  });
+  return out;
+}
+function getDoorPrizesMap(v){
+  var src = (v && typeof v === "object") ? v : (DISPLAY_STATE.visualData || {});
+  return normalizeDoorPrizesMap(src.doorPrizes);
+}
+function getDoorPrizeLabel(wonNo, v){
+  var n = Number(wonNo);
+  if(!Number.isFinite(n) || n <= 0) return "";
+  return getDoorPrizesMap(v)[String(n)] || "";
+}
+function parseDoorPrizesText(txt){
+  var out = {}, autoNo = 1;
+  String(txt || "").split(/\r?\n/).forEach(function(raw){
+    var line = raw.trim();
+    if(!line){ autoNo++; return; }
+    var m = line.match(/^#?(\d{1,3})\s*[:.\-\)]\s*(.+)$/);
+    if(m){
+      var num = parseInt(m[1], 10), val = m[2].trim();
+      if(num > 0 && val) out[String(num)] = val.slice(0, 120);
+      autoNo = Math.max(autoNo + 1, num + 1);
+    } else {
+      out[String(autoNo)] = line.slice(0, 120);
+      autoNo++;
+    }
+  });
+  return out;
+}
+function formatDoorPrizesText(map){
+  var clean = normalizeDoorPrizesMap(map);
+  var keys = Object.keys(clean).map(Number).filter(function(n){ return n > 0; }).sort(function(a,b){ return a - b; });
+  return keys.map(function(n){ return n + ": " + clean[String(n)]; }).join("\n");
+}
+async function saveDoorPrizesMap(nextMap){
+  var clean = normalizeDoorPrizesMap(nextMap);
+  var base = readDisplayState();
+  if(sb){
+    try{ base = await loadDisplayState(); }catch(e){}
+  }
+  var nextVisual = Object.assign({}, base.visualData || {}, { doorPrizes: clean });
+  return await publishDisplayState({
+    scene: base.scene || "welcome",
+    title: base.title || "",
+    subtitle: base.subtitle || "",
+    note: base.note || "",
+    visualData: nextVisual
+  });
 }
 function getSharedWorshipPdf(){
   if(window._sharedWorshipPdfDoc) return Promise.resolve(window._sharedWorshipPdfDoc);
@@ -1709,13 +1895,16 @@ async function renderEventDisplay(){
   for(var i=0;i<18;i++) bulbs+='<i class="welcome-bulb" style="left:'+((i/17)*100)+'%"></i>';
   for(var j=0;j<38;j++) flakes+='<i class="welcome-flake" style="left:'+Math.round(Math.random()*100)+'%;font-size:'+(8+Math.round(Math.random()*13))+'px;animation-duration:'+(9+Math.random()*13)+'s;animation-delay:-'+(Math.random()*20)+'s;--drift:'+(-35+Math.round(Math.random()*70))+'px">✦</i>';
   for(var k=0;k<12;k++) sparks+='<i class="welcome-spark" style="left:'+Math.round(Math.random()*94+3)+'%;top:'+Math.round(Math.random()*78+8)+'%;animation-delay:-'+(Math.random()*3)+'s">✧</i>';
-  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-tools"><button id="displayAudio" title="Musik Latar Layar">'+ic("mute","ic-sm")+' Musik</button><button id="displayFs">'+ic("fs","ic-sm")+' Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-countdown" id="displayCountdown" hidden></div><div class="display-visual" id="displayVisual" hidden><div class="display-visual-kicker" id="displayVisualKicker">UNDIAN BERLANGSUNG</div><div class="display-wheel-wrap"><div class="display-wheel-pointer">▼</div><canvas id="displayWheel" width="720" height="720"></canvas></div><div class="display-visual-result" id="displayVisualResult"></div></div><div class="display-note" id="displayNote"></div><section class="worship-display" id="displayWorship" hidden></section></main><div class="display-banner" id="displayBanner" aria-live="polite"></div><div class="display-footer"><span>© 2026 Elsewedy Electric Indonesia</span><span>Developed by Carlo Tech</span><strong>AD MAIOREM DEI GLORIAM</strong></div>';
-  var visualRaf=null,visualAngle=0,visualEventKey=null,nameSpinTimer=null,lastSlowConfettiAt=0;
+  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-test-badge" id="displayTestBadge" hidden>'+ic("warn","ic-sm")+'<span>MODE SIMULASI · DATA UJI COBA</span></div><div class="display-tools"><button id="displayAudio" title="Musik Latar Layar">'+ic("mute","ic-sm")+' Musik</button><button id="displayFs">'+ic("fs","ic-sm")+' Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-countdown" id="displayCountdown" hidden></div><div class="display-visual" id="displayVisual" hidden><div class="display-visual-kicker" id="displayVisualKicker">UNDIAN BERLANGSUNG</div><div class="display-prize-pill" id="displayPrizePill" hidden></div><div class="display-name-stage" id="displayNameStage" hidden><div class="display-name-badge" id="displayNameBadge"></div><div class="display-name-card" id="displayNameCard"></div><div class="display-name-sub" id="displayNameSub"></div></div><div class="display-wheel-wrap" id="displayWheelWrap"><div class="display-wheel-pointer">▼</div><canvas id="displayWheel" width="720" height="720"></canvas></div><div class="display-visual-result" id="displayVisualResult"></div></div><div class="display-note" id="displayNote"></div><section class="worship-display" id="displayWorship" hidden></section></main><div class="display-banner" id="displayBanner" aria-live="polite"></div><div class="display-blackout" id="displayBlackout" hidden></div><div class="display-footer"><span>© 2026 Elsewedy Electric Indonesia</span><span>Developed by Carlo Tech</span><strong>AD MAIOREM DEI GLORIAM</strong></div>';
+  var visualRaf=null,visualAngle=0,visualEventKey=null,nameSpinTimer=null,lastSlowConfettiAt=0,lastSlowSfxAt=0;
   var worshipPdfDoc=null,worshipRenderToken=0,worshipRenderedPage=0;
   var lastScene=null,lastContentSig="",sceneSwapTimer=null,enterResetTimer=null,pendingDisplayState=null;
   var cdTimer=null,localAudioMuted=false,audioBlocked=false,wantRemoteBgm=false;
   var reduceDisplayMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function pad2(n){ return String(Math.max(0, n)).padStart(2,"0"); }
+  function unlockDisplaySfx(){ if(H.sound) SFX.unlock(); }
+  document.body.addEventListener("pointerdown", unlockDisplaySfx, { passive: true });
+  document.addEventListener("keydown", unlockDisplaySfx, { passive: true });
   function updateAudioButton(){
     var b=$("displayAudio"); if(!b) return;
     b.classList.remove("audio-unlock");
@@ -1797,6 +1986,16 @@ async function renderEventDisplay(){
       el.classList.add("show");
     } else {
       el.classList.remove("show");
+    }
+  }
+  function renderBlackout(v){
+    var mode=(v && (v.blackoutMode==="black"||v.blackoutMode==="dim")) ? v.blackoutMode : "none";
+    document.body.classList.toggle("display-blackout-dim", mode==="dim");
+    document.body.classList.toggle("display-blackout-black", mode==="black");
+    var el=$("displayBlackout");
+    if(el){
+      el.hidden=(mode==="none");
+      el.innerHTML=mode==="dim"?'<div class="display-blackout-note">'+esc(EVENT.org)+'</div>':"";
     }
   }
   function animateWorshipNode(el, prevPage, nextPage){
@@ -1895,6 +2094,11 @@ async function renderEventDisplay(){
     document.body.classList.toggle("display-welcome",st.scene==="welcome");
     document.body.classList.toggle("display-worship",isWorship);
     var v=st.visualData||{},active=(st.scene==="doorprize"||st.scene==="kado")&&!!v.kind,panel=$("displayVisual");
+    H.sound=(v.displaySfx!==false);
+    if(!H.sound) SFX.drumStop();
+    renderBlackout(v);
+    var testBadge=$("displayTestBadge");
+    if(testBadge) testBadge.hidden=!v.isTest;
     renderBanner(v);
     syncDisplayAudio(v.bgmOn);
     renderCountdown(v, !!v.countdownOn && !isWorship && !active);
@@ -1913,18 +2117,78 @@ async function renderEventDisplay(){
     if(prevScene!==st.scene) triggerSceneEnter();
     else if(textChanged) triggerTextPulse();
     document.body.classList.toggle("display-visual-active",!isWorship&&active);
-    if(isWorship)return;
-    panel.hidden=!active;
-    if(!active){
+    if(isWorship){
+      SFX.drumStop();
       if(visualRaf){cancelAnimationFrame(visualRaf);visualRaf=null;}
       if(nameSpinTimer){clearInterval(nameSpinTimer);nameSpinTimer=null;}
       return;
     }
+    panel.hidden=!active;
+    if(!active){
+      SFX.drumStop();
+      if(visualRaf){cancelAnimationFrame(visualRaf);visualRaf=null;}
+      if(nameSpinTimer){clearInterval(nameSpinTimer);nameSpinTimer=null;}
+      return;
+    }
+    var prizePill=$("displayPrizePill");
+    if(prizePill){
+      var pText=(v.kind==="doorprize" && v.prize) ? String(v.prize).trim() : "";
+      prizePill.hidden=!pText;
+      if(pText) prizePill.innerHTML=ic("gift","ic-sm")+"<span>Hadiah: "+esc(pText)+"</span>";
+    }
     var labels=v.labels||[];
-    $("displayVisualKicker").textContent=v.kind==="doorprize"?"RODA UNDIAN DOORPRIZE":((v.phase==="number-spin"||v.phase==="number-slowing"||v.phase==="number-result"||v.phase==="number-self")?"PENGUNDIAN NOMOR KADO":"PENGUNDIAN PESERTA TUKAR KADO");
+    var wheelWrap=$("displayWheelWrap"),nameStage=$("displayNameStage"),resEl=$("displayVisualResult");
+    var isNameStage=(v.kind==="kado" && (v.phase==="name-idle" || v.phase==="name-spin" || v.phase==="name-result"));
+    if(wheelWrap) wheelWrap.hidden=isNameStage;
+    if(nameStage){
+      nameStage.hidden=!isNameStage;
+      nameStage.classList.toggle("spinning", v.phase==="name-spin");
+    }
+    if(resEl) resEl.hidden=isNameStage;
+    $("displayVisualKicker").textContent=v.kind==="doorprize"?"RODA UNDIAN DOORPRIZE":(isNameStage?"TAHAP 1 · UNDIAN NAMA PESERTA":"TAHAP 2 · RODA NOMOR KADO");
     if(v.phase!=="name-spin" && nameSpinTimer){clearInterval(nameSpinTimer);nameSpinTimer=null;}
 
+    if(isNameStage){
+      SFX.drumStop();
+      if(visualRaf){cancelAnimationFrame(visualRaf);visualRaf=null;}
+      var badgeEl=$("displayNameBadge"),cardEl=$("displayNameCard"),subEl=$("displayNameSub");
+      if(v.phase==="name-spin"){
+        if(badgeEl) badgeEl.innerHTML=ic("dice","ic-sm")+" MENGACAK NAMA PESERTA";
+        if(subEl) subEl.textContent=(labels.length?labels.length+" peserta belum mendapat nomor kado":"Nama peserta sedang diacak")+"…";
+        if(visualEventKey!==v.eventKey){
+          visualEventKey=v.eventKey;
+          if(nameSpinTimer){clearInterval(nameSpinTimer);nameSpinTimer=null;}
+          if(labels.length){
+            var nIdx=0;
+            if(cardEl) cardEl.innerHTML=ic("dice")+"<span>"+esc(labels[0])+"</span>";
+            nameSpinTimer=setInterval(function(){
+              nIdx=(nIdx+1+Math.floor(Math.random()*Math.max(1,labels.length-1)))%labels.length;
+              var ce=$("displayNameCard");
+              if(ce) ce.innerHTML=ic("dice")+"<span>"+esc(labels[nIdx])+"</span>";
+            },80);
+          } else if(cardEl){
+            cardEl.innerHTML=ic("dice")+"<span>"+esc(v.candidate||"Sedang mengundi nama…")+"</span>";
+          }
+        }
+      } else if(v.phase==="name-idle"){
+        visualEventKey=v.eventKey;
+        if(badgeEl) badgeEl.innerHTML=ic("gift","ic-sm")+" PERSIAPAN PENGUNDIAN";
+        if(cardEl) cardEl.innerHTML=ic("gift")+"<span>Siap Mengundi Peserta</span>";
+        if(subEl) subEl.textContent=v.candidate||"Menunggu panitia memulai undian nama peserta.";
+      } else {
+        var prevKey=visualEventKey;
+        visualEventKey=v.eventKey;
+        var isPrep=(v.winner==="Siap Mengundi");
+        if(prevKey!==v.eventKey && !isPrep && H.sound) SFX.ok();
+        if(badgeEl) badgeEl.innerHTML=isPrep ? (ic("gift","ic-sm")+" PERSIAPAN PENGUNDIAN") : (ic("sparkle","ic-sm")+" PESERTA TERPILIH");
+        if(cardEl) cardEl.innerHTML=(isPrep?ic("gift"):ic("tree"))+"<span>"+esc(v.winner||"")+"</span>";
+        if(subEl) subEl.textContent=v.candidate||"Menunggu pengundian nomor kado.";
+      }
+      return;
+    }
+
     if(v.phase==="spinning"||v.phase==="number-spin"){
+      SFX.drumStop();
       if(v.phase==="number-spin") $("displayVisualResult").innerHTML=ic("gift")+"<span>"+esc(v.candidate||"Sedang mengundi nomor…")+"</span>";
       else $("displayVisualResult").textContent="";
       if(visualEventKey!==v.eventKey){
@@ -1940,6 +2204,7 @@ async function renderEventDisplay(){
       if(visualEventKey!==v.eventKey){
         if(visualRaf)cancelAnimationFrame(visualRaf);
         visualEventKey=v.eventKey;
+        if(H.sound) SFX.drumStart();
         var slowAt=Number(v.stopAt)||Date.now(),slowStart=Number(v.startAngle)||0,slowTarget=Number(v.targetAngle);
         var slowMs=Number(v.duration)||2400;
         if(!Number.isFinite(slowTarget))slowTarget=slowStart;
@@ -1951,15 +2216,20 @@ async function renderEventDisplay(){
           if(u<1){visualRaf=requestAnimationFrame(slowWheel);}
           else{
             visualRaf=null;visualAngle=slowTarget;drawPublicWheel(labels,visualAngle);
+            SFX.drumStop();
+            lastSlowSfxAt=Date.now();
             if(v.phase==="number-slowing"){
               if(v.isSelf){
+                if(H.sound) SFX.err();
                 $("displayVisualResult").innerHTML=ic("replay")+"<span>NOMOR SENDIRI: #"+esc(v.winner||"")+" · PUTAR ULANG</span>";
               } else {
+                if(H.sound) SFX.win();
                 $("displayVisualResult").innerHTML=ic("gift")+"<span>KADO #"+esc(v.winner||"")+"</span>";
                 lastSlowConfettiAt=Date.now();
                 launchConfetti(4000);
               }
             } else {
+              if(H.sound) SFX.win();
               $("displayVisualResult").innerHTML=ic("trophy")+"<span>"+esc(v.winner||"")+"</span>";
               lastSlowConfettiAt=Date.now();
               launchConfetti(4200);
@@ -1968,54 +2238,37 @@ async function renderEventDisplay(){
         }
         slowWheel();
       }
-    }else if(v.phase==="name-spin"){
-      if(visualRaf){cancelAnimationFrame(visualRaf);visualRaf=null;}
-      if(visualEventKey!==v.eventKey){
-        visualEventKey=v.eventKey;
-        if(nameSpinTimer){clearInterval(nameSpinTimer);nameSpinTimer=null;}
-        drawPublicWheel(labels,visualAngle);
-        if(labels.length){
-          var nIdx=0;
-          $("displayVisualResult").innerHTML=ic("dice")+"<span>"+esc(labels[0])+"</span>";
-          nameSpinTimer=setInterval(function(){
-            nIdx=(nIdx+1+Math.floor(Math.random()*Math.max(1,labels.length-1)))%labels.length;
-            var el=$("displayVisualResult");
-            if(el) el.innerHTML=ic("dice")+"<span>"+esc(labels[nIdx])+"</span>";
-          },85);
-        } else {
-          $("displayVisualResult").innerHTML=ic("dice")+"<span>"+esc(v.candidate||"Sedang mengundi nama…")+"</span>";
-        }
-      }
-    }else if(v.phase==="name-result"){
-      if(visualRaf){cancelAnimationFrame(visualRaf);visualRaf=null;}
-      visualEventKey=v.eventKey;
-      $("displayVisualResult").innerHTML=ic("sparkle")+"<span>"+esc(v.winner||"")+"</span>";
-      drawPublicWheel(labels,visualAngle);
     }else if(v.phase==="result"){
+      SFX.drumStop();
       if(visualEventKey!==v.eventKey){
         stopPublicWheel(labels,v.angle,v.winner,v.eventKey);
-        launchConfetti(4200);
+        if(Date.now()-lastSlowConfettiAt>4500) launchConfetti(4200);
+        if(H.sound && Date.now()-lastSlowSfxAt>4500) SFX.win();
       } else {
         drawPublicWheel(labels,visualAngle);
         $("displayVisualResult").innerHTML=ic("trophy")+"<span>"+esc(v.winner||"")+"</span>";
       }
     }else if(v.phase==="number-result"||v.phase==="number-self"){
+      SFX.drumStop();
       if(visualEventKey!==v.eventKey){
         if(visualRaf){cancelAnimationFrame(visualRaf);visualRaf=null;}
         visualEventKey=v.eventKey;
         visualAngle=Number(v.angle)||0;
         drawPublicWheel(labels,visualAngle);
         if(v.phase==="number-self"){
+          if(H.sound && Date.now()-lastSlowSfxAt>4500) SFX.err();
           $("displayVisualResult").innerHTML=ic("replay")+"<span>NOMOR SENDIRI: #"+esc(v.winner||"")+" · PUTAR ULANG</span>";
         } else {
           $("displayVisualResult").innerHTML=ic("gift")+"<span>KADO #"+esc(v.winner||"")+"</span>";
           if(Date.now()-lastSlowConfettiAt>4500) launchConfetti(4000);
+          if(H.sound && Date.now()-lastSlowSfxAt>4500) SFX.win();
         }
       } else {
         drawPublicWheel(labels,visualAngle);
         $("displayVisualResult").innerHTML=v.phase==="number-self"?ic("replay")+"<span>NOMOR SENDIRI: #"+esc(v.winner||"")+" · PUTAR ULANG</span>":ic("gift")+"<span>KADO #"+esc(v.winner||"")+"</span>";
       }
     }else{
+      SFX.drumStop();
       if(visualRaf){cancelAnimationFrame(visualRaf);visualRaf=null;}
       drawPublicWheel(labels,visualAngle);
       $("displayVisualResult").textContent="";
@@ -2045,10 +2298,12 @@ async function renderEventDisplay(){
   var channel=subscribeDisplayState(paint);
   window.addEventListener("beforeunload",function(){
     if(cdTimer) clearInterval(cdTimer);
+    SFX.drumStop();
     BGM.stop();
     if(channel)sb.removeChannel(channel);
   });
   $("displayAudio").onclick=function(){
+    unlockDisplaySfx();
     if(audioBlocked){
       audioBlocked=false; localAudioMuted=false;
       BGM.start(function(){ audioBlocked=true; updateAudioButton(); });
@@ -2066,6 +2321,7 @@ async function renderEventDisplay(){
     updateAudioButton();
   };
   $("displayFs").onclick=function(){
+    unlockDisplaySfx();
     var el=document.documentElement;
     if(!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(function(){});
     else if(document.exitFullscreen) document.exitFullscreen();
@@ -2076,38 +2332,181 @@ async function renderEventDisplay(){
     }
   };
 }
+function clearCrSimTimers(){
+  if(Array.isArray(H._crSimTimers)){
+    H._crSimTimers.forEach(function(id){ clearTimeout(id); });
+  }
+  H._crSimTimers=[];
+}
 async function tabControlRoom(){
+  document.body.classList.add("cr-wide");
+  clearCrSimTimers();
+  if(H._crClockTimer){ clearInterval(H._crClockTimer); H._crClockTimer=null; }
+  if(H._crChannel && sb){ sb.removeChannel(H._crChannel); H._crChannel=null; }
   var current;
   try{current=await loadDisplayState();}
   catch(e){current=readDisplayState();console.error(e);}
   $("body").innerHTML=
-    '<div class="card sans"><div class="card-head"><span class="card-title">'+ic("sliders","ic-sm")+' Control Room</span><span class="badge b-ok">Terhubung ke Supabase</span></div><p class="mute">Setiap perubahan teks, slide, pengumuman, dan audio disimpan otomatis ke Supabase lalu disiarkan realtime ke Event Display.</p><div class="row"><button class="pri" id="openDisplay">'+ic("fs","ic-sm")+' Buka Event Display</button><button class="soft" id="publishDisplay">Terapkan ke Layar</button><button class="soft" id="crBgmToggle">'+ic("music","ic-sm")+' Musik Proyektor: Mati</button></div></div>'+
-    ''+
-    '<div class="cr-grid"><section class="card sans"><div class="card-head"><span class="card-title">Urutan tampilan acara</span></div><div class="cr-scenes" id="sceneChoices"></div><div class="cr-field"><label for="crTitle">Judul layar</label><input id="crTitle" maxlength="120"></div><div class="cr-field"><label for="crSubtitle">Subjudul</label><input id="crSubtitle" maxlength="180"></div><div class="cr-field"><label for="crNote">Keterangan tambahan</label><textarea id="crNote" rows="4" maxlength="600"></textarea></div><div class="row"><button class="soft" id="prevScene">'+ic("arrowL","ic-sm")+' Sebelumnya</button><button class="pri" id="nextScene">Berikutnya '+ic("arrowR","ic-sm")+'</button></div><div class="cr-worship" id="crWorshipControls"><b>Kontrol Slide Tata Ibadah</b><div class="mute" id="crWorshipCount">Slide 1 dari 16</div><div class="row"><button class="soft" id="crWorshipPrev">'+ic("arrowL","ic-sm")+' Slide Sebelumnya</button><button class="pri" id="crWorshipNext">Slide Berikutnya '+ic("arrowR","ic-sm")+'</button></div><div class="cr-field"><label for="crWorshipSelect">Pilih slide langsung</label><select id="crWorshipSelect" style="width:100%;min-height:42px;border-radius:10px;padding:8px"></select></div><div class="mute" style="margin-top:6px">Shortcut keyboard: tekan <b>Panah Kiri</b> / <b>Panah Kanan</b> untuk berpindah slide.</div></div>'+
-    '<div class="cr-ops">'+
-      '<div class="cr-ops-block">'+
-        '<div class="cr-ops-title"><span>'+ic("bell","ic-sm")+' Pengumuman Cepat (Banner Bawah)</span><span class="badge b-mute" id="crBannerBadge">Nonaktif</span></div>'+
-        '<input id="crBannerText" maxlength="180" placeholder="Contoh: Mohon ponsel diatur ke mode senyap selama ibadah…">'+
-        '<div class="row" style="margin:8px 0 0"><button class="pri" id="crBannerToggle" style="min-height:38px">'+ic("bell","ic-sm")+' Tayangkan Pengumuman</button><button class="soft" id="crBannerClear" style="min-height:38px;flex:0 0 auto">Bersihkan</button></div>'+
+    '<div class="cr-master sans">'+
+      '<div class="cr-master-l">'+
+        '<div class="cr-master-top">'+
+          '<span class="cr-onair"><i class="cr-dot"></i> ON AIR</span>'+
+          '<strong style="font-size:15px;color:#fff8e8;letter-spacing:.01em">Broadcast Control Room</strong>'+
+          '<span class="badge b-ok" id="crLiveScenePill">Welcome Screen</span>'+
+          '<span class="cr-clock" id="crClock">--:--:--</span>'+
+        '</div>'+
+        '<div class="mute" style="font-size:12px">Operator Desk · Sinkronisasi realtime dua arah ke proyektor Event Display</div>'+
       '</div>'+
-      '<div class="cr-ops-block">'+
-        '<div class="cr-ops-title"><span>'+ic("clock","ic-sm")+' Hitung Mundur (Countdown)</span><span class="badge b-mute" id="crCdBadge">Nonaktif</span></div>'+
-        '<label class="cr-check"><input type="checkbox" id="crCountdownOn"> Tampilkan hitung mundur di layar acara</label>'+
-        '<div class="row" style="margin:8px 0 0"><input id="crCountdownTarget" type="datetime-local" value="2026-12-18T17:00"><input id="crCountdownLabel" maxlength="60" placeholder="Label hitung mundur" value="Ibadah Natal dimulai dalam"></div>'+
+      '<div class="cr-master-r">'+
+        '<button class="pri" id="openDisplay">'+ic("monitor","ic-sm")+' Buka Event Display</button>'+
+        '<button class="soft" id="crCopyUrl" title="Salin tautan Event Display untuk laptop proyektor">'+ic("copy","ic-sm")+' Salin Link</button>'+
+        '<button class="soft" id="crBgmToggle">'+ic("mute","ic-sm")+' Musik: Mati</button>'+
+        '<button class="soft" id="crSfxToggle" title="Aktifkan/senyapkan suara drumroll & fanfare di proyektor">'+ic("vol","ic-sm")+' Efek Layar: Aktif</button>'+
+        '<button class="soft" id="publishDisplay">'+ic("check","ic-sm")+' Sinkronkan</button>'+
       '</div>'+
     '</div>'+
-    '<div class="mute" id="crStatus" style="margin-top:10px">Memuat status layar…</div></section>'+
-    '<section class="card sans"><div class="card-head"><span class="card-title">Pratinjau layar</span><span class="badge b-warn">Preview</span></div>'+
-    '<div class="cr-worship-deck" id="crWorshipDeck">'+
-      '<div class="cr-slide-card"><div class="cr-slide-head"><span>Sedang Tayang</span><span id="crCurNum">1/16</span></div><div class="cr-slide-thumb"><canvas id="crCurThumb" hidden></canvas><div class="cr-slide-fallback" id="crCurFallback">Memuat slide…</div></div><div class="cr-slide-name" id="crCurName"></div></div>'+
-      '<div class="cr-slide-card clickable" id="crNextCard" title="Klik untuk lanjut ke slide berikutnya"><div class="cr-slide-head"><span>Berikutnya (Klik)</span><span id="crNextNum">2/16</span></div><div class="cr-slide-thumb"><canvas id="crNextThumb" hidden></canvas><div class="cr-slide-fallback" id="crNextFallback">Memuat slide…</div></div><div class="cr-slide-name" id="crNextName"></div></div>'+
-    '</div>'+
-    '<div class="cr-preview"><div class="display-kicker" id="crPreviewKicker" style="font-size:10px">'+esc(EVENT.org)+'</div><h3 id="crPreviewTitle"></h3><p id="crPreviewSubtitle"></p><div id="crPreviewCdPill" class="badge b-warn" style="margin:6px auto;display:none"></div><p id="crPreviewNote" style="white-space:pre-wrap"></p><div id="crPreviewBannerPill" class="badge b-ok" style="margin:10px auto 0;display:none;white-space:normal;text-align:center"></div></div>'+
-    '<p class="mute" style="margin-top:12px">Saat mode Tata Ibadah aktif, panel menampilkan thumbnail slide sekarang & berikutnya. Klik kartu <b>Berikutnya</b> untuk langsung pindah slide.</p></section></div>';
+    '<div class="cr-grid sans">'+
+      '<div class="cr-desk-left">'+
+        '<section class="card cr-mod">'+
+          '<div class="cr-mod-head">'+
+            '<span class="cr-mod-title"><span class="cr-mod-code">CUE</span> Urutan Tampilan Acara</span>'+
+            '<span class="badge b-warn" id="crSceneIndexPill">1 / 6</span>'+
+          '</div>'+
+          '<div class="cr-scenes" id="sceneChoices"></div>'+
+          '<div class="cr-nav-strip">'+
+            '<button class="soft" id="prevScene">'+ic("arrowL","ic-sm")+' Scene Sebelumnya</button>'+
+            '<button class="pri" id="nextScene">Scene Berikutnya '+ic("arrowR","ic-sm")+'</button>'+
+          '</div>'+
+        '</section>'+
+        '<section class="cr-worship" id="crWorshipControls">'+
+          '<div class="cr-mod-head" style="margin-bottom:6px">'+
+            '<span class="cr-mod-title"><span class="cr-mod-code">DECK</span> Kontrol Slide Tata Ibadah</span>'+
+            '<span class="badge b-ok" id="crWorshipBadge">1 / 16</span>'+
+          '</div>'+
+          '<div class="mute" id="crWorshipCount" style="color:#efeadd;font-weight:600">Slide 1 dari 16</div>'+
+          '<div class="cr-progress"><i id="crWorshipBar" style="width:6.25%"></i></div>'+
+          '<div class="row" style="margin:10px 0 8px"><button class="soft" id="crWorshipPrev">'+ic("arrowL","ic-sm")+' Slide Sebelumnya</button><button class="pri" id="crWorshipNext">Slide Berikutnya '+ic("arrowR","ic-sm")+'</button></div>'+
+          '<div class="cr-field" style="margin:6px 0 0"><label for="crWorshipSelect">Lompat ke slide tertentu</label><select id="crWorshipSelect" style="width:100%;min-height:40px;border-radius:10px;padding:8px"></select></div>'+
+        '</section>'+
+        '<section class="card cr-mod">'+
+          '<div class="cr-mod-head">'+
+            '<span class="cr-mod-title"><span class="cr-mod-code">OVERLAY</span> Lower-Third & Hitung Mundur</span>'+
+            '<span class="badge b-mute">Realtime</span>'+
+          '</div>'+
+          '<div class="cr-ops">'+
+            '<div class="cr-ops-block">'+
+              '<div class="cr-ops-title"><span>'+ic("bell","ic-sm")+' Pengumuman Cepat (Banner Bawah)</span><span class="badge b-mute" id="crBannerBadge">Nonaktif</span></div>'+
+              '<div class="cr-presets" id="crBannerPresets">'+
+                '<button type="button" class="cr-preset" data-preset="Mohon ponsel diatur ke mode senyap selama ibadah berlangsung.">Mode Senyap</button>'+
+                '<button type="button" class="cr-preset" data-preset="Saatnya Persembahan Natal — Tuhan memberkati pemberian saudara.">Persembahan</button>'+
+                '<button type="button" class="cr-preset" data-preset="Ibadah selesai — mari menuju area ramah tamah & foto bersama.">Ramah Tamah</button>'+
+                '<button type="button" class="cr-preset" data-preset="Siapkan kupon & nomor kado Anda — sesi Doorprize & Tukar Kado segera dimulai!">Info Undian</button>'+
+              '</div>'+
+              '<input id="crBannerText" maxlength="180" placeholder="Ketik pengumuman untuk ditampilkan di bagian bawah proyektor…">'+
+              '<div class="row" style="margin:8px 0 0"><button class="pri" id="crBannerToggle" style="min-height:38px">'+ic("bell","ic-sm")+' Tayangkan Pengumuman</button><button class="soft" id="crBannerClear" style="min-height:38px;flex:0 0 auto">Bersihkan</button></div>'+
+            '</div>'+
+            '<div class="cr-ops-block">'+
+              '<div class="cr-ops-title"><span>'+ic("clock","ic-sm")+' Hitung Mundur (Countdown)</span><span class="badge b-mute" id="crCdBadge">Nonaktif</span></div>'+
+              '<label class="cr-switch"><span>Tampilkan hitung mundur di Event Display</span><input type="checkbox" id="crCountdownOn"></label>'+
+              '<div class="cr-fields-2" style="margin-top:8px"><input id="crCountdownTarget" type="datetime-local" value="2026-12-18T17:00"><input id="crCountdownLabel" maxlength="60" placeholder="Label hitung mundur" value="Ibadah Natal dimulai dalam"></div>'+
+            '</div>'+
+          '</div>'+
+        '</section>'+
+        '<section class="card cr-mod">'+
+          '<div class="cr-mod-head">'+
+            '<span class="cr-mod-title"><span class="cr-mod-code">TEXT</span> Editor Teks Layar</span>'+
+            '<button type="button" class="soft" id="crResetSceneText" style="min-height:30px;padding:4px 10px;font-size:11.5px">'+ic("replay","ic-sm")+' Reset Default</button>'+
+          '</div>'+
+          '<div class="cr-fields-2">'+
+            '<div class="cr-field" style="margin:0"><label for="crTitle">Judul Layar</label><input id="crTitle" maxlength="120"></div>'+
+            '<div class="cr-field" style="margin:0"><label for="crSubtitle">Subjudul</label><input id="crSubtitle" maxlength="180"></div>'+
+          '</div>'+
+          '<div class="cr-field" style="margin-bottom:0"><label for="crNote">Keterangan Tambahan</label><textarea id="crNote" rows="3" maxlength="600"></textarea></div>'+
+        '</section>'+
+        '<section class="card cr-mod" id="crSimDeck">'+
+          '<div class="cr-mod-head">'+
+            '<span class="cr-mod-title"><span class="cr-mod-code">TEST</span> Checklist Kesiapan & Simulasi Pra-Acara</span>'+
+            '<span class="badge b-mute" id="crSimBadge">Aman · Data Uji</span>'+
+          '</div>'+
+          '<div class="cr-checklist" id="crChecklist"></div>'+
+          '<div class="cr-sim-grid">'+
+            '<button type="button" class="soft" id="crTestDoor">'+ic("trophy","ic-sm")+' Tes Doorprize</button>'+
+            '<button type="button" class="soft" id="crTestKado">'+ic("gift","ic-sm")+' Tes Tukar Kado</button>'+
+            '<button type="button" class="soft" id="crTestReset">'+ic("replay","ic-sm")+' Pulihkan Welcome</button>'+
+          '</div>'+
+          '<div class="mute" id="crSimNote" style="margin-top:8px;font-size:11.5px">Simulasi hanya tampil di layar proyektor dengan label uji coba dan tidak mengubah data tamu maupun kehadiran.</div>'+
+        '</section>'+
+        '<div class="cr-statusbar" id="crStatus">'+ic("check","ic-sm")+' Memuat status sinkronisasi…</div>'+
+      '</div>'+
+      '<div class="cr-desk-right">'+
+        '<section class="cr-monitor">'+
+          '<div class="cr-mon-bar">'+
+            '<span class="cr-pgm-tag"><i class="cr-dot"></i> PGM · LIVE OUTPUT</span>'+
+            '<div class="cr-mon-meta">'+
+              '<span class="badge b-mute" id="crMonAudioBadge">BGM OFF</span>'+
+              '<span class="badge b-ok" id="crMonSfxBadge">SFX ON</span>'+
+              '<span class="badge b-warn">16:9</span>'+
+            '</div>'+
+          '</div>'+
+          '<div class="cr-worship-deck" id="crWorshipDeck">'+
+            '<div class="cr-slide-card live"><div class="cr-slide-head"><span>PGM · Tayang</span><span id="crCurNum">1/16</span></div><div class="cr-slide-thumb"><canvas id="crCurThumb" hidden></canvas><div class="cr-slide-fallback" id="crCurFallback">Memuat slide…</div></div><div class="cr-slide-name" id="crCurName"></div></div>'+
+            '<div class="cr-slide-card clickable" id="crNextCard" title="Klik untuk lanjut ke slide berikutnya"><div class="cr-slide-head"><span>NEXT · Klik Lanjut</span><span id="crNextNum">2/16</span></div><div class="cr-slide-thumb"><canvas id="crNextThumb" hidden></canvas><div class="cr-slide-fallback" id="crNextFallback">Memuat slide…</div></div><div class="cr-slide-name" id="crNextName"></div></div>'+
+          '</div>'+
+          '<div class="cr-preview">'+
+            '<div class="cr-mon-overlay" id="crMonOverlay"><strong id="crMonOverlayTitle">BLACKOUT AKTIF</strong><button type="button" class="pri" id="crUnblackoutBtn" style="min-height:36px;padding:6px 14px;font-size:12.5px">'+ic("monitor","ic-sm")+' Pulihkan Layar</button></div>'+
+            '<div class="display-kicker" id="crPreviewKicker" style="font-size:10px">'+esc(EVENT.org)+'</div>'+
+            '<h3 id="crPreviewTitle"></h3>'+
+            '<p id="crPreviewSubtitle"></p>'+
+            '<div id="crPreviewCdPill" class="badge b-warn" style="margin:6px auto;display:none"></div>'+
+            '<p id="crPreviewNote" style="white-space:pre-wrap"></p>'+
+            '<div id="crPreviewBannerPill" class="cr-mon-banner"></div>'+
+          '</div>'+
+          '<div class="cr-mon-controls">'+
+            '<span class="mute" style="font-size:11.5px">Kontrol layar proyektor darurat:</span>'+
+            '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+              '<button type="button" class="soft" id="crDimBtn">'+ic("moon","ic-sm")+' Layar Teduh</button>'+
+              '<button type="button" class="soft" id="crBlackoutBtn">'+ic("ban","ic-sm")+' Blackout</button>'+
+            '</div>'+
+          '</div>'+
+        '</section>'+
+        '<div class="cr-tips">'+
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#d6dfd8">'+
+            '<span class="cr-kbd">←</span><span class="cr-kbd">→</span><span>Pindah slide Tata Ibadah</span>'+
+          '</div>'+
+          '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+            '<button type="button" class="soft" id="crGoDoorprize" style="min-height:34px;padding:5px 10px;font-size:12px">'+ic("trophy","ic-sm")+' Doorprize</button>'+
+            '<button type="button" class="soft" id="crGoKado" style="min-height:34px;padding:5px 10px;font-size:12px">'+ic("gift","ic-sm")+' Tukar Kado</button>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
 
-  var defaultVisual={countdownOn:false,countdownTarget:"2026-12-18T17:00",countdownLabel:"Ibadah Natal dimulai dalam",bannerOn:false,bannerText:"",bgmOn:false};
+  var defaultVisual={countdownOn:false,countdownTarget:"2026-12-18T17:00",countdownLabel:"Ibadah Natal dimulai dalam",bannerOn:false,bannerText:"",bgmOn:false,blackoutMode:"none",displaySfx:true};
   var state=Object.assign({},current,{visualData:Object.assign({},defaultVisual,current.visualData||{})});
-  var dirty=false,saveTimer=null,saveChain=Promise.resolve(),editVersion=0,thumbToken=0;
+  var dirty=false,saveTimer=null,saveChain=Promise.resolve(),editVersion=0,thumbToken=0,crRealtimeOk=false;
+
+  function pad2(n){ return String(Math.max(0,n)).padStart(2,"0"); }
+  function updateStudioClock(){
+    var clk=$("crClock");
+    if(clk){
+      var d=new Date();
+      clk.textContent=pad2(d.getHours())+":"+pad2(d.getMinutes())+":"+pad2(d.getSeconds());
+    }
+    var cdPill=$("crPreviewCdPill"), v=state.visualData||{};
+    if(cdPill && v.countdownOn && state.scene!=="worship" && state.scene!=="doorprize" && state.scene!=="kado"){
+      var tMs=Date.parse(v.countdownTarget||"2026-12-18T17:00");
+      if(!Number.isFinite(tMs)) tMs=Date.parse("2026-12-18T17:00:00+07:00");
+      var diff=tMs-Date.now();
+      if(diff<=0){
+        cdPill.innerHTML=ic("clock","ic-sm")+" "+esc(v.countdownLabel||"Ibadah Natal dimulai dalam")+" · Segera Dimulai";
+      } else {
+        var sec=Math.floor(diff/1000),dd=Math.floor(sec/86400),hh=Math.floor((sec%86400)/3600),mm=Math.floor((sec%3600)/60),ss=sec%60;
+        cdPill.innerHTML=ic("clock","ic-sm")+" "+esc(v.countdownLabel||"Ibadah Natal dimulai dalam")+": <b>"+(dd>0?dd+"h ":"")+pad2(hh)+":"+pad2(mm)+":"+pad2(ss)+"</b>";
+      }
+    }
+  }
+  updateStudioClock();
+  H._crClockTimer=setInterval(updateStudioClock, 1000);
 
   async function renderThumb(pageNo, canvasId, fbId){
     var canvas=$(canvasId), fb=$(fbId); if(!canvas || !fb) return;
@@ -2135,6 +2534,23 @@ async function tabControlRoom(){
     }catch(e){}
   }
 
+  function updateChecklist(){
+    var host=$("crChecklist"); if(!host) return;
+    var v=state.visualData||{};
+    var prizeCount=Object.keys(getDoorPrizesMap(v)).length;
+    var hadirCount=H.rows.length, tamuCount=H.tamu.length, kadoCount=H.rows.filter(function(x){return x.gift;}).length;
+    var items=[
+      {ok:!!sb && crRealtimeOk, icon:crRealtimeOk?"check":"clock", title:"Supabase Realtime", detail:crRealtimeOk?"Terhubung live ke proyektor":"Menghubungkan sinkronisasi…"},
+      {ok:hadirCount>0, icon:"users", title:"Peserta & Kado", detail:tamuCount+" undangan · "+hadirCount+" hadir · "+kadoCount+" kado"},
+      {ok:prizeCount>0, icon:"gift", title:"Label Hadiah Doorprize", detail:prizeCount?(prizeCount+" putaran berlabel di Supabase"):"Belum diisi (bisa diisi di tab Doorprize)"},
+      {ok:true, icon:"vol", title:"Audio Proyektor", detail:"Musik "+(v.bgmOn?"Aktif":"Siap")+" · Efek Layar "+((v.displaySfx!==false)?"Aktif":"Senyap")}
+    ];
+    host.innerHTML=items.map(function(it){
+      return '<div class="cr-check-item '+(it.ok?'':'warn')+'">'+ic(it.ok?it.icon:"warn","ic-sm")+'<div><b>'+esc(it.title)+'</b><span>'+esc(it.detail)+'</span></div></div>';
+    }).join("");
+  }
+  H._crRefreshChecklist=updateChecklist;
+
   function updateOpsUi(){
     var v=state.visualData||{};
     var bTxt=$("crBannerText");
@@ -2147,7 +2563,7 @@ async function tabControlRoom(){
     }
     if(bBadge){
       bBadge.className="badge "+(bActive?"b-ok":"b-mute");
-      bBadge.textContent=bActive?"Tayang":"Nonaktif";
+      bBadge.textContent=bActive?"LIVE":"Nonaktif";
     }
     if($("crCountdownOn")) $("crCountdownOn").checked=!!v.countdownOn;
     var cdTgt=$("crCountdownTarget"), cdLbl=$("crCountdownLabel");
@@ -2158,11 +2574,39 @@ async function tabControlRoom(){
       cdBadge.className="badge "+(v.countdownOn?"b-ok":"b-mute");
       cdBadge.textContent=v.countdownOn?"Aktif":"Nonaktif";
     }
-    var bgmBtn=$("crBgmToggle");
+    var bgmBtn=$("crBgmToggle"), monAudio=$("crMonAudioBadge");
     if(bgmBtn){
       bgmBtn.className=v.bgmOn?"pri":"soft";
-      bgmBtn.innerHTML=v.bgmOn ? ic("music","ic-sm")+" Musik Proyektor: Aktif" : ic("mute","ic-sm")+" Musik Proyektor: Mati";
+      bgmBtn.innerHTML=v.bgmOn ? ic("music","ic-sm")+" Musik: Aktif" : ic("mute","ic-sm")+" Musik: Mati";
     }
+    if(monAudio){
+      monAudio.className="badge "+(v.bgmOn?"b-ok":"b-mute");
+      monAudio.textContent=v.bgmOn?"BGM ON":"BGM OFF";
+    }
+    var sfxOn=(v.displaySfx!==false);
+    var sfxBtn=$("crSfxToggle"), monSfx=$("crMonSfxBadge");
+    if(sfxBtn){
+      sfxBtn.className=sfxOn?"pri":"soft";
+      sfxBtn.innerHTML=sfxOn ? ic("vol","ic-sm")+" Efek Layar: Aktif" : ic("mute","ic-sm")+" Efek Layar: Senyap";
+    }
+    if(monSfx){
+      monSfx.className="badge "+(sfxOn?"b-ok":"b-mute");
+      monSfx.textContent=sfxOn?"SFX ON":"SFX OFF";
+    }
+    var bMode=(v.blackoutMode==="black"||v.blackoutMode==="dim")?v.blackoutMode:"none";
+    if($("crDimBtn")) $("crDimBtn").className=(bMode==="dim")?"pri":"soft";
+    if($("crBlackoutBtn")) $("crBlackoutBtn").className=(bMode==="black")?"red":"soft";
+    var ov=$("crMonOverlay"), ovTitle=$("crMonOverlayTitle");
+    if(ov){
+      ov.className="cr-mon-overlay"+(bMode==="dim"?" dim":(bMode==="black"?" black":""));
+      if(ovTitle) ovTitle.textContent=bMode==="black"?"BLACKOUT LAYAR AKTIF":"LAYAR TEDUH AKTIF";
+    }
+    var simBadge=$("crSimBadge");
+    if(simBadge){
+      simBadge.className="badge "+(v.isTest?"b-warn":"b-mute");
+      simBadge.textContent=v.isTest?"Simulasi Aktif":"Aman · Data Uji";
+    }
+    updateChecklist();
   }
 
   function updatePreview(){
@@ -2171,12 +2615,12 @@ async function tabControlRoom(){
     if(cdPill){
       var showCd=!!(v.countdownOn && state.scene!=="worship" && state.scene!=="doorprize" && state.scene!=="kado");
       cdPill.style.display=showCd?"inline-flex":"none";
-      if(showCd) cdPill.innerHTML=ic("clock","ic-sm")+" "+esc(v.countdownLabel||"Ibadah Natal dimulai dalam")+" ("+esc((v.countdownTarget||"").replace("T"," "))+")";
+      if(showCd) updateStudioClock();
     }
     if(bPill){
       var showBan=!!(v.bannerOn && String(v.bannerText||"").trim());
       bPill.style.display=showBan?"inline-flex":"none";
-      if(showBan) bPill.innerHTML=ic("bell","ic-sm")+" "+esc(v.bannerText);
+      if(showBan) bPill.innerHTML=ic("bell","ic-sm")+"<span>"+esc(v.bannerText)+"</span>";
     }
     if(state.scene==="worship"){
       var idx=Math.max(0,Math.min(WORSHIP_SLIDES.length-1,Number(v.slide)||0));
@@ -2199,16 +2643,16 @@ async function tabControlRoom(){
     dirty=true;
     var version=++editVersion,snapshot=Object.assign({},state);
     if(saveTimer)clearTimeout(saveTimer);
-    if(showStatus!==false)$("crStatus").textContent="Menyimpan perubahan otomatis ke Supabase…";
+    if(showStatus!==false)$("crStatus").innerHTML=ic("clock","ic-sm")+" Menyimpan perubahan otomatis ke Supabase…";
     saveChain=saveChain.then(async function(){
       if(version!==editVersion)return;
       await publishDisplayState(snapshot);
       if(version===editVersion){
         dirty=false;
-        $("crStatus").innerHTML=ic("check","ic-sm")+" Tersimpan otomatis di Supabase. Layar lain tersinkron realtime.";
+        $("crStatus").innerHTML='<i class="cr-dot ok"></i><span>Tersimpan otomatis di Supabase · Event Display tersinkron realtime.</span>';
       }
     }).catch(function(e){
-      if(version===editVersion)$("crStatus").innerHTML=ic("warn","ic-sm")+" Gagal menyimpan: "+esc(e.message||e)+". Periksa koneksi lalu ubah teks kembali untuk mencoba.";
+      if(version===editVersion)$("crStatus").innerHTML=ic("warn","ic-sm")+" Gagal menyimpan: "+esc(e.message||e)+". Periksa koneksi lalu coba lagi.";
       console.error(e);
     });
     return saveChain;
@@ -2216,7 +2660,7 @@ async function tabControlRoom(){
   function scheduleDisplaySave(){
     capture();dirty=true;editVersion++;
     if(saveTimer)clearTimeout(saveTimer);
-    $("crStatus").textContent="Perubahan terdeteksi. Menyimpan otomatis…";
+    $("crStatus").innerHTML=ic("clock","ic-sm")+" Perubahan terdeteksi · Menunggu jeda ketik untuk sinkron…";
     saveTimer=setTimeout(function(){saveTimer=null;queueDisplaySave(false);},450);
   }
   function flushDisplaySave(){
@@ -2224,11 +2668,27 @@ async function tabControlRoom(){
     return saveChain;
   }
   function fill(){
-    var sc=DISPLAY_SCENES.filter(function(x){return x.id===state.scene;})[0]||DISPLAY_SCENES[0];
+    var scIdx=DISPLAY_SCENES.findIndex(function(x){return x.id===state.scene;});
+    if(scIdx<0) scIdx=0;
+    var sc=DISPLAY_SCENES[scIdx];
     $("crTitle").value=state.title||sc.title;
     $("crSubtitle").value=state.subtitle||sc.subtitle;
     $("crNote").value=state.note==null?sc.note:state.note;
-    $("sceneChoices").innerHTML=DISPLAY_SCENES.map(function(x){return '<button class="cr-scene '+(x.id===state.scene?'on':'')+'" data-scene="'+x.id+'">'+ic(x.icon||"sparkle","ic-sm")+' '+esc(x.label)+'</button>';}).join("");
+    if($("crSceneIndexPill")) $("crSceneIndexPill").textContent=(scIdx+1)+" / "+DISPLAY_SCENES.length;
+    if($("crLiveScenePill")){
+      var sLabel=sc.label;
+      if(state.scene==="worship"){
+        var sn=Math.max(0,Math.min(15,Number((state.visualData||{}).slide)||0))+1;
+        sLabel+=" · Slide "+sn+"/16";
+      }
+      $("crLiveScenePill").textContent=sLabel;
+    }
+    $("sceneChoices").innerHTML=DISPLAY_SCENES.map(function(x,idx){
+      return '<button class="cr-scene '+(x.id===state.scene?'on':'')+'" data-scene="'+x.id+'">'+
+        '<div class="cr-scene-top"><span class="cr-scene-num">CUE '+pad2(idx+1)+'</span><span class="cr-scene-live"><i class="cr-dot ok"></i> LIVE</span></div>'+
+        '<div class="cr-scene-lbl">'+ic(x.icon||"sparkle","ic-sm")+'<span>'+esc(x.label)+'</span></div>'+
+      '</button>';
+    }).join("");
     updateOpsUi();
     updatePreview();
     var wc=$("crWorshipControls"),dk=$("crWorshipDeck"),isW=state.scene==="worship";
@@ -2237,6 +2697,8 @@ async function tabControlRoom(){
     if(isW){
       var slide=Math.max(0,Math.min(15,Number((state.visualData||{}).slide)||0));
       $("crWorshipCount").textContent="Slide "+(slide+1)+" dari 16 · "+WORSHIP_SLIDES[slide].title;
+      if($("crWorshipBadge")) $("crWorshipBadge").textContent=(slide+1)+" / 16";
+      if($("crWorshipBar")) $("crWorshipBar").style.width=(((slide+1)/WORSHIP_SLIDES.length)*100)+"%";
       $("crWorshipSelect").innerHTML=WORSHIP_SLIDES.map(function(x,i){return '<option value="'+i+'" '+(i===slide?'selected':'')+'>'+(i+1)+'. '+esc(x.title)+'</option>';}).join("");
       thumbToken++;
       $("crCurNum").textContent=(slide+1)+"/16";
@@ -2261,19 +2723,24 @@ async function tabControlRoom(){
     });
   }
   function choose(id){
+    clearCrSimTimers();
     capture();
     var sc=DISPLAY_SCENES.filter(function(x){return x.id===id;})[0];if(!sc)return;
-    state.scene=id;state.title=sc.title;state.subtitle=sc.subtitle;state.note=sc.note;if(id==="worship")state.visualData=Object.assign({},state.visualData||{},{slide:0});dirty=true;fill();
+    state.scene=id;state.title=sc.title;state.subtitle=sc.subtitle;state.note=sc.note;
+    state.visualData=Object.assign({},state.visualData||{},{isTest:false});
+    if(id==="worship")state.visualData.slide=0;
+    dirty=true;fill();
     queueDisplaySave(false);
   }
   $("sceneChoices").onclick=function(e){var b=e.target.closest("[data-scene]");if(b)choose(b.dataset.scene);};
   async function setWorshipSlide(next){
+    clearCrSimTimers();
     capture();
     var n=Math.max(0,Math.min(15,Number(next)||0));
     state.scene="worship";state.title="Tata Ibadah Natal";state.subtitle="Terang di Tengah Kegelapan";state.note="Slide "+(n+1)+" dari 16";
-    state.visualData=Object.assign({},state.visualData||{},{slide:n});
-    fill();$("crStatus").textContent="Mengirim slide "+(n+1)+" ke Event Display…";
-    try{await publishDisplayState(state);dirty=false;$("crStatus").innerHTML=ic("check","ic-sm")+" Slide "+(n+1)+" tampil di Event Display.";}
+    state.visualData=Object.assign({},state.visualData||{},{slide:n,isTest:false});
+    fill();$("crStatus").innerHTML=ic("clock","ic-sm")+" Mengirim slide "+(n+1)+" ke Event Display…";
+    try{await publishDisplayState(state);dirty=false;$("crStatus").innerHTML='<i class="cr-dot ok"></i><span>Slide '+(n+1)+' tampil di Event Display.</span>';}
     catch(e){$("crStatus").innerHTML=ic("warn","ic-sm")+" Gagal mengirim slide: "+esc(e.message||e);}
   }
   $("crWorshipPrev").onclick=function(){setWorshipSlide((Number((state.visualData||{}).slide)||0)-1);};
@@ -2294,6 +2761,14 @@ async function tabControlRoom(){
   };
   if($("crCountdownTarget")) $("crCountdownTarget").onchange=function(){
     capture(); updatePreview(); queueDisplaySave(true);
+  };
+  if($("crBannerPresets")) $("crBannerPresets").onclick=function(e){
+    var b=e.target.closest("[data-preset]");if(!b)return;
+    var txt=b.dataset.preset||"";
+    if($("crBannerText")) $("crBannerText").value=txt;
+    state.visualData.bannerText=txt;
+    state.visualData.bannerOn=true;
+    updateOpsUi(); updatePreview(); queueDisplaySave(true);
   };
   if($("crBannerToggle")) $("crBannerToggle").onclick=function(){
     capture();
@@ -2316,27 +2791,144 @@ async function tabControlRoom(){
     state.visualData.bgmOn=!state.visualData.bgmOn;
     updateOpsUi(); queueDisplaySave(true);
   };
+  if($("crSfxToggle")) $("crSfxToggle").onclick=function(){
+    capture();
+    state.visualData.displaySfx=(state.visualData.displaySfx===false);
+    updateOpsUi(); queueDisplaySave(true);
+  };
+  function setBlackoutMode(mode){
+    capture();
+    var curMode=(state.visualData.blackoutMode==="black"||state.visualData.blackoutMode==="dim")?state.visualData.blackoutMode:"none";
+    state.visualData.blackoutMode=(curMode===mode)?"none":mode;
+    updateOpsUi(); queueDisplaySave(true);
+  }
+  if($("crDimBtn")) $("crDimBtn").onclick=function(){ setBlackoutMode("dim"); };
+  if($("crBlackoutBtn")) $("crBlackoutBtn").onclick=function(){ setBlackoutMode("black"); };
+  if($("crUnblackoutBtn")) $("crUnblackoutBtn").onclick=function(){ setBlackoutMode("none"); };
+  async function runSimFrame(scene,title,subtitle,note,vis){
+    state.scene=scene; state.title=title; state.subtitle=subtitle; state.note=note;
+    state.visualData=Object.assign({},state.visualData||{},vis||{},{isTest:true});
+    dirty=false;
+    fill();
+    await publishEventActivity(scene,title,subtitle,note,state.visualData);
+  }
+  if($("crTestDoor")) $("crTestDoor").onclick=function(){
+    clearCrSimTimers();
+    var demoNames=["Yohanes Adi (Uji)","Maria Clara (Uji)","Daniel Putra (Uji)","Esther Sari (Uji)","Andreas Wibowo (Uji)","Ruth Melati (Uji)"];
+    var demoPrize=getDoorPrizeLabel(1,state.visualData) || "Voucher Uji Coba";
+    var t0=Date.now(), angle0=0, speed=8.5, targetAngle=14.2, stopDur=2500;
+    if($("crSimNote")) $("crSimNote").textContent="Menjalankan simulasi Doorprize (putar -> melambat -> pemenang uji coba)…";
+    runSimFrame("doorprize","UNDIAN DOORPRIZE","Simulasi putaran roda…","Uji coba tampilan & audio proyektor.",{
+      kind:"doorprize",phase:"spinning",labels:demoNames,prize:demoPrize,
+      startAt:t0,startAngle:angle0,speed:speed,eventKey:"sim-door-spin-"+t0
+    });
+    H._crSimTimers.push(setTimeout(function(){
+      var stoppedAt=Date.now(), angleStop=angle0+((stoppedAt-t0)/1000)*speed;
+      runSimFrame("doorprize","UNDIAN DOORPRIZE","Roda undian melambat…","Uji coba drumroll & fanfare proyektor.",{
+        kind:"doorprize",phase:"slowing",labels:demoNames,prize:demoPrize,
+        stopAt:stoppedAt,startAngle:angleStop,speed:speed,duration:stopDur,
+        targetAngle:targetAngle,winner:demoNames[2],eventKey:"sim-door-slow-"+stoppedAt
+      });
+    }, 2000));
+    H._crSimTimers.push(setTimeout(function(){
+      runSimFrame("doorprize","PEMENANG DOORPRIZE",demoNames[2],"Simulasi selesai · Data peserta asli tetap aman.",{
+        kind:"doorprize",phase:"result",labels:demoNames,prize:demoPrize,
+        angle:targetAngle,winner:demoNames[2],eventKey:"sim-door-res-"+Date.now()
+      });
+      if($("crSimNote")) $("crSimNote").textContent="Simulasi Doorprize selesai. Klik Pulihkan Welcome bila sudah selesai mengetes.";
+    }, 4700));
+  };
+  if($("crTestKado")) $("crTestKado").onclick=function(){
+    clearCrSimTimers();
+    var demoNames=["Peserta Uji A","Peserta Uji B","Peserta Uji C","Peserta Uji D"];
+    var demoNos=["#04","#08","#11","#15","#19","#22"];
+    var t0=Date.now(), speed=7.8, targetAngle=11.7, stopDur=2200;
+    if($("crSimNote")) $("crSimNote").textContent="Menjalankan simulasi Tukar Kado (Tahap 1 nama -> Tahap 2 nomor kado)…";
+    runSimFrame("kado","TUKAR KADO","MENGUNDI NAMA PESERTA","Simulasi Tahap 1 · Acak nama peserta.",{
+      kind:"kado",phase:"name-spin",labels:demoNames,candidate:demoNames[0],eventKey:"sim-kado-nspin-"+t0
+    });
+    H._crSimTimers.push(setTimeout(function(){
+      runSimFrame("kado","PESERTA TERPILIH",demoNames[1],"Membawa Kado #03 · Menuju roda nomor kado.",{
+        kind:"kado",phase:"name-result",winner:demoNames[1],candidate:"Membawa Kado #03 · Uji coba Tahap 1.",
+        labels:demoNos,eventKey:"sim-kado-nres-"+Date.now()
+      });
+    }, 1800));
+    H._crSimTimers.push(setTimeout(function(){
+      var sAt=Date.now();
+      runSimFrame("kado","TUKAR KADO","RODA NOMOR KADO BERPUTAR",demoNames[1],{
+        kind:"kado",phase:"number-spin",candidate:demoNames[1],labels:demoNos,
+        startAt:sAt,startAngle:0,speed:speed,eventKey:"sim-kado-wheel-"+sAt
+      });
+      H._crSimTimers.push(setTimeout(function(){
+        var stopAt=Date.now(), aStop=((stopAt-sAt)/1000)*speed;
+        runSimFrame("kado","TUKAR KADO","MENENTUKAN NOMOR KADO",demoNames[1],{
+          kind:"kado",phase:"number-slowing",candidate:demoNames[1],labels:demoNos,
+          stopAt:stopAt,startAngle:aStop,speed:speed,duration:stopDur,targetAngle:targetAngle,
+          winner:"08",isSelf:false,eventKey:"sim-kado-slow-"+stopAt
+        });
+      }, 1700));
+      H._crSimTimers.push(setTimeout(function(){
+        runSimFrame("kado","HASIL TUKAR KADO",demoNames[1],"Mendapatkan Kado #08 (Simulasi · Data asli aman).",{
+          kind:"kado",phase:"number-result",candidate:demoNames[1],labels:demoNos,
+          angle:targetAngle,winner:"08",eventKey:"sim-kado-res-"+Date.now()
+        });
+        if($("crSimNote")) $("crSimNote").textContent="Simulasi Tukar Kado selesai. Klik Pulihkan Welcome bila sudah selesai mengetes.";
+      }, 4100));
+    }, 3200));
+  };
+  if($("crTestReset")) $("crTestReset").onclick=function(){
+    if($("crSimNote")) $("crSimNote").textContent="Layar dipulihkan ke Welcome Screen (data peserta tetap aman).";
+    choose("welcome");
+  };
+  if($("crResetSceneText")) $("crResetSceneText").onclick=function(){
+    var sc=DISPLAY_SCENES.filter(function(x){return x.id===state.scene;})[0]||DISPLAY_SCENES[0];
+    state.title=sc.title; state.subtitle=sc.subtitle; state.note=sc.note;
+    fill(); queueDisplaySave(true);
+  };
+  if($("crCopyUrl")) $("crCopyUrl").onclick=function(){
+    var url=location.origin+location.pathname+"?display=1";
+    var btn=$("crCopyUrl");
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){
+        btn.innerHTML=ic("check","ic-sm")+" Link Disalin";
+        setTimeout(function(){ if($("crCopyUrl")) $("crCopyUrl").innerHTML=ic("copy","ic-sm")+" Salin Link"; }, 1800);
+      }).catch(function(){ prompt("Salin tautan Event Display:", url); });
+    } else {
+      prompt("Salin tautan Event Display:", url);
+    }
+  };
+  if($("crGoDoorprize")) $("crGoDoorprize").onclick=function(){ clearCrSimTimers(); stopScan(); exitFS(); H.controlSub=null; H.tab="doorprize"; panel(); };
+  if($("crGoKado")) $("crGoKado").onclick=function(){ clearCrSimTimers(); stopScan(); exitFS(); H.controlSub=null; H.tab="kado"; panel(); };
   $("publishDisplay").onclick=async function(){
     var btn=$("publishDisplay");btn.disabled=true;btn.textContent="Menyimpan…";
     await flushDisplaySave();
     if(dirty)await queueDisplaySave(false);
-    btn.disabled=false;btn.textContent="Terapkan ke Layar";
+    btn.disabled=false;btn.innerHTML=ic("check","ic-sm")+" Sinkronkan";
   };
   $("openDisplay").onclick=openEventDisplay;
   $("prevScene").onclick=function(){var i=DISPLAY_SCENES.findIndex(function(x){return x.id===state.scene;});choose(DISPLAY_SCENES[(i-1+DISPLAY_SCENES.length)%DISPLAY_SCENES.length].id);};
   $("nextScene").onclick=function(){var i=DISPLAY_SCENES.findIndex(function(x){return x.id===state.scene;});choose(DISPLAY_SCENES[(i+1)%DISPLAY_SCENES.length].id);};
   fill();
-  subscribeDisplayState(function(remote){
-    if(dirty)return;
+  $("crStatus").innerHTML='<i class="cr-dot ok"></i><span>Control Room siap · Terhubung realtime ke Supabase.</span>';
+  H._crChannel=subscribeDisplayState(function(remote){
+    crRealtimeOk=true;
+    if(dirty){ updateChecklist(); return; }
     state=Object.assign({},remote,{visualData:Object.assign({},defaultVisual,remote.visualData||{})});fill();
-    $("crStatus").innerHTML=ic("check","ic-sm")+" Tersinkron dari Supabase.";
+    $("crStatus").innerHTML='<i class="cr-dot ok"></i><span>Tersinkron realtime dari Supabase.</span>';
   });
+  crRealtimeOk=!!sb;
+  updateChecklist();
 }
 
 // ===== Routing =====
 function route(){
+  clearCrSimTimers();
   stopScan(); clearInterval(H.poll); H.poll = null; exitFS(); BGM.stop(); SFX.drumStop(); H._resumeBgm = false;
-  document.body.classList.remove("inv-page");
+  if(H._crClockTimer){ clearInterval(H._crClockTimer); H._crClockTimer = null; }
+  if(H._crChannel && sb){ sb.removeChannel(H._crChannel); H._crChannel = null; }
+  if(H._doorChannel && sb){ sb.removeChannel(H._doorChannel); H._doorChannel = null; }
+  H._crRefreshChecklist = null;
+  document.body.classList.remove("inv-page","cr-wide");
   app.onclick = null;
   var oldFab = $("bgmBtn"); if(oldFab) oldFab.remove();
   if(new URLSearchParams(location.search).get("display")==="1"){ setSnow(false); renderEventDisplay(); return; }
@@ -2584,7 +3176,8 @@ function load(){
   H.loading = true;
   return Promise.all([
     sb.from("hadir").select("*").order("at"),
-    sb.from("tamu").select("*").order("created_at")
+    sb.from("tamu").select("*").order("created_at"),
+    sb.from("event_display_state").select("scene,title,subtitle,note,visual_data,updated_at").eq("id",1).maybeSingle()
   ]).then(function(rs){
     if(rs[0].error || rs[1].error){
       var n = $("dbnote");
@@ -2593,7 +3186,13 @@ function load(){
     }
     var rows = rs[0].data || [];
     var tamu = rs[1].data || [];
-    var changed = JSON.stringify(rows) !== JSON.stringify(H.rows) || JSON.stringify(tamu) !== JSON.stringify(H.tamu);
+    var disp = rs[2] && !rs[2].error ? rs[2].data : null;
+    var prevPrizes = JSON.stringify(getDoorPrizesMap());
+    if(disp){
+      DISPLAY_STATE = {scene:disp.scene,title:disp.title,subtitle:disp.subtitle,note:disp.note,visualData:disp.visual_data||{},updatedAt:disp.updated_at};
+    }
+    var nextPrizes = JSON.stringify(getDoorPrizesMap());
+    var changed = JSON.stringify(rows) !== JSON.stringify(H.rows) || JSON.stringify(tamu) !== JSON.stringify(H.tamu) || prevPrizes !== nextPrizes;
     H.rows = rows;
     H.tamu = tamu;
     updateTopStats();
@@ -2636,11 +3235,12 @@ async function exportAttendanceExcel(){
     var hMap={};H.rows.forEach(function(r){hMap[r.id]=r;});
     var records=H.tamu.map(function(t){
       var r=hMap[t.id]||{};
-      return {"Nama Peserta":t.name,"Status Kehadiran":r.id?"Hadir":"Belum Hadir","Waktu Check-in":r.at?dashboardDate(r.at):"","Membawa Kado":r.gift?"Ya":"Tidak","Nomor Kado":r.gift_no||"","Nomor Tukar Kado":r.get_no||"","Doorprize":r.won?"Pemenang #"+r.won:""};
+      var pLabel=r.won ? getDoorPrizeLabel(r.won) : "";
+      return {"Nama Peserta":t.name,"Status Kehadiran":r.id?"Hadir":"Belum Hadir","Waktu Check-in":r.at?dashboardDate(r.at):"","Membawa Kado":r.gift?"Ya":"Tidak","Nomor Kado":r.gift_no||"","Nomor Tukar Kado":r.get_no||"","Doorprize":r.won?"Pemenang #"+r.won:"","Hadiah Doorprize":pLabel};
     });
     var wb=XLSX.utils.book_new();
     var ws=XLSX.utils.json_to_sheet(records.length?records:[{"Nama Peserta":"","Status Kehadiran":"Belum ada data"}]);
-    ws["!cols"]=[{wch:28},{wch:20},{wch:24},{wch:16},{wch:14},{wch:18},{wch:18}];
+    ws["!cols"]=[{wch:28},{wch:20},{wch:24},{wch:16},{wch:14},{wch:18},{wch:18},{wch:26}];
     XLSX.utils.book_append_sheet(wb,ws,"Kehadiran");
     var summary=[
       ["DOKUMENTASI KEHADIRAN",EVENT.title],
@@ -2682,7 +3282,7 @@ function tabDashboard(){
     '<div class="dash-actions row" style="margin-top:16px"><button class="pri" id="exportAttendanceXlsx">'+ic("download","ic-sm")+' Ekspor Excel</button><button class="soft" id="backupAttendance">'+ic("download","ic-sm")+' Backup Data</button><button class="soft" id="printAttendance">Cetak / Simpan PDF</button></div><div class="mute" id="dashStatus" style="margin-top:8px">Data diperbarui otomatis saat ada check-in atau perubahan data undangan.</div></div>'+
     '<div class="card sans"><div class="card-head"><span class="card-title">Riwayat Check-in</span><span class="badge b-mute">'+list.length+' peserta</span></div><div class="dash-print-title" style="display:none"><h2>Dokumentasi Kehadiran · '+esc(EVENT.title)+'</h2><p>'+esc(EVENT.org)+' · '+esc(EVENT.date)+'</p></div>'+
     '<div style="overflow-x:auto"><table class="dash-table" style="width:100%;border-collapse:collapse;min-width:560px"><thead><tr><th style="text-align:left;padding:10px">No.</th><th style="text-align:left;padding:10px">Nama Peserta</th><th style="text-align:left;padding:10px">Waktu Hadir</th><th style="text-align:left;padding:10px">Kado</th><th style="text-align:left;padding:10px">Doorprize</th></tr></thead><tbody>'+
-    (list.length?list.map(function(r,i){return '<tr style="border-top:1px solid rgba(255,255,255,.08)"><td style="padding:10px">'+(i+1)+'</td><td style="padding:10px;font-weight:600">'+esc(r.name)+'</td><td style="padding:10px">'+esc(dashboardDate(r.at))+'</td><td style="padding:10px">'+(r.gift?"Ya · #"+esc(r.gift_no):"—")+'</td><td style="padding:10px">'+(r.won?"Pemenang #"+esc(r.won):"—")+'</td></tr>';}).join(""):'<tr><td colspan="5" style="padding:18px;text-align:center" class="mute">Belum ada peserta check-in. Data akan muncul otomatis saat scan dimulai.</td></tr>')+
+    (list.length?list.map(function(r,i){var pLbl=r.won?getDoorPrizeLabel(r.won):"";return '<tr style="border-top:1px solid rgba(255,255,255,.08)"><td style="padding:10px">'+(i+1)+'</td><td style="padding:10px;font-weight:600">'+esc(r.name)+'</td><td style="padding:10px">'+esc(dashboardDate(r.at))+'</td><td style="padding:10px">'+(r.gift?"Ya · #"+esc(r.gift_no):"—")+'</td><td style="padding:10px">'+(r.won?"Pemenang #"+esc(r.won)+(pLbl?" · "+esc(pLbl):""):"—")+'</td></tr>';}).join(""):'<tr><td colspan="5" style="padding:18px;text-align:center" class="mute">Belum ada peserta check-in. Data akan muncul otomatis saat scan dimulai.</td></tr>')+
     '</tbody></table></div></div>';
   $("exportAttendanceXlsx").onclick=exportAttendanceExcel;
   $("backupAttendance").onclick=downloadAttendanceBackup;
@@ -2690,15 +3290,24 @@ function tabDashboard(){
 }
 function refresh(){
   updateTopStats();
+  var ae = document.activeElement;
+  var editingDoorPrize = !!(ae && (ae.id === "doorPrizeInput" || ae.id === "doorPrizesBulk"));
   if(H.tab==="dashboard") tabDashboard();
   else if(H.tab==="scan") renderManualList();
   else if(H.tab==="undangan") renderTamu();
-  else if((H.tab==="doorprize" || (H.tab==="control" && H.controlSub==="doorprize")) && !H.busy && !H.lastWin) tabDoor();
+  else if((H.tab==="doorprize" || (H.tab==="control" && H.controlSub==="doorprize")) && !H.busy && !H.lastWin && !editingDoorPrize) tabDoor();
   else if((H.tab==="kado" || (H.tab==="control" && H.controlSub==="kado")) && !H.busy && !H.kadoBusy && !H.kadoHoldRefresh) tabKado();
+  else if(H.tab==="control" && !H.controlSub && typeof H._crRefreshChecklist === "function") H._crRefreshChecklist();
 }
 
 function panel(){
   clearInterval(H.poll);
+  clearCrSimTimers();
+  if(H._crClockTimer){ clearInterval(H._crClockTimer); H._crClockTimer = null; }
+  if(H._crChannel && sb){ sb.removeChannel(H._crChannel); H._crChannel = null; }
+  if(H._doorChannel && sb){ sb.removeChannel(H._doorChannel); H._doorChannel = null; }
+  H._crRefreshChecklist = null;
+  document.body.classList.remove("cr-wide");
   if(H._kadoWheelRaf){ cancelAnimationFrame(H._kadoWheelRaf); H._kadoWheelRaf = null; }
   if(H._kadoNameTimer){ clearInterval(H._kadoNameTimer); H._kadoNameTimer = null; }
   H.kadoBusy = false; H.kadoHoldRefresh = false; H._crStepWorship = null;
@@ -3369,9 +3978,14 @@ function renderWonList(){
       return;
     }
     wl.innerHTML = won.map(function(x){
+      var prizeLabel = getDoorPrizeLabel(x.won);
       return '<div class="item">'+
         '<div class="item-info">'+
-          '<span class="badge b-warn">Pemenang #' + x.won + '</span> <b>' + esc(x.name) + '</b>'+
+          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+
+            '<span class="badge b-warn">Pemenang #' + x.won + '</span>'+
+            (prizeLabel ? '<span class="badge b-ok">' + ic("gift","ic-sm") + ' ' + esc(prizeLabel) + '</span>' : '')+
+            '<b>' + esc(x.name) + '</b>'+
+          '</div>'+
           '<div class="mute" style="font-size:11.5px">ID: ' + esc(x.id) + '</div>'+
         '</div>'+
         '<div class="btns">'+
@@ -3406,7 +4020,13 @@ function tabDoor(){
 
   if(H._spinRaf){ cancelAnimationFrame(H._spinRaf); H._spinRaf = null; }
   if(H._localWheelRaf){ cancelAnimationFrame(H._localWheelRaf); H._localWheelRaf = null; }
+  if(H._doorChannel && sb){ sb.removeChannel(H._doorChannel); H._doorChannel = null; }
   H.spinState = "idle"; // idle | spinning | slowing
+
+  var nextWonNoPreview = H.rows.filter(function(x){ return x.won; }).length + 1;
+  var prizesMap = getDoorPrizesMap();
+  var prizeCount = Object.keys(prizesMap).length;
+  var curPrize = prizesMap[String(nextWonNoPreview)] || "";
 
   $("body").innerHTML =
    (H.fs ? '<div class="fs-tools sans"><button class="soft" id="sndFS" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="fsbtnTop">'+ic("x","ic-sm")+' Keluar</button></div>' : '')+
@@ -3419,13 +4039,34 @@ function tabDoor(){
           '<button class="soft" id="fsbtn" style="min-height:38px;padding:6px 12px">'+ic("fs","ic-sm")+' Layar Penuh</button>'+
         '</div>'+
       '</div>'+
+      '<div class="door-prize-bar fs-hide">'+
+        '<div class="door-prize-field">'+
+          '<label for="doorPrizeInput" id="doorPrizeLabel">'+ic("gift","ic-sm")+' Hadiah Putaran #'+nextWonNoPreview+' <span class="badge b-mute">Supabase</span></label>'+
+          '<input id="doorPrizeInput" maxlength="120" value="'+esc(curPrize)+'" placeholder="Kosongkan dulu jika label hadiah diisi besok…">'+
+        '</div>'+
+        '<button type="button" class="soft" id="saveSinglePrizeBtn" style="min-height:42px;padding:8px 13px;flex:0 0 auto">'+ic("check","ic-sm")+' Simpan</button>'+
+        '<button type="button" class="soft" id="togglePrizeMgrBtn" style="min-height:42px;padding:8px 13px;flex:0 0 auto">'+ic("list","ic-sm")+' Daftar Hadiah ('+prizeCount+')</button>'+
+      '</div>'+
+      '<div class="door-prize-mgr fs-hide" id="doorPrizeMgrPanel"'+(H._showPrizeMgr?'':' hidden')+'>'+
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">'+
+          '<b style="font-size:13px;color:#f2d58d">'+ic("gift","ic-sm")+' Kelola Daftar Hadiah Doorprize (Tersinkron di Supabase)</b>'+
+          '<span class="mute" style="font-size:11.5px">Bisa diisi / diperbarui menyusul besok</span>'+
+        '</div>'+
+        '<div class="mute" style="font-size:12px;margin-bottom:8px">Tulis 1 hadiah per baris sesuai urutan putaran (contoh: <code>1: Voucher Belanja Rp 500.000</code>). Perubahan disimpan di Supabase agar tampil di proyektor, daftar pemenang, dan Excel.</div>'+
+        '<textarea id="doorPrizesBulk" rows="5" placeholder="1: Voucher Belanja&#10;2: Rice Cooker&#10;3: Headset Bluetooth"></textarea>'+
+        '<div class="row" style="margin:8px 0 0;align-items:center">'+
+          '<button type="button" class="pri" id="saveDoorPrizesBtn" style="min-height:40px;flex:0 0 auto">'+ic("check","ic-sm")+' Simpan Daftar Hadiah ke Supabase</button>'+
+          '<span class="mute" id="doorPrizeStatus" style="font-size:12px"></span>'+
+        '</div>'+
+      '</div>'+
       '<div class="wheel-box"><div class="wheel-ptr"></div><canvas id="wheel" width="460" height="460"></canvas></div>'+
-      '<div class="big" id="pick">'+(H.lastWin ? '<div class="anim-win" style="display:inline-flex;align-items:center;gap:10px">'+ic("trophy")+'<span>'+esc(H.lastWin)+'</span></div>' : pool.length ? ic("tree")+'<span>Siap Putar! (Space)</span>' : 'Semua sudah menang')+'</div>'+
+      '<div class="big" id="pick">'+(H.lastWin ? '<div class="anim-win" style="display:inline-flex;align-items:center;gap:10px">'+ic("trophy")+'<span>'+esc(H.lastWin)+'</span></div>' : pool.length ? ic("tree")+'<span>Siap Putar! (Space)</span>'+(curPrize?'<div class="mute" style="font-size:14px;margin-top:4px">Hadiah Putaran #'+nextWonNoPreview+': <b style="color:var(--gold)">'+esc(curPrize)+'</b></div>':'') : 'Semua sudah menang')+'</div>'+
       '<div class="row" style="justify-content:center"><button class="pri" id="draw" style="min-width:min(100%,340px);min-height:56px;font-size:18px"'+(pool.length?"":" disabled")+'>'+ic("play","ic-sm")+' START Putar Roda (Space)</button></div>'+
       '<div class="mute" style="margin-top:8px;text-align:center">Peserta doorprize adalah seluruh tamu yang sudah check-in dan belum menang. Tekan <b>Space</b> untuk Mulai / Stop roda.</div>'+
     '</div>'+
     '<div class="card sans fs-hide"><div class="card-head"><span class="card-title" id="wonCount"></span></div><div id="wonList"></div></div>';
 
+  if($("doorPrizesBulk")) $("doorPrizesBulk").value = formatDoorPrizesText(prizesMap);
   renderWonList();
   drawWheel(pool, H.angle);
   if($("backControl")) $("backControl").onclick = function(){
@@ -3446,6 +4087,72 @@ function tabDoor(){
     SFX.tick(880);
   };
 
+  function refreshDoorPrizeUi(){
+    var nextNo = H.rows.filter(function(x){ return x.won; }).length + 1;
+    var map = getDoorPrizesMap();
+    var pCount = Object.keys(map).length;
+    var lbl = $("doorPrizeLabel"), inp = $("doorPrizeInput"), bulk = $("doorPrizesBulk"), mgrBtn = $("togglePrizeMgrBtn");
+    if(lbl) lbl.innerHTML = ic("gift","ic-sm") + " Hadiah Putaran #" + nextNo + ' <span class="badge b-mute">Supabase</span>';
+    if(inp && document.activeElement !== inp) inp.value = map[String(nextNo)] || "";
+    if(bulk && document.activeElement !== bulk) bulk.value = formatDoorPrizesText(map);
+    if(mgrBtn) mgrBtn.innerHTML = ic("list","ic-sm") + " Daftar Hadiah (" + pCount + ")";
+    renderWonList();
+  }
+
+  if(sb){
+    H._doorChannel = subscribeDisplayState(function(){
+      if(H.busy || H.spinState !== "idle") return;
+      refreshDoorPrizeUi();
+    });
+    loadDisplayState().then(function(){
+      if(H.busy || H.spinState !== "idle") return;
+      refreshDoorPrizeUi();
+    }).catch(function(){});
+  }
+
+  if($("togglePrizeMgrBtn")) $("togglePrizeMgrBtn").onclick = function(){
+    H._showPrizeMgr = !H._showPrizeMgr;
+    if($("doorPrizeMgrPanel")) $("doorPrizeMgrPanel").hidden = !H._showPrizeMgr;
+  };
+  if($("saveSinglePrizeBtn")) $("saveSinglePrizeBtn").onclick = async function(){
+    var btn = $("saveSinglePrizeBtn"), inp = $("doorPrizeInput");
+    var nextNo = H.rows.filter(function(x){ return x.won; }).length + 1;
+    var nextMap = getDoorPrizesMap();
+    var val = inp ? inp.value.trim() : "";
+    if(val) nextMap[String(nextNo)] = val;
+    else delete nextMap[String(nextNo)];
+    btn.disabled = true; btn.textContent = "Menyimpan…";
+    try{
+      await saveDoorPrizesMap(nextMap);
+      SFX.ok();
+      refreshDoorPrizeUi();
+      if($("doorPrizeStatus")) $("doorPrizeStatus").textContent = "Hadiah putaran #" + nextNo + " tersimpan di Supabase.";
+      btn.innerHTML = ic("check","ic-sm") + " Tersimpan";
+      setTimeout(function(){ if($("saveSinglePrizeBtn")) $("saveSinglePrizeBtn").innerHTML = ic("check","ic-sm") + " Simpan"; }, 1600);
+    }catch(e){
+      alert("Gagal menyimpan label hadiah: " + (e.message || e));
+      btn.innerHTML = ic("check","ic-sm") + " Simpan";
+    }finally{
+      btn.disabled = false;
+    }
+  };
+  if($("saveDoorPrizesBtn")) $("saveDoorPrizesBtn").onclick = async function(){
+    var btn = $("saveDoorPrizesBtn"), st = $("doorPrizeStatus"), bulk = $("doorPrizesBulk");
+    var parsed = parseDoorPrizesText(bulk ? bulk.value : "");
+    btn.disabled = true; btn.textContent = "Menyimpan…";
+    if(st) st.textContent = "Menyimpan ke Supabase…";
+    try{
+      await saveDoorPrizesMap(parsed);
+      SFX.ok();
+      refreshDoorPrizeUi();
+      if(st) st.textContent = Object.keys(parsed).length + " label hadiah tersimpan & tersinkron ke Supabase.";
+    }catch(e){
+      if(st) st.textContent = "Gagal menyimpan: " + (e.message || e);
+    }finally{
+      btn.disabled = false; btn.innerHTML = ic("check","ic-sm") + " Simpan Daftar Hadiah ke Supabase";
+    }
+  };
+
   var speed = 8.5; // energetic & exciting spin speed
   var spinStartAt = 0, spinStartAngle = 0;
   var stopDuration = 3200; // smooth deceleration with tension buildup
@@ -3453,12 +4160,17 @@ function tabDoor(){
 
   $("draw").onclick = function(){
     var btn = $("draw");
+    var curWonNo = H.rows.filter(function(x){ return x.won; }).length + 1;
+    var activePrize = ($("doorPrizeInput") ? $("doorPrizeInput").value.trim() : "") || getDoorPrizeLabel(curWonNo);
     if(H.spinState === "idle" && !H.busy){
       pool = getDoorPool();
       if(!pool.length){ btn.disabled = true; btn.textContent = "Semua sudah menang"; return; }
       H.busy = true; H.lastWin = null; H.spinState = "spinning";
       spinStartAt = Date.now(); spinStartAngle = Number(H.angle) || 0;
       lastSector = -1;
+      var updatedPrizes = getDoorPrizesMap();
+      if(activePrize) updatedPrizes[String(curWonNo)] = activePrize;
+      else delete updatedPrizes[String(curWonNo)];
 
       function animateLocalWheel(){
         if(H.spinState !== "spinning") return;
@@ -3480,9 +4192,10 @@ function tabDoor(){
       if($("doorTitle")) $("doorTitle").innerHTML = ic("trophy","ic-sm") + " Undian Doorprize (" + pool.length + " peserta)";
       if($("shufWheel")) $("shufWheel").disabled = true;
       btn.className = "red"; btn.innerHTML = ic("stop","ic-sm") + " STOP Roda!";
-      if($("pick")) $("pick").textContent = "Roda sedang berputar kencang… Tekan STOP untuk menetapkan pemenang!";
+      if($("pick")) $("pick").innerHTML = "Roda sedang berputar kencang… Tekan STOP untuk menetapkan pemenang!" + (activePrize ? '<div class="mute" style="font-size:14px;margin-top:4px">Hadiah Putaran #' + curWonNo + ': <b style="color:var(--gold)">' + esc(activePrize) + '</b></div>' : '');
       publishEventActivity("doorprize", "UNDIAN DOORPRIZE", "Roda undian sedang berputar…", "Panitia sedang memutar roda doorprize.", {
         kind: "doorprize", phase: "spinning", labels: pool.map(function(x){ return x.name; }),
+        prize: activePrize, doorPrizes: updatedPrizes,
         startAt: spinStartAt, startAngle: spinStartAngle, speed: speed, eventKey: String(spinStartAt)
       });
       return;
@@ -3504,7 +4217,7 @@ function tabDoor(){
       var diffNorm = sliceCenterNorm - rawNorm;
       var targetAngle = naturalTarget - diffNorm;
       var w = pool[winIdx];
-      var nextWonNo = H.rows.filter(function(x){ return x.won; }).length + 1;
+      var nextWonNo = curWonNo;
 
       H.lastWin = w.name;
       H.spinState = "slowing";
@@ -3516,7 +4229,7 @@ function tabDoor(){
 
       publishEventActivity("doorprize", "UNDIAN DOORPRIZE", "Roda undian melambat…", "Menentukan pemenang doorprize.", {
         kind: "doorprize", phase: "slowing", labels: pool.map(function(x){ return x.name; }),
-        stopAt: stoppedAt, startAngle: angleAtStop, speed: speed, duration: stopDuration,
+        prize: activePrize, stopAt: stoppedAt, startAngle: angleAtStop, speed: speed, duration: stopDuration,
         targetAngle: targetAngle, winner: w.name, eventKey: String(stoppedAt)
       });
 
@@ -3552,11 +4265,16 @@ function tabDoor(){
         launchConfetti(4500);
 
         if($("pick")){
-          $("pick").innerHTML = '<div class="anim-win" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">' + ic("trophy") + '<span>PEMENANG: <b style="color:var(--star)">' + esc(w.name) + '</b></span></div>';
+          $("pick").innerHTML = '<div class="anim-win" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">' + ic("trophy") + '<span>PEMENANG: <b style="color:var(--star)">' + esc(w.name) + '</b></span></div>' + (activePrize ? '<div class="mute" style="font-size:15px;margin-top:4px">' + ic("gift","ic-sm") + ' Hadiah #' + nextWonNo + ': <b style="color:var(--gold)">' + esc(activePrize) + '</b></div>' : '');
         }
 
-        publishEventActivity("doorprize", "PEMENANG DOORPRIZE", w.name, "Selamat kepada " + w.name + " sebagai pemenang doorprize #" + nextWonNo + "!", {
+        var donePrizes = getDoorPrizesMap();
+        if(activePrize) donePrizes[String(nextWonNo)] = activePrize;
+        else delete donePrizes[String(nextWonNo)];
+
+        publishEventActivity("doorprize", "PEMENANG DOORPRIZE", w.name, "Selamat kepada " + w.name + " sebagai pemenang doorprize #" + nextWonNo + (activePrize ? " (" + activePrize + ")" : "") + "!", {
           kind: "doorprize", phase: "result", labels: pool.map(function(x){ return x.name; }),
+          prize: activePrize, doorPrizes: donePrizes,
           angle: targetAngle, winner: w.name, eventKey: "res-" + Date.now()
         });
 
@@ -3569,7 +4287,7 @@ function tabDoor(){
           }
           w.won = nextWonNo;
           updateTopStats();
-          renderWonList();
+          refreshDoorPrizeUi();
           H.busy = false;
           var rem = H.rows.filter(function(x){ return !x.won; }).length;
           if(btn){
@@ -3751,7 +4469,7 @@ function tabKado(){
       try{ localStorage.setItem(K_KADO_READY, "1"); }catch(e){}
       saveKadoState(); SFX.ok();
       publishEventActivity("kado", "TUKAR KADO", "PENGUNDIAN DIMULAI", gifts.length + " peserta · " + gifts.length + " nomor tersedia.", {
-        kind: "kado", phase: "name-result", winner: "Siap Mengundi", labels: gifts.map(function(x){ return x.name; }), eventKey: "kado-start-" + Date.now()
+        kind: "kado", phase: "name-idle", candidate: gifts.length + " peserta siap diundi satu per satu.", eventKey: "kado-start-" + Date.now()
       });
       tabKado();
     }catch(e){
@@ -3769,6 +4487,9 @@ function tabKado(){
       H.kadoHoldRefresh = false;
       H.curKado = null;
       saveKadoState();
+      publishEventActivity("kado", "TUKAR KADO", "MENUNGGU UNDIAN NAMA", pending.length + " peserta menunggu giliran.", {
+        kind: "kado", phase: "name-idle", candidate: pending.length + " peserta belum mendapat nomor kado.", eventKey: "name-idle-" + Date.now()
+      });
       tabKado();
     };
   }
@@ -3845,9 +4566,10 @@ function tabKado(){
       saveKadoState();
       H.busy = false; H.kadoBusy = false;
       SFX.ok();
-      publishEventActivity("kado", "PESERTA TERPILIH", kadoCurrent.name, "Menunggu pengundian nomor kado.", {
+      publishEventActivity("kado", "PESERTA TERPILIH", kadoCurrent.name, "Membawa Kado #" + fmtGiftNo(kadoCurrent.gift_no) + " · Menunggu undian nomor kado.", {
         kind: "kado", phase: "name-result", winner: kadoCurrent.name,
-        labels: availableNos.map(fmtGiftNo), eventKey: "name-result-" + Date.now()
+        candidate: "Membawa Kado #" + fmtGiftNo(kadoCurrent.gift_no) + " · Siap memutar roda nomor kado.",
+        labels: availableNos.map(function(no){ return "#" + fmtGiftNo(no); }), eventKey: "name-result-" + Date.now()
       });
       tabKado();
     };
@@ -3859,7 +4581,7 @@ function tabKado(){
     var numberStartedAt = 0, numberStartAngle = Number(H.kadoAngle) || 0;
     var numberSpeed = 7.8, stopDuration = 2400, lastKadoSec = -1;
     var wheelLabels = numberPool.map(function(no){ return "#" + fmtGiftNo(no); });
-    var displayLabels = numberPool.map(fmtGiftNo);
+    var displayLabels = wheelLabels.slice();
 
     $("open1").onclick = function(){
       var btn = $("open1");
@@ -4092,9 +4814,10 @@ function renderKadoTable(gifts){
       H.kadoReady = true;
       try{ localStorage.setItem(K_KADO_READY, "1"); }catch(e){}
       saveKadoState();
-      publishEventActivity("kado", "PESERTA TERPILIH", rec.name, "Menunggu pengundian nomor kado.", {
+      publishEventActivity("kado", "PESERTA TERPILIH", rec.name, "Membawa Kado #" + fmtGiftNo(rec.gift_no) + " · Menunggu undian nomor kado.", {
         kind: "kado", phase: "name-result", winner: rec.name,
-        labels: gifts.filter(function(g){ return !gifts.some(function(d){ return Number(d.get_no) === Number(g.gift_no); }); }).map(function(g){ return fmtGiftNo(g.gift_no); }),
+        candidate: "Membawa Kado #" + fmtGiftNo(rec.gift_no) + " · Siap memutar roda nomor kado.",
+        labels: gifts.filter(function(g){ return !gifts.some(function(d){ return Number(d.get_no) === Number(g.gift_no); }); }).map(function(g){ return "#" + fmtGiftNo(g.gift_no); }),
         eventKey: "name-call-" + Date.now()
       });
       tabKado();

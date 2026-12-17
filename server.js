@@ -9,8 +9,14 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const HOST = '0.0.0.0';
 
-// Serve static assets from project root
-app.use(express.static(__dirname));
+// Serve static assets from project root with caching for slides & audio
+app.use('/slides', express.static(path.join(__dirname, 'slides'), { maxAge: '7d', immutable: true }));
+app.use(express.static(__dirname, {
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+    else if (filePath.endsWith('.mp3')) res.setHeader('Cache-Control', 'public, max-age=604800');
+  }
+}));
 
 // Fallback to index.html for client routing
 app.get('*', (req, res) => {
