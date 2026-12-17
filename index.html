@@ -7,7 +7,7 @@
 <meta name="description" content="Aplikasi undangan natal interaktif dan dashboard panitia untuk Persekutuan Doa Elsewedy 2026, dilengkapi QR code check-in, undian doorprize, dan tukar kado.">
 <meta property="og:title" content="Undangan Natal Persekutuan Doa Elsewedy 2026">
 <meta property="og:description" content="Aplikasi undangan natal interaktif dan dashboard panitia untuk Persekutuan Doa Elsewedy 2026, dilengkapi QR code check-in, undian doorprize, dan tukar kado.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230f3a29%22/><polygon points=%2232,12 18,32 25,32 15,46 49,46 39,32 46,32%22 fill=%22%232f7a5c%22 stroke=%22%23f0d283%22 stroke-width=%222%22 stroke-linejoin=%22round%22/><rect x=%2229%22 y=%2246%22 width=%226%22 height=%227%22 rx=%221.5%22 fill=%22%23c9a24e%22/><polygon points=%2232,6 33.8,10.2 38.2,10.5 34.8,13.4 35.8,17.8 32,15.5 28.2,17.8 29.2,13.4 25.8,10.5 30.2,10.2%22 fill=%22%23f0d283%22/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
@@ -211,7 +211,12 @@ body.inv-page .wrap{
   stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
 }
 .ic-sm{width:15px;height:15px}
+.ic-md{width:20px;height:20px}
 .ic-lg{width:26px;height:26px;stroke-width:1.65}
+.big .ic,.stage-name .ic,.stage-no .ic,.display-visual-result .ic,.fs-banner h2 .ic{width:.86em;height:.86em;vertical-align:-0.12em;flex:none}
+.big,.stage-no{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.stage-name{gap:10px}
+.fs-banner h2{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .info-ico{
   width:36px;height:36px;border-radius:10px;flex:none;
   background:rgba(212,175,90,0.16);border:1px solid rgba(212,175,90,0.42);
@@ -818,18 +823,27 @@ body::after{
 @media(max-width:620px){.cr-op-grid{grid-template-columns:1fr}.cr-grid{grid-template-columns:1fr}}
 .cr-scene{justify-content:flex-start;text-align:left;min-height:58px;padding:12px;background:var(--bg)}
 .cr-scene.on{background:var(--green);color:#fff;border-color:var(--green)}
-.cr-preview{border:1px solid rgba(201,162,78,.45);border-radius:16px;padding:20px;background:radial-gradient(circle at 50% 0,rgba(201,162,78,.18),transparent 55%),linear-gradient(145deg,#123c2b,#081f16);color:#fff8e8;text-align:center;min-height:220px;display:flex;flex-direction:column;justify-content:center}
-.cr-preview h3{font-size:clamp(24px,4vw,36px);color:#f2d58d;margin:8px 0}
-.cr-preview p{color:rgba(255,248,232,.82);margin:4px 0}
+.cr-preview{border:1px solid rgba(201,162,78,.45);border-radius:16px;padding:20px;background:radial-gradient(circle at 50% 0,rgba(201,162,78,.18),transparent 55%),linear-gradient(145deg,#123c2b,#081f16);color:#fff8e8;text-align:center;min-height:220px;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center}
+.cr-preview h3{font-size:clamp(22px,3.6vw,32px);color:#f2d58d;margin:8px 0}
+.cr-preview p{color:rgba(255,248,232,.86);margin:4px 0;font-size:14px;line-height:1.5}
 .cr-field{margin:10px 0}
 .cr-field label{display:block;font-size:12px;color:var(--mute);font-weight:700;margin-bottom:5px}
-.display-page{height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;background:radial-gradient(circle at 50% 0,rgba(201,162,78,.18),transparent 45%),linear-gradient(145deg,#123c2b,#081f16);color:#fff8e8;display:flex;align-items:center;justify-content:center;text-align:center;padding:clamp(54px,7vh,82px) clamp(20px,4vw,64px) clamp(68px,10vh,92px);position:relative;overflow:hidden}
-.display-inner{width:min(1180px,100%);max-height:100%;margin:0 auto;position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.display-page{height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;background:radial-gradient(circle at 50% 0,rgba(201,162,78,.18),transparent 45%),linear-gradient(145deg,#123c2b,#081f16);color:#fff8e8;display:flex;align-items:center;justify-content:center;text-align:center;padding:clamp(54px,7vh,82px) clamp(20px,4vw,64px) clamp(68px,10vh,92px);position:relative;overflow:hidden;transition:background .6s ease,padding .4s ease}
+.display-inner{width:min(1180px,100%);max-height:100%;margin:0 auto;position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .22s ease,transform .22s ease,filter .22s ease;will-change:opacity,transform}
+.display-page.display-scene-exiting .display-inner{opacity:0;transform:translateY(10px) scale(.985);filter:blur(4px)}
+.display-page.display-scene-entering .display-inner{animation:displaySceneEnter .54s cubic-bezier(.22,1,.36,1) both}
+.display-page.display-text-pulse .display-title,.display-page.display-text-pulse .display-subtitle,.display-page.display-text-pulse .display-note{animation:displayTextPulse .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes displaySceneEnter{from{opacity:0;transform:translateY(16px) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes displayTextPulse{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}
 .display-kicker{font-size:clamp(12px,1.5vw,19px);letter-spacing:.24em;text-transform:uppercase;color:#e7ca82;font-weight:700}
 .display-title{font:400 clamp(36px,min(7.5vw,9.5vh),96px)/1.08 "Young Serif",Georgia,serif;color:#fff9e9;margin:clamp(12px,2.4vh,24px) auto;text-shadow:0 5px 30px rgba(0,0,0,.28);max-width:1100px}
 .display-subtitle{font-size:clamp(17px,min(2.4vw,3.2vh),30px);color:#f2d58d;margin:0 auto clamp(10px,2vh,18px);max-width:900px}
 .display-note{font-size:clamp(14px,min(1.6vw,2.2vh),21px);color:rgba(255,248,232,.78);white-space:pre-wrap;max-width:900px;margin:0 auto}
 .worship-display{width:100%;height:100%;overflow:hidden;margin:0;padding:0;border:0;background:#081610;display:flex;align-items:center;justify-content:center}.worship-display[hidden]{display:none}.worship-slide-canvas{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;background:transparent}.worship-loading{color:#f2d58d;font-size:clamp(16px,2vw,26px);padding:24px;text-align:center}
+.worship-slide-canvas.slide-next,.worship-fallback.slide-next{animation:worshipNext .42s cubic-bezier(.22,1,.36,1) both}
+.worship-slide-canvas.slide-prev,.worship-fallback.slide-prev{animation:worshipPrev .42s cubic-bezier(.22,1,.36,1) both}
+@keyframes worshipNext{from{opacity:0;transform:translateX(22px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes worshipPrev{from{opacity:0;transform:translateX(-22px) scale(.99)}to{opacity:1;transform:none}}
 .worship-kicker{font-size:clamp(12px,1.5vw,19px);letter-spacing:.16em;text-transform:uppercase;color:#e7ca82;font-weight:700}
 .worship-title{font:600 clamp(34px,5.3vw,76px)/1.05 "Young Serif",Georgia,serif;color:#fff9e9;margin:18px 0 26px}
 .worship-lines{font-size:clamp(18px,2.1vw,30px);line-height:1.5;color:#fff8e8;white-space:pre-wrap}
@@ -843,22 +857,25 @@ body::after{
 .display-wheel-wrap{width:min(42vh,62vw,450px);aspect-ratio:1;margin:0 auto;position:relative;filter:drop-shadow(0 16px 34px rgba(0,0,0,.38))}
 .display-wheel-wrap canvas{width:100%;height:100%;display:block}
 .display-wheel-pointer{position:absolute;z-index:4;top:-10px;left:50%;transform:translateX(-50%);font-size:clamp(26px,min(3.8vw,4.5vh),44px);line-height:1;color:#f5d27c;text-shadow:0 3px 8px #000;pointer-events:none}
-.display-visual-result{font:700 clamp(20px,min(3vw,4vh),36px)/1.2 "Young Serif",Georgia,serif;color:#f5d27c;min-height:1.25em;margin:clamp(6px,1.2vh,12px) auto 2px;text-shadow:0 4px 18px rgba(0,0,0,.45);max-width:100%;overflow-wrap:anywhere}
+.display-visual-result{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font:700 clamp(20px,min(3vw,4vh),36px)/1.2 "Young Serif",Georgia,serif;color:#f5d27c;min-height:1.25em;margin:clamp(6px,1.2vh,12px) auto 2px;text-shadow:0 4px 18px rgba(0,0,0,.45);max-width:100%;overflow-wrap:anywhere}
 .display-page.display-visual-active .display-kicker,.display-page:has(.display-visual:not([hidden])) .display-kicker{font-size:clamp(11px,1.2vw,15px)}
 .display-page.display-visual-active .display-title,.display-page:has(.display-visual:not([hidden])) .display-title{font-size:clamp(24px,min(4.2vw,5.2vh),52px);margin:clamp(4px,0.9vh,8px) auto clamp(2px,0.6vh,6px)}
 .display-page.display-visual-active .display-subtitle,.display-page:has(.display-visual:not([hidden])) .display-subtitle{font-size:clamp(14px,min(2vw,2.5vh),24px);margin-bottom:clamp(2px,0.6vh,6px)}
 .display-page.display-visual-active .display-note,.display-page:has(.display-visual:not([hidden])) .display-note{font-size:clamp(12px,min(1.4vw,1.9vh),18px)}
 .display-visual[hidden]{display:none}
-.display-footer{position:absolute;bottom:clamp(10px,2vh,20px);left:0;right:0;display:flex;flex-direction:column;gap:3px;color:rgba(255,248,232,.48);font-size:10px;line-height:1.4;letter-spacing:.08em;pointer-events:none}.display-footer strong{font:700 14px/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.16em;color:rgba(231,202,130,.88);text-transform:uppercase}
+.display-footer{position:absolute;bottom:clamp(10px,2vh,20px);left:0;right:0;display:flex;flex-direction:column;gap:3px;color:rgba(255,248,232,.48);font-size:10px;line-height:1.4;letter-spacing:.08em;pointer-events:none;transition:opacity .35s ease}.display-footer strong{font:700 14px/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.16em;color:rgba(231,202,130,.88);text-transform:uppercase}
 .display-tools{position:fixed;top:14px;right:14px;z-index:5;display:flex;gap:8px}
 .display-tools button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
-.display-ornament{position:absolute;inset:18px;border:1px solid rgba(231,202,130,.2);border-radius:22px;pointer-events:none}
+.display-ornament{position:absolute;inset:18px;border:1px solid rgba(231,202,130,.2);border-radius:22px;pointer-events:none;transition:opacity .35s ease}
 .display-page:not(.display-welcome) .welcome-tree,.display-page:not(.display-welcome) .welcome-gifts{display:none}
 .display-page.display-worship{padding:0;background:#081610}
 .display-page.display-worship .display-ornament,.display-page.display-worship .display-footer,.display-page.display-worship .welcome-lights,.display-page.display-worship .welcome-tree,.display-page.display-worship .welcome-gifts,.display-page.display-worship .welcome-snow,.display-page.display-worship .welcome-spark,.display-page.display-worship .display-kicker{display:none}
 .display-page.display-worship .display-inner{width:100vw;max-width:none;height:100vh;height:100dvh;margin:0;padding:0;display:flex;align-items:center;justify-content:center}
 .display-page.display-worship .display-tools{opacity:.35;transition:opacity .2s}
 .display-page.display-worship .display-tools:hover{opacity:1}
+@media(prefers-reduced-motion:reduce){
+  .display-page,.display-inner,.display-footer,.display-ornament,.display-page.display-scene-entering .display-inner,.display-page.display-text-pulse .display-title,.display-page.display-text-pulse .display-subtitle,.display-page.display-text-pulse .display-note,.worship-slide-canvas.slide-next,.worship-slide-canvas.slide-prev,.worship-fallback.slide-next,.worship-fallback.slide-prev{animation:none!important;transition:none!important}
+}
 
 /* ===== Welcome Screen: Christmas Celebration Motion ===== */
 .display-page.display-welcome{
@@ -1267,7 +1284,19 @@ var ICONS = {
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
   check: '<polyline points="20 6 9 17 4 12"/>',
   fs: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
-  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  tree: '<path d="m12 3-5 7h3l-4 7h12l-4-7h3Z"/><path d="M12 17v4"/><path d="M9 21h6"/>',
+  sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/>',
+  chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/>',
+  dice: '<rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/>',
+  shuffle: '<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/>',
+  list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/>',
+  warn: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+  stop: '<rect x="5" y="5" width="14" height="14" rx="2"/>'
 };
 function ic(name, cls){
   return '<svg class="ic '+(cls||"")+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[name]||"")+'</svg>';
@@ -1393,6 +1422,7 @@ function toggleSound(){
   if(H.sound) SFX.ok(); else SFX.drumStop();
   var b1 = $("sndTop"); if(b1) b1.innerHTML = H.sound ? ic("vol","ic-sm")+" Suara" : ic("mute","ic-sm")+" Senyap";
   var b2 = $("sndFS"); if(b2) b2.innerHTML = H.sound ? ic("vol","ic-sm") : ic("mute","ic-sm");
+  var b3 = $("liveFsSound"); if(b3) b3.innerHTML = H.sound ? ic("vol","ic-sm") : ic("mute","ic-sm");
 }
 
 function setSnow(on){
@@ -1400,7 +1430,7 @@ function setSnow(on){
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(!on || reduce){ el.innerHTML = ""; return; }
   if(el.children.length) return;
-  var icons = ["❄","✦","❅","✨","•"];
+  var icons = ["•","✦","·","✧"];
   var count = window.innerWidth < 600 ? 12 : 18;
   var html = "";
   for(var i=0;i<count;i++){
@@ -1436,7 +1466,8 @@ function toggleFS(){
       tools.className = "fs-tools sans";
       document.body.appendChild(tools);
     }
-    tools.innerHTML = '<button class="soft" id="liveFsExit" type="button">✕ Keluar</button>';
+    tools.innerHTML = '<button class="soft" id="liveFsSound" type="button" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="liveFsExit" type="button">'+ic("x","ic-sm")+' Keluar</button>';
+    $("liveFsSound").onclick = toggleSound;
     $("liveFsExit").onclick = function(){ toggleFS(); };
   }else{
     if(tools) tools.remove();
@@ -1531,12 +1562,12 @@ function worshipSlideMarkup(index){
 
 /* ===== Event Display State (Supabase sebagai sumber data utama) ===== */
 var DISPLAY_SCENES = [
-  {id:"welcome",label:"Welcome Screen",title:"Selamat Datang",subtitle:"Perayaan Natal 2026",note:"Persekutuan Doa Elsewedy Electric Indonesia"},
-  {id:"worship",label:"✝️ Tata Ibadah",title:"Tata Ibadah Natal",subtitle:"Terang di Tengah Kegelapan",note:"Slide 1 dari 16",visualData:{slide:0}},
-  {id:"rundown",label:"Rundown Acara",title:"Rangkaian Acara",subtitle:"Rundown final akan dimasukkan setelah diterima.",note:"Setiap sesi akan memiliki judul, pengisi acara, dan penanda sesi."},
-  {id:"doorprize",label:"Doorprize",title:"Undian Doorprize",subtitle:"Roda undian doorprize.",note:""},
-  {id:"kado",label:"Tukar Kado",title:"Tukar Kado",subtitle:"Saatnya berbagi sukacita Natal.",note:""},
-  {id:"closing",label:"Closing",title:"Terima Kasih",subtitle:"Selamat Natal dan Tuhan memberkati.",note:"Persekutuan Doa Elsewedy Electric Indonesia"}
+  {id:"welcome",icon:"tree",label:"Welcome Screen",title:"Selamat Datang",subtitle:"Perayaan Natal 2026",note:"Persekutuan Doa Elsewedy Electric Indonesia"},
+  {id:"worship",icon:"church",label:"Tata Ibadah",title:"Tata Ibadah Natal",subtitle:"Terang di Tengah Kegelapan",note:"Slide 1 dari 16",visualData:{slide:0}},
+  {id:"rundown",icon:"list",label:"Rundown Acara",title:"Susunan Acara Natal 2026",subtitle:"Persekutuan Doa PT. Elsewedy Electric Indonesia · Jumat, 18 Desember 2026",note:"1. Pembukaan & Kata Sambutan (Management & Ketua PD)\n2. Ibadah Natal & Pewartaan Firman (Pdt. Debora Rachelina S. Simanjuntak)\n3. Persembahan Pujian, Penyalaan Lilin & Persembahan Natal\n4. Ramah Tamah, Tukar Kado & Undian Doorprize"},
+  {id:"doorprize",icon:"trophy",label:"Doorprize",title:"Undian Doorprize",subtitle:"Roda undian doorprize.",note:""},
+  {id:"kado",icon:"gift",label:"Tukar Kado",title:"Tukar Kado",subtitle:"Saatnya berbagi sukacita Natal.",note:""},
+  {id:"closing",icon:"sparkle",label:"Closing",title:"Terima Kasih",subtitle:"Selamat Natal dan Tuhan memberkati.",note:"Persekutuan Doa Elsewedy Electric Indonesia"}
 ];
 var DISPLAY_STATE = {scene:"welcome",title:"Selamat Datang",subtitle:"Perayaan Natal 2026",note:"Persekutuan Doa Elsewedy Electric Indonesia",visualData:{}};
 var DISPLAY_BC = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("eei-event-display-bc") : null;
@@ -1616,21 +1647,52 @@ async function renderEventDisplay(){
   for(var i=0;i<18;i++) bulbs+='<i class="welcome-bulb" style="left:'+((i/17)*100)+'%"></i>';
   for(var j=0;j<38;j++) flakes+='<i class="welcome-flake" style="left:'+Math.round(Math.random()*100)+'%;font-size:'+(8+Math.round(Math.random()*13))+'px;animation-duration:'+(9+Math.random()*13)+'s;animation-delay:-'+(Math.random()*20)+'s;--drift:'+(-35+Math.round(Math.random()*70))+'px">✦</i>';
   for(var k=0;k<12;k++) sparks+='<i class="welcome-spark" style="left:'+Math.round(Math.random()*94+3)+'%;top:'+Math.round(Math.random()*78+8)+'%;animation-delay:-'+(Math.random()*3)+'s">✧</i>';
-  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-tools"><button id="displayFs">⛶ Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-visual" id="displayVisual" hidden><div class="display-visual-kicker" id="displayVisualKicker">UNDIAN BERLANGSUNG</div><div class="display-wheel-wrap"><div class="display-wheel-pointer">▼</div><canvas id="displayWheel" width="720" height="720"></canvas></div><div class="display-visual-result" id="displayVisualResult"></div></div><div class="display-note" id="displayNote"></div><section class="worship-display" id="displayWorship" hidden></section></main><div class="display-footer"><span>© 2026 Elsewedy Electric Indonesia</span><span>Developed by Carlo Tech</span><strong>AD MAIOREM DEI GLORIAM</strong></div>';
+  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-tools"><button id="displayFs">'+ic("fs","ic-sm")+' Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-visual" id="displayVisual" hidden><div class="display-visual-kicker" id="displayVisualKicker">UNDIAN BERLANGSUNG</div><div class="display-wheel-wrap"><div class="display-wheel-pointer">▼</div><canvas id="displayWheel" width="720" height="720"></canvas></div><div class="display-visual-result" id="displayVisualResult"></div></div><div class="display-note" id="displayNote"></div><section class="worship-display" id="displayWorship" hidden></section></main><div class="display-footer"><span>© 2026 Elsewedy Electric Indonesia</span><span>Developed by Carlo Tech</span><strong>AD MAIOREM DEI GLORIAM</strong></div>';
   var visualRaf=null,visualAngle=0,visualEventKey=null,nameSpinTimer=null,lastSlowConfettiAt=0;
   var worshipPdfDoc=null,worshipPdfPromise=null,worshipRenderToken=0,worshipRenderedPage=0;
+  var lastScene=null,lastContentSig="",sceneSwapTimer=null,enterResetTimer=null,pendingDisplayState=null;
+  var reduceDisplayMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function animateWorshipNode(el, prevPage, nextPage){
+    if(!el || reduceDisplayMotion || !prevPage || prevPage===nextPage) return;
+    var cls = nextPage < prevPage ? "slide-prev" : "slide-next";
+    el.classList.remove("slide-next","slide-prev");
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+  function triggerSceneEnter(){
+    if(reduceDisplayMotion) return;
+    if(enterResetTimer){ clearTimeout(enterResetTimer); enterResetTimer=null; }
+    document.body.classList.remove("display-scene-exiting","display-scene-entering");
+    void document.body.offsetWidth;
+    document.body.classList.add("display-scene-entering");
+    enterResetTimer=setTimeout(function(){ document.body.classList.remove("display-scene-entering"); enterResetTimer=null; }, 580);
+  }
+  function triggerTextPulse(){
+    if(reduceDisplayMotion) return;
+    document.body.classList.remove("display-text-pulse");
+    void document.body.offsetWidth;
+    document.body.classList.add("display-text-pulse");
+    setTimeout(function(){ document.body.classList.remove("display-text-pulse"); }, 420);
+  }
   function renderWorshipFallback(index){
     var host=$("displayWorship");if(!host)return;
     var slide=WORSHIP_SLIDES[Math.max(0,Math.min(WORSHIP_SLIDES.length-1,Number(index)||0))];
     if(!slide)return;
-    host.innerHTML='<div class="worship-fallback"><div class="worship-kicker">'+esc(slide.section||"TATA IBADAH")+'</div><div class="worship-title">'+esc(slide.title||"")+'</div><div class="worship-lines">'+(slide.lines||[]).map(function(l){return '<p>'+esc(l)+'</p>';}).join("")+'</div><div class="worship-count">Slide '+(Math.max(0,Math.min(15,Number(index)||0))+1)+' dari '+WORSHIP_SLIDES.length+'</div></div>';
+    var nextPage=Math.max(0,Math.min(15,Number(index)||0))+1;
+    var prevPage=worshipRenderedPage||nextPage;
+    host.innerHTML='<div class="worship-fallback"><div class="worship-kicker">'+esc(slide.section||"TATA IBADAH")+'</div><div class="worship-title">'+esc(slide.title||"")+'</div><div class="worship-lines">'+(slide.lines||[]).map(function(l){return '<p>'+esc(l)+'</p>';}).join("")+'</div><div class="worship-count">Slide '+nextPage+' dari '+WORSHIP_SLIDES.length+'</div></div>';
+    animateWorshipNode(host.firstElementChild, prevPage, nextPage);
+    worshipRenderedPage=nextPage;
   }
   async function renderWorshipPage(index){
     var pageNo=Math.max(1,Math.min(16,(Number(index)||0)+1));
     var canvas=$("worshipCanvas"),loading=$("worshipLoading");if(!canvas)return;
     var token=++worshipRenderToken;
-    if(loading){loading.hidden=false;loading.textContent="Memuat slide tata ibadah "+pageNo+"…";}
-    canvas.hidden=true;
+    var prevPage=worshipRenderedPage;
+    if(!worshipRenderedPage){
+      if(loading){loading.hidden=false;loading.textContent="Memuat slide tata ibadah "+pageNo+"…";}
+      canvas.hidden=true;
+    }
     try{
       if(!window.pdfjsLib)throw new Error("PDF.js tidak tersedia");
       if(!worshipPdfDoc){
@@ -1643,11 +1705,16 @@ async function renderEventDisplay(){
       var host=$("displayWorship"),base=page.getViewport({scale:1});
       var hostW=(host&&host.clientWidth)||window.innerWidth||1600,hostH=(host&&host.clientHeight)||window.innerHeight||900;
       var scale=Math.min(hostW/base.width,hostH/base.height)*Math.min(window.devicePixelRatio||1,2);
-      var viewport=page.getViewport({scale:Math.max(.5,scale)}),ctx=canvas.getContext("2d",{alpha:false});
-      canvas.width=Math.floor(viewport.width);canvas.height=Math.floor(viewport.height);
-      await page.render({canvasContext:ctx,viewport:viewport,background:"#ffffff"}).promise;
+      var viewport=page.getViewport({scale:Math.max(.5,scale)});
+      var off=document.createElement("canvas");
+      off.width=Math.floor(viewport.width);off.height=Math.floor(viewport.height);
+      await page.render({canvasContext:off.getContext("2d",{alpha:false}),viewport:viewport,background:"#ffffff"}).promise;
       if(token!==worshipRenderToken)return;
+      canvas.width=off.width;canvas.height=off.height;
+      canvas.getContext("2d",{alpha:false}).drawImage(off,0,0);
       worshipRenderedPage=pageNo;canvas.hidden=false;if(loading)loading.hidden=true;
+      animateWorshipNode(canvas, prevPage, pageNo);
+      if(pageNo<worshipPdfDoc.numPages){worshipPdfDoc.getPage(pageNo+1).catch(function(){});}
     }catch(e){
       if(token!==worshipRenderToken)return;
       renderWorshipFallback(index);
@@ -1673,11 +1740,15 @@ async function renderEventDisplay(){
     if(nameSpinTimer){clearInterval(nameSpinTimer);nameSpinTimer=null;}
     visualEventKey=eventKey;visualAngle=Number(angle)||0;
     drawPublicWheel(labels,visualAngle);
-    $("displayVisualResult").textContent="🎉 "+(winner||"")+" 🎉";
+    $("displayVisualResult").innerHTML=ic("trophy")+"<span>"+esc(winner||"")+"</span>";
   }
-  function paint(st){
+  function applyState(st){
     st=st||readDisplayState();
     var worship=$("displayWorship"),isWorship=st.scene==="worship";
+    var prevScene=lastScene;
+    lastScene=st.scene;
+    if(!isWorship) worshipRenderedPage=0;
+    document.body.classList.remove("display-scene-exiting");
     document.body.classList.toggle("display-welcome",st.scene==="welcome");
     document.body.classList.toggle("display-worship",isWorship);
     if(worship){
@@ -1688,7 +1759,12 @@ async function renderEventDisplay(){
         renderWorshipPage(st.visualData&&st.visualData.slide||0);
       }else{$("displayTitle").hidden=false;$("displaySubtitle").hidden=false;$("displayNote").hidden=false;}
     }
+    var contentSig=[st.scene,st.title||"",st.subtitle||"",st.note||""].join("|");
+    var textChanged=!!(prevScene===st.scene && lastContentSig && lastContentSig!==contentSig && !isWorship && st.scene!=="doorprize" && st.scene!=="kado");
+    lastContentSig=contentSig;
     $("displayTitle").textContent=st.title||"";$("displaySubtitle").textContent=st.subtitle||"";$("displayNote").textContent=st.note||"";
+    if(prevScene!==st.scene) triggerSceneEnter();
+    else if(textChanged) triggerTextPulse();
     var v=st.visualData||{},active=(st.scene==="doorprize"||st.scene==="kado")&&!!v.kind,panel=$("displayVisual");
     document.body.classList.toggle("display-visual-active",!isWorship&&active);
     if(isWorship)return;
@@ -1703,7 +1779,7 @@ async function renderEventDisplay(){
     if(v.phase!=="name-spin" && nameSpinTimer){clearInterval(nameSpinTimer);nameSpinTimer=null;}
 
     if(v.phase==="spinning"||v.phase==="number-spin"){
-      if(v.phase==="number-spin") $("displayVisualResult").textContent="🎁 "+(v.candidate||"Sedang mengundi nomor…");
+      if(v.phase==="number-spin") $("displayVisualResult").innerHTML=ic("gift")+"<span>"+esc(v.candidate||"Sedang mengundi nomor…")+"</span>";
       else $("displayVisualResult").textContent="";
       if(visualEventKey!==v.eventKey){
         if(visualRaf)cancelAnimationFrame(visualRaf);
@@ -1713,8 +1789,8 @@ async function renderEventDisplay(){
         spin();
       }
     }else if(v.phase==="slowing"||v.phase==="number-slowing"){
-      if(v.phase==="number-slowing") $("displayVisualResult").textContent="⏳ Roda melambat untuk "+(v.candidate||"peserta")+"…";
-      else $("displayVisualResult").textContent="⏳ Roda sedang melambat…";
+      if(v.phase==="number-slowing") $("displayVisualResult").innerHTML=ic("clock")+"<span>Roda melambat untuk "+esc(v.candidate||"peserta")+"…</span>";
+      else $("displayVisualResult").innerHTML=ic("clock")+"<span>Roda sedang melambat…</span>";
       if(visualEventKey!==v.eventKey){
         if(visualRaf)cancelAnimationFrame(visualRaf);
         visualEventKey=v.eventKey;
@@ -1731,14 +1807,14 @@ async function renderEventDisplay(){
             visualRaf=null;visualAngle=slowTarget;drawPublicWheel(labels,visualAngle);
             if(v.phase==="number-slowing"){
               if(v.isSelf){
-                $("displayVisualResult").textContent="↻ NOMOR SENDIRI: #"+(v.winner||"")+" · PUTAR ULANG";
+                $("displayVisualResult").innerHTML=ic("replay")+"<span>NOMOR SENDIRI: #"+esc(v.winner||"")+" · PUTAR ULANG</span>";
               } else {
-                $("displayVisualResult").textContent="🎁 KADO #"+(v.winner||"");
+                $("displayVisualResult").innerHTML=ic("gift")+"<span>KADO #"+esc(v.winner||"")+"</span>";
                 lastSlowConfettiAt=Date.now();
                 launchConfetti(4000);
               }
             } else {
-              $("displayVisualResult").textContent="🎉 "+(v.winner||"")+" 🎉";
+              $("displayVisualResult").innerHTML=ic("trophy")+"<span>"+esc(v.winner||"")+"</span>";
               lastSlowConfettiAt=Date.now();
               launchConfetti(4200);
             }
@@ -1754,20 +1830,20 @@ async function renderEventDisplay(){
         drawPublicWheel(labels,visualAngle);
         if(labels.length){
           var nIdx=0;
-          $("displayVisualResult").textContent="🎲 "+labels[0];
+          $("displayVisualResult").innerHTML=ic("dice")+"<span>"+esc(labels[0])+"</span>";
           nameSpinTimer=setInterval(function(){
             nIdx=(nIdx+1+Math.floor(Math.random()*Math.max(1,labels.length-1)))%labels.length;
             var el=$("displayVisualResult");
-            if(el) el.textContent="🎲 "+labels[nIdx];
+            if(el) el.innerHTML=ic("dice")+"<span>"+esc(labels[nIdx])+"</span>";
           },85);
         } else {
-          $("displayVisualResult").textContent="🎲 "+(v.candidate||"Sedang mengundi nama…");
+          $("displayVisualResult").innerHTML=ic("dice")+"<span>"+esc(v.candidate||"Sedang mengundi nama…")+"</span>";
         }
       }
     }else if(v.phase==="name-result"){
       if(visualRaf){cancelAnimationFrame(visualRaf);visualRaf=null;}
       visualEventKey=v.eventKey;
-      $("displayVisualResult").textContent="🎉 "+(v.winner||"");
+      $("displayVisualResult").innerHTML=ic("sparkle")+"<span>"+esc(v.winner||"")+"</span>";
       drawPublicWheel(labels,visualAngle);
     }else if(v.phase==="result"){
       if(visualEventKey!==v.eventKey){
@@ -1775,7 +1851,7 @@ async function renderEventDisplay(){
         launchConfetti(4200);
       } else {
         drawPublicWheel(labels,visualAngle);
-        $("displayVisualResult").textContent="🎉 "+(v.winner||"")+" 🎉";
+        $("displayVisualResult").innerHTML=ic("trophy")+"<span>"+esc(v.winner||"")+"</span>";
       }
     }else if(v.phase==="number-result"||v.phase==="number-self"){
       if(visualEventKey!==v.eventKey){
@@ -1784,20 +1860,39 @@ async function renderEventDisplay(){
         visualAngle=Number(v.angle)||0;
         drawPublicWheel(labels,visualAngle);
         if(v.phase==="number-self"){
-          $("displayVisualResult").textContent="↻ NOMOR SENDIRI: #"+(v.winner||"")+" · PUTAR ULANG";
+          $("displayVisualResult").innerHTML=ic("replay")+"<span>NOMOR SENDIRI: #"+esc(v.winner||"")+" · PUTAR ULANG</span>";
         } else {
-          $("displayVisualResult").textContent="🎁 KADO #"+(v.winner||"");
+          $("displayVisualResult").innerHTML=ic("gift")+"<span>KADO #"+esc(v.winner||"")+"</span>";
           if(Date.now()-lastSlowConfettiAt>4500) launchConfetti(4000);
         }
       } else {
         drawPublicWheel(labels,visualAngle);
-        $("displayVisualResult").textContent=v.phase==="number-self"?"↻ NOMOR SENDIRI: #"+(v.winner||"")+" · PUTAR ULANG":"🎁 KADO #"+(v.winner||"");
+        $("displayVisualResult").innerHTML=v.phase==="number-self"?ic("replay")+"<span>NOMOR SENDIRI: #"+esc(v.winner||"")+" · PUTAR ULANG</span>":ic("gift")+"<span>KADO #"+esc(v.winner||"")+"</span>";
       }
     }else{
       if(visualRaf){cancelAnimationFrame(visualRaf);visualRaf=null;}
       drawPublicWheel(labels,visualAngle);
       $("displayVisualResult").textContent="";
     }
+  }
+  function paint(st){
+    st=st||readDisplayState();
+    pendingDisplayState=st;
+    if(lastScene && st.scene!==lastScene && !reduceDisplayMotion){
+      if(!sceneSwapTimer){
+        document.body.classList.remove("display-scene-entering","display-text-pulse");
+        document.body.classList.add("display-scene-exiting");
+        sceneSwapTimer=setTimeout(function(){
+          sceneSwapTimer=null;
+          applyState(pendingDisplayState);
+        }, 210);
+      }
+      return;
+    }
+    var wasExiting=!!sceneSwapTimer;
+    if(sceneSwapTimer){ clearTimeout(sceneSwapTimer); sceneSwapTimer=null; }
+    applyState(st);
+    if(wasExiting) triggerSceneEnter();
   }
   try{paint(await loadDisplayState());}
   catch(e){$("displayTitle").textContent="Koneksi layar belum tersedia";$("displaySubtitle").textContent="Periksa koneksi internet dan Supabase.";console.error(e);}
@@ -1814,12 +1909,24 @@ async function tabControlRoom(){
   try{current=await loadDisplayState();}
   catch(e){current=readDisplayState();console.error(e);}
   $("body").innerHTML=
-    '<div class="card sans"><div class="card-head"><span class="card-title">🎛️ Control Room</span><span class="badge b-ok">Terhubung ke Supabase</span></div><p class="mute">Setiap perubahan teks dan pilihan scene disimpan otomatis ke Supabase, lalu disiarkan ke Event Display secara realtime. Tombol Terapkan ke Layar tetap tersedia untuk menyimpan langsung.</p><div class="row"><button class="pri" id="openDisplay">⛶ Buka Event Display</button><button class="soft" id="publishDisplay">Terapkan ke Layar</button></div></div>'+
+    '<div class="card sans"><div class="card-head"><span class="card-title">'+ic("sliders","ic-sm")+' Control Room</span><span class="badge b-ok">Terhubung ke Supabase</span></div><p class="mute">Setiap perubahan teks dan pilihan scene disimpan otomatis ke Supabase, lalu disiarkan ke Event Display secara realtime. Tombol Terapkan ke Layar tetap tersedia untuk menyimpan langsung.</p><div class="row"><button class="pri" id="openDisplay">'+ic("fs","ic-sm")+' Buka Event Display</button><button class="soft" id="publishDisplay">Terapkan ke Layar</button></div></div>'+
     ''+
-    '<div class="cr-grid"><section class="card sans"><div class="card-head"><span class="card-title">Urutan tampilan acara</span></div><div class="cr-scenes" id="sceneChoices"></div><div class="cr-field"><label for="crTitle">Judul layar</label><input id="crTitle" maxlength="120"></div><div class="cr-field"><label for="crSubtitle">Subjudul</label><input id="crSubtitle" maxlength="180"></div><div class="cr-field"><label for="crNote">Keterangan tambahan</label><textarea id="crNote" rows="4" maxlength="600"></textarea></div><div class="row"><button class="soft" id="prevScene">← Sebelumnya</button><button class="pri" id="nextScene">Berikutnya →</button></div><div class="cr-worship" id="crWorshipControls"><b>Kontrol Slide Tata Ibadah</b><div class="mute" id="crWorshipCount">Slide 1 dari 16</div><div class="row"><button class="soft" id="crWorshipPrev">← Slide Sebelumnya</button><button class="pri" id="crWorshipNext">Slide Berikutnya →</button></div><div class="cr-field"><label for="crWorshipSelect">Pilih slide langsung</label><select id="crWorshipSelect" style="width:100%;min-height:42px;border-radius:10px;padding:8px"></select></div></div><div class="mute" id="crStatus">Memuat status layar…</div></section>'+
-    '<section class="card sans"><div class="card-head"><span class="card-title">Pratinjau layar</span><span class="badge b-warn">Preview</span></div><div class="cr-preview"><div class="display-kicker" style="font-size:10px">'+esc(EVENT.org)+'</div><h3 id="crPreviewTitle"></h3><p id="crPreviewSubtitle"></p><p id="crPreviewNote" style="white-space:pre-wrap"></p></div><p class="mute" style="margin-top:12px">Tata Ibadah memuat 16 slide sesuai materi panitia. Pilih slide dan layar Event Display akan mengikuti otomatis.</p></section></div>';
+    '<div class="cr-grid"><section class="card sans"><div class="card-head"><span class="card-title">Urutan tampilan acara</span></div><div class="cr-scenes" id="sceneChoices"></div><div class="cr-field"><label for="crTitle">Judul layar</label><input id="crTitle" maxlength="120"></div><div class="cr-field"><label for="crSubtitle">Subjudul</label><input id="crSubtitle" maxlength="180"></div><div class="cr-field"><label for="crNote">Keterangan tambahan</label><textarea id="crNote" rows="4" maxlength="600"></textarea></div><div class="row"><button class="soft" id="prevScene">'+ic("arrowL","ic-sm")+' Sebelumnya</button><button class="pri" id="nextScene">Berikutnya '+ic("arrowR","ic-sm")+'</button></div><div class="cr-worship" id="crWorshipControls"><b>Kontrol Slide Tata Ibadah</b><div class="mute" id="crWorshipCount">Slide 1 dari 16</div><div class="row"><button class="soft" id="crWorshipPrev">'+ic("arrowL","ic-sm")+' Slide Sebelumnya</button><button class="pri" id="crWorshipNext">Slide Berikutnya '+ic("arrowR","ic-sm")+'</button></div><div class="cr-field"><label for="crWorshipSelect">Pilih slide langsung</label><select id="crWorshipSelect" style="width:100%;min-height:42px;border-radius:10px;padding:8px"></select></div><div class="mute" style="margin-top:6px">Shortcut keyboard: tekan <b>Panah Kiri</b> / <b>Panah Kanan</b> untuk berpindah slide.</div></div><div class="mute" id="crStatus">Memuat status layar…</div></section>'+
+    '<section class="card sans"><div class="card-head"><span class="card-title">Pratinjau layar</span><span class="badge b-warn">Preview</span></div><div class="cr-preview"><div class="display-kicker" id="crPreviewKicker" style="font-size:10px">'+esc(EVENT.org)+'</div><h3 id="crPreviewTitle"></h3><p id="crPreviewSubtitle"></p><p id="crPreviewNote" style="white-space:pre-wrap"></p></div><p class="mute" style="margin-top:12px">Tata Ibadah memuat 16 slide sesuai materi panitia. Saat mode Tata Ibadah aktif, pratinjau menampilkan isi slide yang sedang tayang.</p></section></div>';
   var state=Object.assign({},current),dirty=false,saveTimer=null,saveChain=Promise.resolve(),editVersion=0;
   function updatePreview(){
+    if(state.scene==="worship"){
+      var idx=Math.max(0,Math.min(WORSHIP_SLIDES.length-1,Number((state.visualData||{}).slide)||0));
+      var ws=WORSHIP_SLIDES[idx];
+      if(ws){
+        if($("crPreviewKicker")) $("crPreviewKicker").textContent=ws.section||"TATA IBADAH NATAL";
+        $("crPreviewTitle").textContent="Slide "+(idx+1)+"/"+WORSHIP_SLIDES.length+" · "+ws.title;
+        $("crPreviewSubtitle").textContent=$("crSubtitle").value;
+        $("crPreviewNote").textContent=(ws.lines||[]).join("\n");
+        return;
+      }
+    }
+    if($("crPreviewKicker")) $("crPreviewKicker").textContent=EVENT.org;
     $("crPreviewTitle").textContent=$("crTitle").value;
     $("crPreviewSubtitle").textContent=$("crSubtitle").value;
     $("crPreviewNote").textContent=$("crNote").value;
@@ -1835,10 +1942,10 @@ async function tabControlRoom(){
       await publishDisplayState(snapshot);
       if(version===editVersion){
         dirty=false;
-        $("crStatus").textContent="✓ Tersimpan otomatis di Supabase. Layar lain tersinkron realtime.";
+        $("crStatus").innerHTML=ic("check","ic-sm")+" Tersimpan otomatis di Supabase. Layar lain tersinkron realtime.";
       }
     }).catch(function(e){
-      if(version===editVersion)$("crStatus").textContent="⚠ Gagal menyimpan: "+(e.message||e)+". Periksa koneksi lalu ubah teks kembali untuk mencoba.";
+      if(version===editVersion)$("crStatus").innerHTML=ic("warn","ic-sm")+" Gagal menyimpan: "+esc(e.message||e)+". Periksa koneksi lalu ubah teks kembali untuk mencoba.";
       console.error(e);
     });
     return saveChain;
@@ -1858,7 +1965,7 @@ async function tabControlRoom(){
     $("crTitle").value=state.title||sc.title;
     $("crSubtitle").value=state.subtitle||sc.subtitle;
     $("crNote").value=state.note==null?sc.note:state.note;
-    $("sceneChoices").innerHTML=DISPLAY_SCENES.map(function(x){return '<button class="cr-scene '+(x.id===state.scene?'on':'')+'" data-scene="'+x.id+'">'+x.label+'</button>';}).join("");
+    $("sceneChoices").innerHTML=DISPLAY_SCENES.map(function(x){return '<button class="cr-scene '+(x.id===state.scene?'on':'')+'" data-scene="'+x.id+'">'+ic(x.icon||"sparkle","ic-sm")+' '+esc(x.label)+'</button>';}).join("");
     updatePreview();
     var wc=$("crWorshipControls"),isW=state.scene==="worship";
     if(wc){
@@ -1883,12 +1990,13 @@ async function tabControlRoom(){
     state.scene="worship";state.title="Tata Ibadah Natal";state.subtitle="Terang di Tengah Kegelapan";state.note="Slide "+(n+1)+" dari 16";
     state.visualData=Object.assign({},state.visualData||{},{slide:n});
     fill();$("crStatus").textContent="Mengirim slide "+(n+1)+" ke Event Display…";
-    try{await publishDisplayState(state);dirty=false;$("crStatus").textContent="✓ Slide "+(n+1)+" tampil di Event Display.";}
-    catch(e){$("crStatus").textContent="⚠ Gagal mengirim slide: "+(e.message||e);}
+    try{await publishDisplayState(state);dirty=false;$("crStatus").innerHTML=ic("check","ic-sm")+" Slide "+(n+1)+" tampil di Event Display.";}
+    catch(e){$("crStatus").innerHTML=ic("warn","ic-sm")+" Gagal mengirim slide: "+esc(e.message||e);}
   }
   $("crWorshipPrev").onclick=function(){setWorshipSlide((Number((state.visualData||{}).slide)||0)-1);};
   $("crWorshipNext").onclick=function(){setWorshipSlide((Number((state.visualData||{}).slide)||0)+1);};
   $("crWorshipSelect").onchange=function(){setWorshipSlide(this.value);};
+  H._crStepWorship=function(delta){if(state.scene==="worship")setWorshipSlide((Number((state.visualData||{}).slide)||0)+delta);};
   ["crTitle","crSubtitle","crNote"].forEach(function(id){
     $(id).addEventListener("input",function(){updatePreview();scheduleDisplaySave();});
     $(id).addEventListener("blur",function(){flushDisplaySave();});
@@ -1906,7 +2014,7 @@ async function tabControlRoom(){
   subscribeDisplayState(function(remote){
     if(dirty)return;
     state=Object.assign({},remote);fill();
-    $("crStatus").textContent="✓ Tersinkron dari Supabase.";
+    $("crStatus").innerHTML=ic("check","ic-sm")+" Tersinkron dari Supabase.";
   });
 }
 
@@ -2151,7 +2259,7 @@ function ensureAttendanceRealtime(){
     .on("postgres_changes",{event:"*",schema:"public",table:"tamu"},function(){load();})
     .subscribe(function(status){
       var el=$("dashSync");
-      if(el)el.textContent=status==="SUBSCRIBED"?"● Live · tersambung ke Supabase Realtime":(status==="CHANNEL_ERROR"?"⚠ Realtime terputus · pembaruan otomatis tetap berjalan":"Menghubungkan Realtime…");
+      if(el)el.innerHTML=status==="SUBSCRIBED"?'<span style="color:var(--green)">●</span> Live · tersambung ke Supabase Realtime':(status==="CHANNEL_ERROR"?ic("warn","ic-sm")+" Realtime terputus · pembaruan otomatis tetap berjalan":"Menghubungkan Realtime…");
     });
 }
 
@@ -2245,7 +2353,7 @@ async function downloadAttendanceBackup(){
     downloadDataBlob(new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"}),"Backup-Natal-EEI-2026-"+stamp+".json");
     var st=$("dashStatus");if(st)st.textContent="Backup JSON berhasil diunduh. Simpan di folder dokumentasi panitia.";
   }catch(e){alert("Backup gagal: "+(e.message||e));}
-  finally{if(btn){btn.disabled=false;btn.textContent="↓ Backup Data";}}
+  finally{if(btn){btn.disabled=false;btn.innerHTML=ic("download","ic-sm")+" Backup Data";}}
 }
 function tabDashboard(){
   var total=H.tamu.length,hadir=H.rows.length,belum=Math.max(0,total-hadir),gift=H.rows.filter(function(x){return x.gift;}).length,win=H.rows.filter(function(x){return x.won;}).length;
@@ -2253,10 +2361,10 @@ function tabDashboard(){
   var hMap={};H.rows.forEach(function(r){hMap[r.id]=r;});
   var list=H.rows.slice().sort(function(a,b){return new Date(b.at)-new Date(a.at);});
   $("body").innerHTML=
-    '<div class="card sans"><div class="card-head"><span class="card-title">📊 Dashboard Kehadiran</span><span class="badge b-ok">Supabase</span></div><div class="mute" id="dashSync">Menghubungkan Realtime…</div><div class="stats-grid" style="margin-top:14px">'+
+    '<div class="card sans"><div class="card-head"><span class="card-title">'+ic("chart","ic-sm")+' Dashboard Kehadiran</span><span class="badge b-ok">Supabase</span></div><div class="mute" id="dashSync">Menghubungkan Realtime…</div><div class="stats-grid" style="margin-top:14px">'+
     '<div class="stat-box"><b>'+total+'</b><span>Total Undangan</span></div><div class="stat-box"><b>'+hadir+'</b><span>Sudah Hadir</span></div><div class="stat-box"><b>'+belum+'</b><span>Belum Hadir</span></div><div class="stat-box"><b>'+gift+'</b><span>Membawa Kado</span></div></div>'+
     '<div style="margin-top:16px"><div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:7px"><b>Progres Kehadiran</b><b>'+pct+'%</b></div><div style="height:11px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#b89454,#e8d6a6);border-radius:99px;transition:width .3s"></div></div><div class="mute" style="margin-top:7px">'+gift+' peserta membawa kado · '+win+' pemenang doorprize tercatat.</div></div>'+
-    '<div class="dash-actions row" style="margin-top:16px"><button class="pri" id="exportAttendanceXlsx">↓ Ekspor Excel</button><button class="soft" id="backupAttendance">↓ Backup Data</button><button class="soft" id="printAttendance">Cetak / Simpan PDF</button></div><div class="mute" id="dashStatus" style="margin-top:8px">Data diperbarui otomatis saat ada check-in atau perubahan data undangan.</div></div>'+
+    '<div class="dash-actions row" style="margin-top:16px"><button class="pri" id="exportAttendanceXlsx">'+ic("download","ic-sm")+' Ekspor Excel</button><button class="soft" id="backupAttendance">'+ic("download","ic-sm")+' Backup Data</button><button class="soft" id="printAttendance">Cetak / Simpan PDF</button></div><div class="mute" id="dashStatus" style="margin-top:8px">Data diperbarui otomatis saat ada check-in atau perubahan data undangan.</div></div>'+
     '<div class="card sans"><div class="card-head"><span class="card-title">Riwayat Check-in</span><span class="badge b-mute">'+list.length+' peserta</span></div><div class="dash-print-title" style="display:none"><h2>Dokumentasi Kehadiran · '+esc(EVENT.title)+'</h2><p>'+esc(EVENT.org)+' · '+esc(EVENT.date)+'</p></div>'+
     '<div style="overflow-x:auto"><table class="dash-table" style="width:100%;border-collapse:collapse;min-width:560px"><thead><tr><th style="text-align:left;padding:10px">No.</th><th style="text-align:left;padding:10px">Nama Peserta</th><th style="text-align:left;padding:10px">Waktu Hadir</th><th style="text-align:left;padding:10px">Kado</th><th style="text-align:left;padding:10px">Doorprize</th></tr></thead><tbody>'+
     (list.length?list.map(function(r,i){return '<tr style="border-top:1px solid rgba(255,255,255,.08)"><td style="padding:10px">'+(i+1)+'</td><td style="padding:10px;font-weight:600">'+esc(r.name)+'</td><td style="padding:10px">'+esc(dashboardDate(r.at))+'</td><td style="padding:10px">'+(r.gift?"Ya · #"+esc(r.gift_no):"—")+'</td><td style="padding:10px">'+(r.won?"Pemenang #"+esc(r.won):"—")+'</td></tr>';}).join(""):'<tr><td colspan="5" style="padding:18px;text-align:center" class="mute">Belum ada peserta check-in. Data akan muncul otomatis saat scan dimulai.</td></tr>')+
@@ -2278,7 +2386,7 @@ function panel(){
   clearInterval(H.poll);
   if(H._kadoWheelRaf){ cancelAnimationFrame(H._kadoWheelRaf); H._kadoWheelRaf = null; }
   if(H._kadoNameTimer){ clearInterval(H._kadoNameTimer); H._kadoNameTimer = null; }
-  H.kadoBusy = false; H.kadoHoldRefresh = false;
+  H.kadoBusy = false; H.kadoHoldRefresh = false; H._crStepWorship = null;
   var isScan = H.role === "scan";
   if(isScan) H.tab = "scan";
   if(H.tab !== "doorprize" && H.tab !== "kado" && !H.controlSub) exitFS();
@@ -2313,12 +2421,12 @@ function panel(){
 
   if(!isScan){
     var tabs = [
-      ["dashboard", "📊 Dashboard"],
+      ["dashboard", ic("chart","ic-sm")+" Dashboard"],
       ["undangan", ic("users","ic-sm")+" Undangan"],
       ["scan", ic("scan","ic-sm")+" Scan"],
-      ["doorprize", "🏆 Doorprize"],
-      ["kado", "🎁 Tukar Kado"],
-      ["control", "🎛️ Control Room"]
+      ["doorprize", ic("trophy","ic-sm")+" Doorprize"],
+      ["kado", ic("gift","ic-sm")+" Tukar Kado"],
+      ["control", ic("sliders","ic-sm")+" Control Room"]
     ];
     $("tabs").innerHTML = tabs.map(function(t){
       return '<button data-t="'+t[0]+'" class="'+(H.tab===t[0]?"on":"")+'">'+t[1]+'</button>';
@@ -2340,25 +2448,25 @@ function panel(){
 
 // ===== Daftar Tamu & Kirim WhatsApp (Fonnte) =====
 var TPL = function(){
-  return "🎄✨ *UNDANGAN " + EVENT.title + "* ✨🎄\n" +
+  return "*UNDANGAN " + EVENT.title + "*\n" +
     "_" + EVENT.org + "_\n\n" +
     "Shalom *{name}*,\n\n" +
     "Dengan penuh sukacita dan kasih Natal, kami mengundang Bapak/Ibu/Saudara/i untuk hadir merayakan *" + EVENT.title + "* bersama keluarga besar Persekutuan Doa Elsewedy.\n\n" +
-    "🌟 *Tema:* “" + EVENT.theme + "”\n" +
+    "*Tema:* “" + EVENT.theme + "”\n" +
     "_" + EVENT.verse + "_ (" + EVENT.ref + ")\n\n" +
-    "📅 *Hari/Tanggal:* " + EVENT.date + "\n" +
-    "⏰ *Waktu:* " + EVENT.time + "\n" +
-    "📍 *Tempat:* " + EVENT.place + "\n" +
-    "👔 *Dress Code:* " + EVENT.dresscode + "\n" +
-    "⛪ *Pelayan Firman:* " + EVENT.preacher + "\n\n" +
-    "🎁 *Info Tukar Kado (Cross Kado):*\n" +
+    "• *Hari/Tanggal:* " + EVENT.date + "\n" +
+    "• *Waktu:* " + EVENT.time + "\n" +
+    "• *Tempat:* " + EVENT.place + "\n" +
+    "• *Dress Code:* " + EVENT.dresscode + "\n" +
+    "• *Pelayan Firman:* " + EVENT.preacher + "\n\n" +
+    "*Info Tukar Kado (Cross Kado):*\n" +
     "• Harga per kado: *" + EVENT.giftPrice + "*\n" +
     "• Bungkus: *" + EVENT.giftWrap + "*\n" +
     "• Tersedia juga undian *Doorprize* bagi seluruh tamu yang hadir!\n\n" +
-    "🎟️ *Buka Undangan Digital & QR Code Anda di sini:*\n" +
+    "*Buka Undangan Digital & QR Code Anda di sini:*\n" +
     "{var1}\n\n" +
     "Mohon tunjukkan QR Code pada halaman terakhir undangan kepada panitia saat tiba (boleh disimpan sebagai _screenshot_) untuk absensi serta undian Cross Kado & Doorprize.\n\n" +
-    "Sampai berjumpa! Kiranya kasih karunia Natal menyertai kita semua. 🙏✨";
+    "Sampai berjumpa! Kiranya kasih karunia Natal menyertai kita semua.";
 };
 var normPhone = function(p){ p = String(p||"").replace(/\D/g,""); if(!p) return ""; if(p.indexOf("62")===0) return "0"+p.slice(2); return p.charAt(0)==="0" ? p : "0"+p; };
 var waPhone = function(p){ var d = String(p||"").replace(/\D/g,""); if(!d) return ""; if(d.indexOf("0")===0) return "62"+d.slice(1); return d.indexOf("62")===0 ? d : "62"+d; };
@@ -2714,7 +2822,7 @@ function checkin(code){
   if(!guest){
     SFX.err();
     if($("res")) $("res").innerHTML = '<div class="res err">' +
-      '<b>⛔ Tiket Ditolak: Tidak Valid / Tidak Terdaftar</b>' +
+      '<b>' + ic("ban","ic-sm") + ' Tiket Ditolak: Tidak Valid / Tidak Terdaftar</b>' +
       '<div class="mute">Kode <code>' + esc(code) + '</code> tidak cocok dengan tiket resmi manapun.</div>' +
       '</div>';
     return;
@@ -2740,7 +2848,7 @@ function assignGift(rec, btn, msgEl){
       SFX.err();
       var dupErr = r.error.code === "23505" || /duplicate|unique/i.test(r.error.message||"");
       var errTxt = dupErr ? "Nomor kado bentrok dengan panitia lain. Memperbarui data, silakan klik lagi." : "Gagal menyimpan: " + r.error.message;
-      if(msgEl) msgEl.innerHTML = '<span style="color:var(--accent)">⚠️ ' + esc(errTxt) + '</span>';
+      if(msgEl) msgEl.innerHTML = '<span style="color:var(--accent)">' + ic("warn","ic-sm") + ' ' + esc(errTxt) + '</span>';
       else alert(errTxt);
       if(btn) btn.disabled = false;
       load();
@@ -2763,7 +2871,7 @@ function showRes(rec, dup){
   var el = $("res"); if(!el) return;
   el.innerHTML =
     '<div class="res '+(dup ? '' : 'ok')+'">'+
-      '<b>'+(dup ? "⚠️ Sudah Check-in" : "✅ Berhasil Hadir")+':</b> '+esc(rec.name)+
+      '<b>'+(dup ? ic("warn","ic-sm")+" Sudah Check-in" : ic("check","ic-sm")+" Berhasil Hadir")+':</b> '+esc(rec.name)+
       '<div class="mute" id="gs">'+(rec.gift ? "Kado "+fmtGiftNo(rec.gift_no)+" — sudah tercatat." : "Hadir tercatat dan otomatis masuk undian doorprize. Jika membawa kado, serahkan ke panitia untuk mendapat nomor tukar kado.")+'</div>'+
       (rec.gift ? '' : '<div class="row" style="margin-bottom:0"><button class="pri" id="gift">'+ic("gift","ic-sm")+' Terima Kado (Beri Nomor)</button></div>')+
     '</div>';
@@ -2891,10 +2999,19 @@ function drawWheel(pool, angle, canvasId){
   ctx.fillText("★", cx, cy + 8);
 }
 
-// ===== Keyboard Spacebar untuk Start/Stop Doorprize & Tukar Kado =====
+// ===== Keyboard Spacebar & Panah untuk Doorprize, Tukar Kado & Slide Tata Ibadah =====
 document.addEventListener("keydown", function(e){
   var tag = (e.target && e.target.tagName) || "";
   if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+  if(H.tab === "control" && !H.controlSub && typeof H._crStepWorship === "function"){
+    if(e.code === "ArrowRight" || e.code === "PageDown"){
+      e.preventDefault(); H._crStepWorship(1); return;
+    }
+    if(e.code === "ArrowLeft" || e.code === "PageUp"){
+      e.preventDefault(); H._crStepWorship(-1); return;
+    }
+  }
   if(e.code !== "Space") return;
 
   if(H.tab === "doorprize" || (H.tab === "control" && H.controlSub === "doorprize")){
@@ -2943,7 +3060,7 @@ function renderWonList(){
           '<div class="mute" style="font-size:11.5px">ID: ' + esc(x.id) + '</div>'+
         '</div>'+
         '<div class="btns">'+
-          '<button class="soft red btn-undo-won" data-id="' + x.id + '" style="min-height:32px;padding:4px 10px;font-size:12px" title="Batalkan jika peserta tidak hadir">✕ Batal / Undi Ulang</button>'+
+          '<button class="soft red btn-undo-won" data-id="' + x.id + '" style="min-height:32px;padding:4px 10px;font-size:12px" title="Batalkan jika peserta tidak hadir">'+ic("x","ic-sm")+' Batal / Undi Ulang</button>'+
         '</div>'+
       '</div>';
     }).join("");
@@ -2962,7 +3079,7 @@ function renderWonList(){
           H._poolKey = null;
           tabDoor();
           SFX.ok();
-          publishEventActivity("doorprize", "🏆 UNDian DOORPRIZE", "Status pemenang diperbarui.", rec.name + " dikembalikan ke undian doorprize.");
+          publishEventActivity("doorprize", "UNDIAN DOORPRIZE", "Status pemenang diperbarui.", rec.name + " dikembalikan ke undian doorprize.");
         });
       };
     });
@@ -2979,17 +3096,17 @@ function tabDoor(){
   $("body").innerHTML =
    (H.fs ? '<div class="fs-tools sans"><button class="soft" id="sndFS" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="fsbtnTop">'+ic("x","ic-sm")+' Keluar</button></div>' : '')+
    '<div class="card sans fs-main" style="text-align:center">'+
-     '<div class="fs-banner"><button class="soft" id="backControl" style="margin-bottom:10px">← Kembali ke Panel Panitia</button><h2>🎄 Undian Doorprize '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
+     '<div class="fs-banner">'+(H.controlSub ? '<button class="soft" id="backControl" style="margin-bottom:10px">'+ic("arrowL","ic-sm")+' Kembali ke Control Room</button>' : '')+'<h2>'+ic("tree")+' Undian Doorprize '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
       '<div class="card-head fs-hide">'+
         '<span class="card-title" id="doorTitle">'+ic("trophy","ic-sm")+' Undian Doorprize ('+pool.length+' peserta tersisa)</span>'+
         '<div style="display:flex;gap:6px">'+
-          '<button class="soft" id="shufWheel" style="min-height:38px;padding:6px 12px"'+(pool.length<2?" disabled":"")+' title="Acak urutan nama di roda">🔀 Acak Urutan</button>'+
+          '<button class="soft" id="shufWheel" style="min-height:38px;padding:6px 12px"'+(pool.length<2?" disabled":"")+' title="Acak urutan nama di roda">'+ic("shuffle","ic-sm")+' Acak Urutan</button>'+
           '<button class="soft" id="fsbtn" style="min-height:38px;padding:6px 12px">'+ic("fs","ic-sm")+' Layar Penuh</button>'+
         '</div>'+
       '</div>'+
       '<div class="wheel-box"><div class="wheel-ptr"></div><canvas id="wheel" width="460" height="460"></canvas></div>'+
-      '<div class="big" id="pick">'+(H.lastWin ? "🎉 "+esc(H.lastWin)+" 🎉" : pool.length ? "🎄 Siap Putar! (Space)" : "Semua sudah menang")+'</div>'+
-      '<div class="row" style="justify-content:center"><button class="pri" id="draw" style="min-width:min(100%,340px);min-height:56px;font-size:18px"'+(pool.length?"":" disabled")+'>▶ START Putar Roda (Space)</button></div>'+
+      '<div class="big" id="pick">'+(H.lastWin ? '<div class="anim-win" style="display:inline-flex;align-items:center;gap:10px">'+ic("trophy")+'<span>'+esc(H.lastWin)+'</span></div>' : pool.length ? ic("tree")+'<span>Siap Putar! (Space)</span>' : 'Semua sudah menang')+'</div>'+
+      '<div class="row" style="justify-content:center"><button class="pri" id="draw" style="min-width:min(100%,340px);min-height:56px;font-size:18px"'+(pool.length?"":" disabled")+'>'+ic("play","ic-sm")+' START Putar Roda (Space)</button></div>'+
       '<div class="mute" style="margin-top:8px;text-align:center">Peserta doorprize adalah seluruh tamu yang sudah check-in dan belum menang. Tekan <b>Space</b> untuk Mulai / Stop roda.</div>'+
     '</div>'+
     '<div class="card sans fs-hide"><div class="card-head"><span class="card-title" id="wonCount"></span></div><div id="wonList"></div></div>';
@@ -3047,9 +3164,9 @@ function tabDoor(){
 
       if($("doorTitle")) $("doorTitle").innerHTML = ic("trophy","ic-sm") + " Undian Doorprize (" + pool.length + " peserta)";
       if($("shufWheel")) $("shufWheel").disabled = true;
-      btn.className = "red"; btn.textContent = "⏹ STOP Roda!";
+      btn.className = "red"; btn.innerHTML = ic("stop","ic-sm") + " STOP Roda!";
       if($("pick")) $("pick").textContent = "Roda sedang berputar kencang… Tekan STOP untuk menetapkan pemenang!";
-      publishEventActivity("doorprize", "🏆 UNDian DOORPRIZE", "Roda undian sedang berputar…", "Panitia sedang memutar roda doorprize.", {
+      publishEventActivity("doorprize", "UNDIAN DOORPRIZE", "Roda undian sedang berputar…", "Panitia sedang memutar roda doorprize.", {
         kind: "doorprize", phase: "spinning", labels: pool.map(function(x){ return x.name; }),
         startAt: spinStartAt, startAngle: spinStartAngle, speed: speed, eventKey: String(spinStartAt)
       });
@@ -3079,10 +3196,10 @@ function tabDoor(){
       if(H._localWheelRaf){ cancelAnimationFrame(H._localWheelRaf); H._localWheelRaf = null; }
 
       SFX.drumStart(); // buildup drumroll
-      btn.disabled = true; btn.className = "soft"; btn.textContent = "⏳ Roda melambat…";
+      btn.disabled = true; btn.className = "soft"; btn.innerHTML = ic("clock","ic-sm") + " Roda melambat…";
       if($("pick")) $("pick").textContent = "Roda sedang melambat menuju pemenang…";
 
-      publishEventActivity("doorprize", "🏆 UNDian DOORPRIZE", "Roda undian melambat…", "Menentukan pemenang doorprize.", {
+      publishEventActivity("doorprize", "UNDIAN DOORPRIZE", "Roda undian melambat…", "Menentukan pemenang doorprize.", {
         kind: "doorprize", phase: "slowing", labels: pool.map(function(x){ return x.name; }),
         stopAt: stoppedAt, startAngle: angleAtStop, speed: speed, duration: stopDuration,
         targetAngle: targetAngle, winner: w.name, eventKey: String(stoppedAt)
@@ -3120,10 +3237,10 @@ function tabDoor(){
         launchConfetti(4500);
 
         if($("pick")){
-          $("pick").innerHTML = '<div class="anim-win">🎉 PEMENANG: <b style="color:var(--star)">' + esc(w.name) + '</b> 🎉</div>';
+          $("pick").innerHTML = '<div class="anim-win" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">' + ic("trophy") + '<span>PEMENANG: <b style="color:var(--star)">' + esc(w.name) + '</b></span></div>';
         }
 
-        publishEventActivity("doorprize", "🎉 PEMENANG DOORPRIZE", w.name, "Selamat kepada " + w.name + " sebagai pemenang doorprize #" + nextWonNo + "!", {
+        publishEventActivity("doorprize", "PEMENANG DOORPRIZE", w.name, "Selamat kepada " + w.name + " sebagai pemenang doorprize #" + nextWonNo + "!", {
           kind: "doorprize", phase: "result", labels: pool.map(function(x){ return x.name; }),
           angle: targetAngle, winner: w.name, eventKey: "res-" + Date.now()
         });
@@ -3132,7 +3249,7 @@ function tabDoor(){
           if(r.error){
             H.lastWin = null; H.busy = false; SFX.err();
             if($("pick")) $("pick").textContent = "Gagal menyimpan pemenang: " + r.error.message;
-            if(btn){ btn.disabled = false; btn.className = "pri"; btn.textContent = "▶ Coba Lagi"; }
+            if(btn){ btn.disabled = false; btn.className = "pri"; btn.innerHTML = ic("play","ic-sm") + " Coba Lagi"; }
             return;
           }
           w.won = nextWonNo;
@@ -3142,7 +3259,7 @@ function tabDoor(){
           var rem = H.rows.filter(function(x){ return !x.won; }).length;
           if(btn){
             btn.className = "pri";
-            btn.textContent = rem ? "▶ START Putar Roda Berikutnya" : "Semua sudah menang";
+            btn.innerHTML = rem ? ic("play","ic-sm") + " START Putar Roda Berikutnya" : "Semua sudah menang";
             btn.disabled = !rem;
           }
           if($("shufWheel")) $("shufWheel").disabled = rem < 2;
@@ -3195,18 +3312,18 @@ function tabKado(){
 
   var stageHtml = "";
   if(gifts.length < 2){
-    stageHtml = '<div class="stage"><div class="stage-name" style="font-size:22px">⚠️ Belum Cukup Peserta Tukar Kado</div><div class="mute">Diperlukan minimal 2 peserta yang membawa kado dan telah check-in. Saat ini tercatat: <b>'+gifts.length+' peserta</b>.</div></div>';
+    stageHtml = '<div class="stage"><div class="stage-name" style="font-size:22px">'+ic("warn")+'<span>Belum Cukup Peserta Tukar Kado</span></div><div class="mute">Diperlukan minimal 2 peserta yang membawa kado dan telah check-in. Saat ini tercatat: <b>'+gifts.length+' peserta</b>.</div></div>';
   } else if(!isReady){
-    stageHtml = '<div class="stage"><span class="stage-badge">PERSIAPAN PENGUNDIAN</span><div class="stage-name" style="font-size:24px">🎁 Siap Memulai Undian Acak</div><div class="mute" style="max-width:480px;margin:0 auto 14px">Setiap nomor baru diundi langsung melalui roda keberuntungan. Satu nomor hanya keluar sekali dan tidak ada peserta yang mendapatkan kado miliknya sendiri.</div><button class="pri" id="startKadoDraw" style="min-height:52px;font-size:16px;padding:12px 24px">🎲 Mulai Pengundian Tukar Kado</button></div>';
+    stageHtml = '<div class="stage"><span class="stage-badge">PERSIAPAN PENGUNDIAN</span><div class="stage-name" style="font-size:24px">'+ic("gift")+'<span>Siap Memulai Undian Acak</span></div><div class="mute" style="max-width:480px;margin:0 auto 14px">Setiap nomor baru diundi langsung melalui roda keberuntungan. Satu nomor hanya keluar sekali dan tidak ada peserta yang mendapatkan kado miliknya sendiri.</div><button class="pri" id="startKadoDraw" style="min-height:52px;font-size:16px;padding:12px 24px">'+ic("dice","ic-sm")+' Mulai Pengundian Tukar Kado</button></div>';
   } else if(cur && Number(cur.get_no) > 0){
     stageHtml =
       '<div class="stage">'+
-        '<span class="stage-badge" style="background:rgba(46,125,50,0.25);color:#81c784;border-color:rgba(76,175,80,0.4)">🎉 HASIL TUKAR KADO</span>'+
-        '<div class="mute" id="ksub">Membawa Kado <b>#'+fmtGiftNo(cur.gift_no)+'</b> ➔ Mendapatkan Kado <b>#'+fmtGiftNo(cur.get_no)+'</b></div>'+
-        '<div class="stage-name anim-win" id="kname">🎄 '+esc(cur.name)+'</div>'+
-        '<div class="stage-no anim-win" id="kno" style="color:var(--star)">🎁 Kado #'+fmtGiftNo(cur.get_no)+'</div>'+
+        '<span class="stage-badge" style="background:rgba(46,125,50,0.25);color:#81c784;border-color:rgba(76,175,80,0.4)">'+ic("trophy","ic-sm")+' HASIL TUKAR KADO</span>'+
+        '<div class="mute" id="ksub">Membawa Kado <b>#'+fmtGiftNo(cur.gift_no)+'</b> '+ic("arrowR","ic-sm")+' Mendapatkan Kado <b>#'+fmtGiftNo(cur.get_no)+'</b></div>'+
+        '<div class="stage-name anim-win" id="kname">'+ic("tree")+'<span>'+esc(cur.name)+'</span></div>'+
+        '<div class="stage-no anim-win" id="kno" style="color:var(--star)">'+ic("gift")+'<span>Kado #'+fmtGiftNo(cur.get_no)+'</span></div>'+
         '<div class="row" style="justify-content:center;gap:10px">'+
-          (pending.length ? '<button class="pri" id="next1" style="min-height:52px;font-size:17px;min-width:min(100%,320px)">🎲 Acak Peserta Berikutnya ('+pending.length+' Tersisa) (Space)</button>' : '<div class="badge b-ok" style="font-size:14px;padding:10px 18px">🎉 Seluruh '+gifts.length+' kado telah selesai dibagikan!</div>')+
+          (pending.length ? '<button class="pri" id="next1" style="min-height:52px;font-size:17px;min-width:min(100%,320px)">'+ic("dice","ic-sm")+' Acak Peserta Berikutnya ('+pending.length+' Tersisa) (Space)</button>' : '<div class="badge b-ok" style="font-size:14px;padding:10px 18px">'+ic("check","ic-sm")+' Seluruh '+gifts.length+' kado telah selesai dibagikan!</div>')+
         '</div>'+
       '</div>';
   } else if(cur && !Number(cur.get_no)){
@@ -3214,11 +3331,11 @@ function tabKado(){
       stageHtml =
         '<div class="stage">'+
           '<span class="stage-badge">PERBAIKAN SISA NOMOR</span>'+
-          '<div class="stage-name" id="kname">🎄 '+esc(cur.name)+'</div>'+
+          '<div class="stage-name" id="kname">'+ic("tree")+'<span>'+esc(cur.name)+'</span></div>'+
           '<div class="mute" style="max-width:460px;margin:0 auto 14px">Sisa 1 nomor terakhir (#<b>'+fmtGiftNo(cur.gift_no)+'</b>) kebetulan adalah kado milik '+esc(cur.name)+' sendiri. Klik tombol di bawah untuk menukar silang secara adil dengan salah satu peserta sebelumnya.</div>'+
           '<div class="row" style="justify-content:center;gap:10px">'+
-            '<button class="pri" id="fixDeadlockBtn" style="min-height:50px">🔧 Tukar Silang Aman</button>'+
-            '<button class="soft" id="cancelCur" style="min-height:50px">↺ Kembali</button>'+
+            '<button class="pri" id="fixDeadlockBtn" style="min-height:50px">'+ic("wrench","ic-sm")+' Tukar Silang Aman</button>'+
+            '<button class="soft" id="cancelCur" style="min-height:50px">'+ic("replay","ic-sm")+' Kembali</button>'+
           '</div>'+
         '</div>';
     } else {
@@ -3226,12 +3343,12 @@ function tabKado(){
         '<div class="stage">'+
           '<span class="stage-badge">TAHAP 2: UNDIAN NOMOR KADO</span>'+
           '<div class="mute" id="ksub">Peserta: <b>'+esc(cur.name)+'</b> · Membawa Kado #'+fmtGiftNo(cur.gift_no)+' · '+availableNos.length+' nomor tersisa</div>'+
-          '<div class="stage-name" id="kname" style="min-height:1.3em;margin:4px 0">🎄 '+esc(cur.name)+'</div>'+
+          '<div class="stage-name" id="kname" style="min-height:1.3em;margin:4px 0">'+ic("tree")+'<span>'+esc(cur.name)+'</span></div>'+
           '<div class="kado-wheel-box"><div class="wheel-ptr"></div><canvas id="kadoWheel" width="460" height="460"></canvas></div>'+
-          '<div class="stage-no" id="kno" style="font-size:clamp(26px,4vw,38px);margin:4px 0">🎁 Siap Diputar</div>'+
+          '<div class="stage-no" id="kno" style="font-size:clamp(26px,4vw,38px);margin:4px 0">'+ic("gift")+'<span>Siap Diputar</span></div>'+
           '<div class="row" style="justify-content:center;gap:10px;margin-top:6px">'+
-            '<button class="pri" id="open1" style="min-height:52px;font-size:17px;min-width:min(100%,300px)">🎲 START Putar Nomor Kado (Space)</button>'+
-            '<button class="soft" id="cancelCur" style="min-height:52px">↺ Ganti Peserta</button>'+
+            '<button class="pri" id="open1" style="min-height:52px;font-size:17px;min-width:min(100%,300px)">'+ic("dice","ic-sm")+' START Putar Nomor Kado (Space)</button>'+
+            '<button class="soft" id="cancelCur" style="min-height:52px">'+ic("replay","ic-sm")+' Ganti Peserta</button>'+
           '</div>'+
         '</div>';
     }
@@ -3240,24 +3357,24 @@ function tabKado(){
       '<div class="stage">'+
         '<span class="stage-badge">TAHAP 1: UNDIAN NAMA PESERTA</span>'+
         '<div class="mute" id="ksub">Peserta yang belum mendapatkan nomor kado: <b>'+pending.length+' dari '+gifts.length+'</b></div>'+
-        '<div class="stage-name" id="kname">🎄 Siap Mengundi Peserta…</div>'+
-        '<div class="stage-no" id="kno" style="font-size:24px;color:var(--mute)">🎁 Menunggu nama terpilih</div>'+
+        '<div class="stage-name" id="kname">'+ic("tree")+'<span>Siap Mengundi Peserta…</span></div>'+
+        '<div class="stage-no" id="kno" style="font-size:24px;color:var(--mute)">'+ic("gift")+'<span>Menunggu nama terpilih</span></div>'+
         '<div class="row" style="justify-content:center;gap:10px;margin-top:10px">'+
-          '<button class="pri" id="next1" style="min-height:52px;font-size:17px;min-width:min(100%,320px)">🎲 Mulai Undian Nama (Space)</button>'+
+          '<button class="pri" id="next1" style="min-height:52px;font-size:17px;min-width:min(100%,320px)">'+ic("dice","ic-sm")+' Mulai Undian Nama (Space)</button>'+
         '</div>'+
       '</div>';
   } else {
-    stageHtml = '<div class="stage"><span class="stage-badge">🎉 PENGUNDIAN SELESAI</span><div class="stage-name anim-win" style="font-size:26px">Semua Peserta Sudah Mendapatkan Kado!</div><div class="mute" style="margin:8px 0 14px">Seluruh '+gifts.length+' nomor telah dibagikan satu kali dan tidak ada peserta yang mendapat kado miliknya sendiri.</div><button class="soft red" id="resetKadoDraw">↺ Ulangi Pengundian dari Awal</button></div>';
+    stageHtml = '<div class="stage"><span class="stage-badge">'+ic("trophy","ic-sm")+' PENGUNDIAN SELESAI</span><div class="stage-name anim-win" style="font-size:26px">Semua Peserta Sudah Mendapatkan Kado!</div><div class="mute" style="margin:8px 0 14px">Seluruh '+gifts.length+' nomor telah dibagikan satu kali dan tidak ada peserta yang mendapat kado miliknya sendiri.</div><button class="soft red" id="resetKadoDraw">'+ic("replay","ic-sm")+' Ulangi Pengundian dari Awal</button></div>';
   }
 
   $("body").innerHTML =
    (H.fs ? '<div class="fs-tools sans"><button class="soft" id="sndFS" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="fsbtnTop">'+ic("x","ic-sm")+' Keluar</button></div>' : '')+
    '<div class="card sans fs-main">'+
-     '<div class="fs-banner"><button class="soft" id="backControl" style="margin-bottom:10px">← Kembali ke Panel Panitia</button><h2>🎁 Tukar Kado '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
+     '<div class="fs-banner">'+(H.controlSub ? '<button class="soft" id="backControl" style="margin-bottom:10px">'+ic("arrowL","ic-sm")+' Kembali ke Control Room</button>' : '')+'<h2>'+ic("gift")+' Tukar Kado '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
      '<div class="card-head fs-hide">'+
        '<div><span class="card-title">'+ic("gift","ic-sm")+' Tukar Kado 1-per-1 ('+gifts.length+' peserta)</span><div class="mute">Acak murni, setiap nomor keluar 1x & tidak mungkin mendapat kado sendiri.</div></div>'+
        '<div style="display:flex;gap:6px">'+
-         (drawn.length ? '<button class="soft red" id="mix" style="min-height:38px;padding:6px 12px">↺ Reset Semua</button>' : '')+
+         (drawn.length ? '<button class="soft red" id="mix" style="min-height:38px;padding:6px 12px">'+ic("replay","ic-sm")+' Reset Semua</button>' : '')+
          '<button class="soft" id="fsbtn" style="min-height:38px;padding:6px 12px">'+ic("fs","ic-sm")+' Layar Penuh</button>'+
        '</div>'+
      '</div>'+
@@ -3267,7 +3384,7 @@ function tabKado(){
 
    '<div class="card sans fs-hide">'+
      '<div class="card-head">'+
-       '<span class="card-title">📋 Daftar Pembagian & Status Kado (' + gifts.length + ' Peserta)</span>'+
+       '<span class="card-title">'+ic("list","ic-sm")+' Daftar Pembagian & Status Kado (' + gifts.length + ' Peserta)</span>'+
      '</div>'+
      '<div class="kado-summary">'+
        '<div class="stat-box"><b>' + gifts.length + '</b><span>Total Kado</span></div>'+
@@ -3318,7 +3435,7 @@ function tabKado(){
       H.rev = {}; H.curKado = null; H.kadoReady = true; H._kadoPoolKey = null;
       try{ localStorage.setItem(K_KADO_READY, "1"); }catch(e){}
       saveKadoState(); SFX.ok();
-      publishEventActivity("kado", "🎁 TUKAR KADO", "PENGUNDIAN DIMULAI", gifts.length + " peserta · " + gifts.length + " nomor tersedia.", {
+      publishEventActivity("kado", "TUKAR KADO", "PENGUNDIAN DIMULAI", gifts.length + " peserta · " + gifts.length + " nomor tersedia.", {
         kind: "kado", phase: "name-result", winner: "Siap Mengundi", labels: gifts.map(function(x){ return x.name; }), eventKey: "kado-start-" + Date.now()
       });
       tabKado();
@@ -3367,7 +3484,7 @@ function tabKado(){
         H.rev[cur.id] = true;
         saveKadoState();
         SFX.win(); launchConfetti(4200);
-        publishEventActivity("kado", "🎉 HASIL TUKAR KADO", cur.name, "Mendapatkan Kado #" + fmtGiftNo(curGet), {
+        publishEventActivity("kado", "HASIL TUKAR KADO", cur.name, "Mendapatkan Kado #" + fmtGiftNo(curGet), {
           kind: "kado", phase: "number-result", winner: fmtGiftNo(curGet), candidate: cur.name,
           labels: [fmtGiftNo(curGet)], angle: 0, eventKey: "number-result-" + Date.now()
         });
@@ -3389,18 +3506,18 @@ function tabKado(){
         if(H.curKado){ H.curKado = null; saveKadoState(); }
         var nameSpinKey = "name-spin-" + Date.now();
         if($("ksub")) $("ksub").textContent = "Nama peserta sedang diacak… Tekan STOP untuk menetapkan peserta.";
-        if($("kno")){ $("kno").style.color = "var(--mute)"; $("kno").style.fontSize = "24px"; $("kno").textContent = "🎁 No. ?"; }
+        if($("kno")){ $("kno").style.color = "var(--mute)"; $("kno").style.fontSize = "24px"; $("kno").innerHTML = ic("gift") + "<span>No. ?</span>"; }
         $("next1").className = "red";
-        $("next1").textContent = "⏹ STOP Undian Nama";
+        $("next1").innerHTML = ic("stop","ic-sm") + " STOP Undian Nama";
 
-        publishEventActivity("kado", "🎁 TUKAR KADO", "🎲 MENGUNDI NAMA PESERTA", "Nama peserta sedang diacak…", {
+        publishEventActivity("kado", "TUKAR KADO", "MENGUNDI NAMA PESERTA", "Nama peserta sedang diacak…", {
           kind: "kado", phase: "name-spin", labels: pending.map(function(x){ return x.name; }),
           candidate: pending[0].name, eventKey: nameSpinKey
         });
 
         H._kadoNameTimer = setInterval(function(){
           kadoCurrent = pending[cryptoRandInt(pending.length)];
-          if($("kname")) $("kname").textContent = "🎲 " + kadoCurrent.name;
+          if($("kname")) $("kname").innerHTML = ic("dice") + "<span>" + esc(kadoCurrent.name) + "</span>";
           SFX.tick(640 + (kadoTicks % 3) * 60);
           kadoTicks++;
         }, 90);
@@ -3413,7 +3530,7 @@ function tabKado(){
       saveKadoState();
       H.busy = false; H.kadoBusy = false;
       SFX.ok();
-      publishEventActivity("kado", "🎁 PESERTA TERPILIH", kadoCurrent.name, "Menunggu pengundian nomor kado.", {
+      publishEventActivity("kado", "PESERTA TERPILIH", kadoCurrent.name, "Menunggu pengundian nomor kado.", {
         kind: "kado", phase: "name-result", winner: kadoCurrent.name,
         labels: availableNos.map(fmtGiftNo), eventKey: "name-result-" + Date.now()
       });
@@ -3454,18 +3571,18 @@ function tabKado(){
             if(sec !== lastKadoSec){
               lastKadoSec = sec;
               SFX.tick(760 + (sec % 2) * 90);
-              if($("kno")) $("kno").textContent = "🎲 #" + fmtGiftNo(numberPool[sec % numberPool.length]);
+              if($("kno")) $("kno").innerHTML = ic("dice") + "<span>#" + fmtGiftNo(numberPool[sec % numberPool.length]) + "</span>";
             }
           }
           H._kadoWheelRaf = requestAnimationFrame(animateKadoWheel);
         }
         H._kadoWheelRaf = requestAnimationFrame(animateKadoWheel);
 
-        btn.className = "red"; btn.textContent = "⏹ STOP & Tetapkan Nomor";
+        btn.className = "red"; btn.innerHTML = ic("stop","ic-sm") + " STOP & Tetapkan Nomor";
         if($("ksub")) $("ksub").textContent = "Roda nomor kado berputar untuk " + cur.name + "… Tekan STOP!";
         if($("cancelCur")) $("cancelCur").disabled = true;
 
-        publishEventActivity("kado", "🎁 TUKAR KADO", "🎲 RODA NOMOR KADO BERPUTAR", cur.name, {
+        publishEventActivity("kado", "TUKAR KADO", "RODA NOMOR KADO BERPUTAR", cur.name, {
           kind: "kado", phase: "number-spin", candidate: cur.name,
           labels: displayLabels, startAt: numberStartedAt,
           startAngle: numberStartAngle, speed: numberSpeed, eventKey: "number-spin-" + numberStartedAt
@@ -3503,10 +3620,10 @@ function tabKado(){
         numberState = "slowing";
         if(H._kadoWheelRaf){ cancelAnimationFrame(H._kadoWheelRaf); H._kadoWheelRaf = null; }
         SFX.drumStart();
-        btn.disabled = true; btn.className = "soft"; btn.textContent = "⏳ Roda melambat…";
+        btn.disabled = true; btn.className = "soft"; btn.innerHTML = ic("clock","ic-sm") + " Roda melambat…";
         if($("ksub")) $("ksub").textContent = "Roda nomor kado sedang melambat…";
 
-        publishEventActivity("kado", "🎁 TUKAR KADO", "⏳ MENENTUKAN NOMOR KADO", cur.name, {
+        publishEventActivity("kado", "TUKAR KADO", "MENENTUKAN NOMOR KADO", cur.name, {
           kind: "kado", phase: "number-slowing", candidate: cur.name,
           labels: displayLabels, stopAt: stoppedAt, startAngle: angleAtStop,
           speed: numberSpeed, duration: stopDuration, targetAngle: targetAngle,
@@ -3526,7 +3643,7 @@ function tabKado(){
             if(sec !== lastKadoSec){
               lastKadoSec = sec;
               SFX.tick(720 + (sec % 2) * 80);
-              if($("kno")) $("kno").textContent = "🎲 #" + fmtGiftNo(numberPool[sec % numberPool.length]);
+              if($("kno")) $("kno").innerHTML = ic("dice") + "<span>#" + fmtGiftNo(numberPool[sec % numberPool.length]) + "</span>";
             }
           }
 
@@ -3544,11 +3661,11 @@ function tabKado(){
           if(isSelf){
             SFX.err();
             H.busy = false; H.kadoBusy = false; H.kadoHoldRefresh = true;
-            btn.disabled = false; btn.className = "red"; btn.textContent = "↻ PUTAR ULANG (Space)";
+            btn.disabled = false; btn.className = "red"; btn.innerHTML = ic("replay","ic-sm") + " PUTAR ULANG (Space)";
             if($("cancelCur")) $("cancelCur").disabled = false;
             if($("ksub")) $("ksub").textContent = "Nomor #" + fmtGiftNo(resultNo) + " adalah kado milik " + cur.name + " sendiri. Tekan PUTAR ULANG!";
-            if($("kno")) $("kno").textContent = "↻ Nomor sendiri (#" + fmtGiftNo(resultNo) + ")";
-            publishEventActivity("kado", "🎁 TUKAR KADO", cur.name, "Nomor sendiri (#" + fmtGiftNo(resultNo) + ") terpilih. Putar ulang!", {
+            if($("kno")) $("kno").innerHTML = ic("replay") + "<span>Nomor sendiri (#" + fmtGiftNo(resultNo) + ")</span>";
+            publishEventActivity("kado", "TUKAR KADO", cur.name, "Nomor sendiri (#" + fmtGiftNo(resultNo) + ") terpilih. Putar ulang!", {
               kind: "kado", phase: "number-self", winner: fmtGiftNo(resultNo), candidate: cur.name,
               labels: displayLabels, angle: targetAngle, eventKey: "number-self-" + Date.now()
             });
@@ -3572,7 +3689,7 @@ function tabKado(){
             saveKadoState();
             H.busy = false; H.kadoBusy = false;
             SFX.win(); launchConfetti(4200);
-            publishEventActivity("kado", "🎉 HASIL TUKAR KADO", cur.name, "Mendapatkan Kado #" + fmtGiftNo(resultNo), {
+            publishEventActivity("kado", "HASIL TUKAR KADO", cur.name, "Mendapatkan Kado #" + fmtGiftNo(resultNo), {
               kind: "kado", phase: "number-result", winner: fmtGiftNo(resultNo), candidate: cur.name,
               labels: displayLabels, angle: targetAngle, eventKey: "number-result-" + Date.now()
             });
@@ -3635,17 +3752,17 @@ function renderKadoTable(gifts){
         '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+
           '<b style="font-size:14.5px;color:var(--ink)">' + esc(x.name) + '</b>'+
           (isCur ? '<span class="badge b-warn">Di Panggung</span>' : '')+
-          (isDone ? '<span class="badge b-ok">✓ Selesai</span>' : '<span class="badge b-mute">⏳ Belum Dipanggil</span>')+
+          (isDone ? '<span class="badge b-ok">'+ic("check","ic-sm")+' Selesai</span>' : '<span class="badge b-mute">'+ic("clock","ic-sm")+' Belum Dipanggil</span>')+
         '</div>'+
         '<div class="mute" style="display:flex;gap:12px;margin-top:4px;font-size:12.5px">'+
           '<span>Bawa Kado: <b style="color:var(--green)">#' + fmtGiftNo(x.gift_no) + '</b></span>'+
-          '<span>➔ Dapat Kado: <b style="color:' + (isDone ? 'var(--accent)' : 'var(--mute)') + '">' + (isDone ? '#' + fmtGiftNo(x.get_no) : '—') + '</b></span>'+
+          '<span style="display:inline-flex;align-items:center;gap:4px">'+ic("arrowR","ic-sm")+' Dapat Kado: <b style="color:' + (isDone ? 'var(--accent)' : 'var(--mute)') + '">' + (isDone ? '#' + fmtGiftNo(x.get_no) : '—') + '</b></span>'+
         '</div>'+
       '</div>'+
       '<div class="btns">'+
         (!isDone ?
-          '<button class="pri btn-call-kado" data-id="' + x.id + '" style="min-height:34px;padding:4px 10px;font-size:12.5px" title="Panggil peserta ini langsung ke panggung">🎯 Panggil</button>' :
-          '<button class="soft red btn-reset-kado" data-id="' + x.id + '" style="min-height:34px;padding:4px 8px;font-size:12px" title="Batalkan & undi ulang peserta ini">↺ Reset</button>')+
+          '<button class="pri btn-call-kado" data-id="' + x.id + '" style="min-height:34px;padding:4px 10px;font-size:12.5px" title="Panggil peserta ini langsung ke panggung">'+ic("target","ic-sm")+' Panggil</button>' :
+          '<button class="soft red btn-reset-kado" data-id="' + x.id + '" style="min-height:34px;padding:4px 8px;font-size:12px" title="Batalkan & undi ulang peserta ini">'+ic("replay","ic-sm")+' Reset</button>')+
       '</div>'+
     '</div>';
   }).join("");
@@ -3660,7 +3777,7 @@ function renderKadoTable(gifts){
       H.kadoReady = true;
       try{ localStorage.setItem(K_KADO_READY, "1"); }catch(e){}
       saveKadoState();
-      publishEventActivity("kado", "🎁 PESERTA TERPILIH", rec.name, "Menunggu pengundian nomor kado.", {
+      publishEventActivity("kado", "PESERTA TERPILIH", rec.name, "Menunggu pengundian nomor kado.", {
         kind: "kado", phase: "name-result", winner: rec.name,
         labels: gifts.filter(function(g){ return !gifts.some(function(d){ return Number(d.get_no) === Number(g.gift_no); }); }).map(function(g){ return fmtGiftNo(g.gift_no); }),
         eventKey: "name-call-" + Date.now()
@@ -3692,7 +3809,7 @@ function renderKadoTable(gifts){
         tabKado();
       }catch(e){
         alert("Gagal mereset status kado: " + (e.message || e));
-        b.disabled = false; b.textContent = "↺ Reset";
+        b.disabled = false; b.innerHTML = ic("replay","ic-sm") + " Reset";
       }
     };
   });
