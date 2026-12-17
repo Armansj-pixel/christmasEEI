@@ -1571,6 +1571,7 @@ async function renderEventDisplay(){
   function drawPublicWheel(labels,angle){
     var c=$("displayWheel");if(!c)return;
     var ctx=c.getContext("2d"),cx=c.width/2,cy=c.height/2,r=cx-10,items=(labels||[]).slice(0,80);
+    ctx.clearRect(0,0,c.width,c.height);
     if(!items.length)items=["Selamat Natal"];
     var colors=["#a91f2b","#17613c","#c99b3d","#24764b","#7e1824","#e0bd69"],step=Math.PI*2/items.length,fs=items.length>32?13:items.length>18?16:items.length>10?20:25;
     items.forEach(function(label,i){
@@ -1652,8 +1653,13 @@ async function renderEventDisplay(){
     }else if(v.phase==="number-result"&&visualEventKey!==v.eventKey){
       if(visualRaf)cancelAnimationFrame(visualRaf);
       visualEventKey=v.eventKey;
-      var resultLabels=labels.length?labels:["—"],resultIndex=Math.max(0,Math.min(resultLabels.length-1,Number(v.resultIndex)||0));
+      var resultLabels=labels.length?labels:["—"];
+      // Cari posisi berdasarkan teks nomor yang diumumkan, bukan indeks dari controller.
+      // Dengan begitu sektor di bawah jarum selalu nomor hasil yang sama.
+      var resultIndex=resultLabels.findIndex(function(label){return String(label).trim()===String(v.winner||"").trim();});
+      if(resultIndex<0)resultIndex=Math.max(0,Math.min(resultLabels.length-1,Number(v.resultIndex)||0));
       var resultStep=Math.PI*2/resultLabels.length;
+      // Ujung jarum berada tepat di arah jam 12 (-PI/2).
       var resultBase=-Math.PI/2-(resultIndex+.5)*resultStep;
       var resultTarget=resultBase+(Math.ceil((visualAngle-resultBase)/(Math.PI*2))+3)*Math.PI*2;
       var resultStart=visualAngle,resultAt=performance.now(),resultDuration=1500;
