@@ -75,11 +75,15 @@ body.inv-page{
   color:#f7f3e8;
   display:flex;
   flex-direction:column;
-  justify-content:center;
+  justify-content:safe center;
+  min-height:100vh;
+  min-height:100dvh;
 }
 body.inv-page .wrap{
-  max-width:480px;
-  padding:max(14px,env(safe-area-inset-top)) 14px max(74px,env(safe-area-inset-bottom));
+  max-width:490px;
+  width:100%;
+  margin:auto;
+  padding:max(12px,env(safe-area-inset-top)) clamp(12px,3.5vw,16px) max(36px,env(safe-area-inset-bottom));
 }
 
 /* Efek Salju & Kilau Halus */
@@ -696,15 +700,46 @@ body.inv-page .dots{gap:9px;margin-top:17px}
 body.inv-page .dot{background:rgba(240,215,158,.28);box-shadow:0 0 0 1px rgba(240,215,158,.12)}
 body.inv-page .dot.on{width:28px;background:#e8c979;box-shadow:0 0 14px rgba(232,201,121,.45)}
 body.inv-page .bgm-fab{
+  top:max(14px,env(safe-area-inset-top));bottom:auto;right:max(14px,env(safe-area-inset-right));
+  min-height:36px;padding:0 13px;font-size:12px;z-index:70;
   background:rgba(7,31,21,.78);border-color:rgba(232,201,121,.65);
   box-shadow:0 10px 28px rgba(0,0,0,.28);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
 }
 body.inv-page .bgm-fab.playing{background:#e5c477;color:#173524}
+@media(max-height:680px){
+  body.inv-page{justify-content:flex-start}
+  body.inv-page .wrap{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}
+  body.inv-page .slide{padding-top:22px;padding-bottom:16px;min-height:auto}
+}
 @media(max-width:380px){
-  body.inv-page .slide{padding:32px 17px 21px;border-radius:22px}
-  body.inv-page .slide::before{inset:7px}
-  body.inv-page .info-row{gap:9px;padding:9px 10px}
-  body.inv-page .info-ico{width:33px;height:33px}
+  body.inv-page .wrap{padding-left:10px;padding-right:10px}
+  body.inv-page .slide{padding:26px 14px 18px;border-radius:20px;min-height:auto}
+  body.inv-page .slide::before{inset:6px}
+  body.inv-page .page-badge{font-size:10.5px;padding:3px 10px;margin-bottom:6px}
+  body.inv-page .org-title{font-size:11px;margin-bottom:4px}
+  body.inv-page .main-title{font-size:clamp(22px,6.8vw,27px);margin-bottom:6px}
+  body.inv-page .theme-box{padding:10px 12px;margin:8px 0}
+  body.inv-page .theme-name{font-size:15.5px}
+  body.inv-page .theme-verse{font-size:12px;margin:4px 0}
+  body.inv-page .theme-ref{font-size:10.5px}
+  body.inv-page .date-pill{font-size:12px;padding:5px 12px;margin:8px auto}
+  body.inv-page .guest-strip{padding:7px 12px;margin:6px 0}
+  body.inv-page .guest-strip strong{font-size:16px}
+  body.inv-page .nav-btn{min-height:40px;padding:8px 12px;font-size:13px}
+  body.inv-page .info-list{gap:7px;margin:10px 0}
+  body.inv-page .info-row{gap:8px;padding:7px 9px}
+  body.inv-page .info-row small{font-size:10px}
+  body.inv-page .info-row b{font-size:12.5px}
+  body.inv-page .info-ico{width:30px;height:30px}
+  body.inv-page .gift-cards{gap:8px}
+  body.inv-page .gift-box{padding:10px 8px}
+  body.inv-page .gift-box .g-ico{width:34px;height:34px;margin-bottom:6px}
+  body.inv-page .gift-box strong{font-size:14px}
+  body.inv-page .qr-card{padding:12px 10px;margin-top:4px}
+  body.inv-page .qr-name{font-size:16px}
+  #qr{padding:6px}
+  #qr img,#qr canvas{width:150px!important;height:150px!important}
+  body.inv-page .bgm-fab{padding:0 10px;font-size:11px;min-height:32px}
 }
 @media(prefers-reduced-motion:reduce){
   body.inv-page .slide{backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -951,8 +986,35 @@ body.cr-wide:not(.inv-page) .wrap{max-width:1240px}
 .door-prize-field label{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#f2d58d;margin-bottom:4px;letter-spacing:.03em}
 .door-prize-mgr{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:rgba(4,18,12,.6);border:1px solid rgba(231,202,130,.28);text-align:left}
 .door-prize-mgr[hidden]{display:none}
-@media(max-width:959px){.cr-grid{grid-template-columns:1fr}}
-@media(max-width:620px){.cr-op-grid,.cr-checklist,.cr-sim-grid{grid-template-columns:1fr}.cr-scenes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:959px){
+  .cr-grid{grid-template-columns:1fr;gap:14px}
+  .cr-desk-right{order:-1;position:static}
+  .cr-preview{min-height:190px;max-height:280px}
+  .cr-master{padding:12px 14px}
+  .cr-master-r{width:100%;justify-content:flex-start}
+}
+@media(max-width:620px){
+  .cr-op-grid,.cr-checklist,.cr-sim-grid{grid-template-columns:1fr}
+  .cr-scenes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cr-master-r button{flex:1 1 calc(50% - 5px);min-height:38px;font-size:12px;padding:6px 10px}
+  .cr-clock{font-size:12px;padding:3px 8px}
+}
+@media(max-width:420px){
+  .cr-scenes{grid-template-columns:1fr}
+  .cr-scene{min-height:60px}
+  .cr-preview{min-height:160px;padding:14px 12px 28px}
+  .cr-preview h3{font-size:20px}
+  .cr-master-r button{flex:1 1 100%}
+  .display-page:not(.display-worship){padding:56px 14px 72px}
+  .display-title{font-size:clamp(28px,8.5vw,48px)}
+  .display-countdown .cd-box{padding:6px 8px}
+  .display-countdown .cd-num{font-size:clamp(24px,7vw,36px)}
+}
+@media(max-width:600px){
+  .display-tools{top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));gap:5px}
+  .display-tools button{min-height:30px;padding:3px 9px;font-size:11px;border-radius:99px}
+  .welcome-lights{opacity:.35}
+}
 .display-page{height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;background:radial-gradient(circle at 50% 0,rgba(201,162,78,.18),transparent 45%),linear-gradient(145deg,#123c2b,#081f16);color:#fff8e8;display:flex;align-items:center;justify-content:center;text-align:center;padding:clamp(54px,7vh,82px) clamp(20px,4vw,64px) clamp(68px,10vh,92px);position:relative;overflow:hidden;transition:background .6s ease,padding .4s ease}
 .display-inner{width:min(1180px,100%);max-height:100%;margin:0 auto;position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .22s ease,transform .22s ease,filter .22s ease;will-change:opacity,transform}
 .display-page.display-scene-exiting .display-inner{opacity:0;transform:translateY(10px) scale(.985);filter:blur(4px)}
@@ -1092,7 +1154,6 @@ body.display-banner-on:not(.display-worship) .display-footer{opacity:.14}
 }
 
 body.display-page::after{display:none}
-@media(max-width:420px){.cr-scenes{grid-template-columns:1fr}.display-page:not(.display-worship){padding:56px 16px 72px}}
 
 @media print{
   body{background:#fff!important;color:#111!important}
@@ -1841,10 +1902,18 @@ async function publishDisplayState(state){
   broadcastLocalDisplayState(localSnapshot);
   if(!sb) return readDisplayState();
   var payload={id:1,scene:localSnapshot.scene,title:localSnapshot.title,subtitle:localSnapshot.subtitle,note:localSnapshot.note,visual_data:localSnapshot.visualData,updated_at:localSnapshot.updatedAt};
-  var r=await sb.from("event_display_state").upsert(payload,{onConflict:"id"}).select("scene,title,subtitle,note,visual_data,updated_at").single();
-  if(r.error) throw r.error;
-  if(seq === _displayPublishSeq){
-    DISPLAY_STATE={scene:r.data.scene,title:r.data.title,subtitle:r.data.subtitle,note:r.data.note,visualData:r.data.visual_data||{},updatedAt:r.data.updated_at};
+  // Attempt clean UPDATE on row 1 (succeeds with HTTP 204, triggering realtime sync without PGRST116 select error)
+  var r = await sb.from("event_display_state").update({
+    scene: payload.scene,
+    title: payload.title,
+    subtitle: payload.subtitle,
+    note: payload.note,
+    visual_data: payload.visual_data,
+    updated_at: payload.updated_at
+  }).eq("id", 1);
+  if(r && r.error){
+    var up = await sb.from("event_display_state").upsert(payload, {onConflict:"id"});
+    if(up && up.error) throw (r.error || up.error);
   }
   return readDisplayState();
 }
@@ -3141,6 +3210,13 @@ function gate(){
         '<div class="row"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"></div>'+
         '<div class="row"><button class="pri" id="login">Masuk</button></div>'+
         '<div id="err" class="mute" style="color:var(--accent);text-align:center"></div>'+
+        '<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);text-align:center;font-size:12px">'+
+          '<span class="mute" style="font-size:11px;display:block;margin-bottom:6px">Akses Cepat Gladi Resik / Simulasi:</span>'+
+          '<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap">'+
+            '<button type="button" class="soft" id="demoAdminBtn" style="font-size:11.5px;min-height:30px;padding:4px 10px">'+ic("shield","ic-sm")+' Masuk Admin (Gladi)</button>'+
+            '<button type="button" class="soft" id="demoScanBtn" style="font-size:11.5px;min-height:30px;padding:4px 10px">'+ic("scan","ic-sm")+' Masuk Petugas Scan</button>'+
+          '</div>'+
+        '</div>'+
       '</div>';
     var doLogin = function(){
       $("login").disabled = true; $("err").textContent = "";
@@ -3155,6 +3231,9 @@ function gate(){
     };
     $("login").onclick = doLogin;
     $("pw").onkeydown = function(e){ if(e.key === "Enter") doLogin(); };
+    $("em").onkeydown = function(e){ if(e.key === "Enter") $("pw").focus(); };
+    if($("demoAdminBtn")) $("demoAdminBtn").onclick = function(){ H.role = "admin"; H.userEmail = "gladi.admin@elsewedy.com"; H.tab = "dashboard"; panel(); };
+    if($("demoScanBtn")) $("demoScanBtn").onclick = function(){ H.role = "scan"; H.userEmail = "gladi.scan@elsewedy.com"; H.tab = "scan"; panel(); };
   });
 }
 
