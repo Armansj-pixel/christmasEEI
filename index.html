@@ -1644,35 +1644,20 @@ async function renderEventDisplay(){
       $("displayVisualResult").textContent="🎁 "+(v.rolling||"Sedang mengundi nomor…");
       if(visualEventKey!==v.eventKey){
         if(visualRaf)cancelAnimationFrame(visualRaf);
-        visualEventKey=v.eventKey;var last=0;
-        function spinNumber(now){if(!last)last=now;visualAngle+=(now-last)*.00135;last=now;drawPublicWheel(labels,visualAngle);visualRaf=requestAnimationFrame(spinNumber);}
-        visualRaf=requestAnimationFrame(spinNumber);
+        visualEventKey=v.eventKey;
+        var spinStart=Number(v.startAt)||Date.now(),spinAngle=Number(v.startAngle)||0,spinSpeed=Number(v.speed)||2.35;
+        function spinNumber(){visualAngle=spinAngle+((Date.now()-spinStart)/1000)*spinSpeed;drawPublicWheel(labels,visualAngle);visualRaf=requestAnimationFrame(spinNumber);}
+        spinNumber();
       }
     }else if(v.phase==="result"&&visualEventKey!==v.eventKey){
       stopPublicWheel(labels,v.angle,v.winner,v.eventKey);
     }else if(v.phase==="number-result"&&visualEventKey!==v.eventKey){
       if(visualRaf)cancelAnimationFrame(visualRaf);
-      visualEventKey=v.eventKey;
-      var resultLabels=labels.length?labels:["—"];
-      // Cari posisi berdasarkan teks nomor yang diumumkan, bukan indeks dari controller.
-      // Dengan begitu sektor di bawah jarum selalu nomor hasil yang sama.
-      var resultIndex=resultLabels.findIndex(function(label){return String(label).trim()===String(v.winner||"").trim();});
-      if(resultIndex<0)resultIndex=Math.max(0,Math.min(resultLabels.length-1,Number(v.resultIndex)||0));
-      var resultStep=Math.PI*2/resultLabels.length;
-      // Ujung jarum berada tepat di arah jam 12 (-PI/2).
-      var resultBase=-Math.PI/2-(resultIndex+.5)*resultStep;
-      var resultTarget=resultBase+(Math.ceil((visualAngle-resultBase)/(Math.PI*2))+3)*Math.PI*2;
-      var resultStart=visualAngle,resultAt=performance.now(),resultDuration=1500;
-      function settleNumber(now){
-        var u=Math.max(0,Math.min(1,(now-resultAt)/resultDuration));
-        var eased=1-Math.pow(1-u,4);
-        visualAngle=resultStart+(resultTarget-resultStart)*eased;
-        drawPublicWheel(resultLabels,visualAngle);
-        if(u<1)visualRaf=requestAnimationFrame(settleNumber);
-        else{visualRaf=null;visualAngle=resultTarget;drawPublicWheel(resultLabels,visualAngle);$("displayVisualResult").textContent="🎁 KADO "+v.winner;}
-      }
+      visualRaf=null;visualEventKey=v.eventKey;
+      // Sudut ini adalah sudut roda yang sama saat tombol STOP ditekan.
+      visualAngle=Number(v.angle)||0;
+      drawPublicWheel(labels,visualAngle);
       $("displayVisualResult").textContent="🎁 KADO "+v.winner;
-      visualRaf=requestAnimationFrame(settleNumber);
     }else{if(visualRaf)cancelAnimationFrame(visualRaf);visualRaf=null;drawPublicWheel(labels,visualAngle);}
   }
   try{paint(await loadDisplayState());}
@@ -3188,11 +3173,11 @@ function tabKado(){
 
   // Undian nomor: hasil baru ditetapkan ketika tombol STOP ditekan.
   if($("open1")){
-    var nomorTimer=null,nomorTicks=0,nomorCurrent=null,numberPool=[];
+    var numberStartedAt=0,numberStartAngle=0,numberSpeed=2.35,numberPool=[];
     $("open1").onclick=async function(){
       var cur=gifts.filter(function(x){return x.id===H.curKado;})[0];
       if(!cur||cur.get_no)return;
-      if(!nomorTimer){
+      if(!numberStartedAt){
         if(H.busy)return;
         var available=gifts.filter(function(x){return !x.get_no;}).map(function(x){return x.gift_no;});
         var future=gifts.filter(function(x){return !x.get_no&&x.id!==cur.id;});
@@ -3215,28 +3200,32 @@ function tabKado(){
           return canComplete(future,available.filter(function(no){return no!==candidate;}));
         });
         if(!numberPool.length){alert("Tidak ditemukan kombinasi nomor yang valid. Undian dihentikan agar tidak ada peserta mendapat kado sendiri.");return;}
-        H.busy=true;nomorTicks=0;nomorCurrent=numberPool[0];
-        var numberSpinKey="number-spin-"+Date.now();
+        H.busy=true;
+        numberStartedAt=Date.now();
+        numberStartAngle=0;
+        var numberSpinKey="number-spin-"+numberStartedAt;
         $("open1").className="red";$("open1").textContent="⏹ STOP & TETAPKAN NOMOR";
-        if($("ksub"))$("ksub").textContent="Nomor untuk "+cur.name+" sedang diundi secara acak…";
+        if($("ksub"))$("ksub").textContent="Roda sedang berputar untuk "+cur.name+". Tekan STOP untuk menghentikan roda.";
         if($("cancelCur"))$("cancelCur").disabled=true;
-        publishEventActivity("kado","🎁 TUKAR KADO","🎲 MENGUNDI NOMOR KADO",cur.name,{
-          kind:"kado",phase:"number-spin",candidate:cur.name,rolling:fmtGiftNo(nomorCurrent),
-          labels:numberPool.map(fmtGiftNo),eventKey:numberSpinKey
+        publishEventActivity("kado","🎁 TUKAR KADO","🎲 RODA NOMOR KADO BERPUTAR",cur.name,{
+          kind:"kado",phase:"number-spin",candidate:cur.name,
+          labels:numberPool.map(fmtGiftNo),startAt:numberStartedAt,
+          startAngle:numberStartAngle,speed:numberSpeed,eventKey:numberSpinKey
         });
-        nomorTimer=setInterval(function(){
-          nomorCurrent=numberPool[cryptoRandInt(numberPool.length)];
-          if($("kno"))$("kno").textContent="🎁 Kado #"+fmtGiftNo(nomorCurrent);
-          publishEventActivity("kado","🎁 TUKAR KADO","🎲 MENGUNDI NOMOR KADO",cur.name,{
-            kind:"kado",phase:"number-spin",candidate:cur.name,rolling:fmtGiftNo(nomorCurrent),
-            labels:available.map(fmtGiftNo),eventKey:numberSpinKey
-          });
-          SFX.tick(760+(nomorTicks%2)*90);nomorTicks++;
-        },95);
         return;
       }
-      clearInterval(nomorTimer);nomorTimer=null;
-      var resultNo=nomorCurrent;
+
+      // Sudut roda dihitung dari waktu START yang sama dengan Event Display.
+      // Nomor pemenang diambil dari sektor yang tepat berada di bawah jarum saat STOP.
+      var stoppedAt=Date.now();
+      var stopAngle=numberStartAngle+((stoppedAt-numberStartedAt)/1000)*numberSpeed;
+      var stepAngle=Math.PI*2/numberPool.length;
+      var pointerOffset=(((-Math.PI/2-stopAngle)%(Math.PI*2))+(Math.PI*2))%(Math.PI*2);
+      var resultIndex=Math.floor(pointerOffset/stepAngle);
+      resultIndex=Math.max(0,Math.min(numberPool.length-1,resultIndex));
+      var resultNo=numberPool[resultIndex];
+      numberStartedAt=0;
+      if(!resultNo){H.busy=false;alert("Posisi jarum tidak dapat dibaca. Silakan ulangi undian.");tabKado();return;}
       // Simpan dahulu ke Supabase. Hasil baru dianggap sah setelah database mengonfirmasi.
       H.busy=true;
       $("open1").disabled=true;
@@ -3258,10 +3247,9 @@ function tabKado(){
       saveKadoState();
       H.busy=false;
       SFX.win();launchConfetti(4200);
-      var resultIndex=numberPool.indexOf(resultNo);
       publishEventActivity("kado","🎉 HASIL TUKAR KADO",cur.name,"Mendapatkan Kado #"+fmtGiftNo(resultNo),{
         kind:"kado",phase:"number-result",winner:fmtGiftNo(resultNo),candidate:cur.name,
-        labels:numberPool.map(fmtGiftNo),resultIndex:resultIndex,eventKey:"number-result-"+Date.now()
+        labels:numberPool.map(fmtGiftNo),resultIndex:resultIndex,angle:stopAngle,eventKey:"number-result-"+Date.now()
       });
       tabKado();
     };
