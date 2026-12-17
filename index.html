@@ -3094,10 +3094,10 @@ function tabKado(){
     if(btn){btn.disabled=true;btn.textContent="Menyiapkan undian…";}
     try{
       var ids=gifts.map(function(x){return x.id;});
-      var result=await sb.from("hadir").update({get_no:null}).in("id",ids);
+      var result=await sb.from("hadir").update({get_no:0}).in("id",ids);
       if(result.error)throw result.error;
-      gifts.forEach(function(x){x.get_no=null;});
-      H.rows.forEach(function(x){if(ids.indexOf(x.id)!==-1)x.get_no=null;});
+      gifts.forEach(function(x){x.get_no=0;});
+      H.rows.forEach(function(x){if(ids.indexOf(x.id)!==-1)x.get_no=0;});
       H.rev={};H.curKado=null;H.kadoReady=true;
       try{localStorage.setItem(K_KADO_READY,"1");}catch(e){}
       saveKadoState();SFX.ok();
