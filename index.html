@@ -1481,19 +1481,11 @@ async function renderEventDisplay(){
     });
     ctx.beginPath();ctx.arc(cx,cy,43,0,Math.PI*2);ctx.fillStyle="#fff8e8";ctx.fill();ctx.lineWidth=7;ctx.strokeStyle="#d4ae5b";ctx.stroke();ctx.fillStyle="#a51d2a";ctx.font="bold 34px Georgia";ctx.textAlign="center";ctx.fillText("★",cx,cy+12);
   }
-  function stopPublicWheel(labels,winner,eventKey){
+  function stopPublicWheel(labels,angle,winner,eventKey){
     if(visualRaf)cancelAnimationFrame(visualRaf);
-    var list=(labels||[]).slice(0,80),idx=list.indexOf(winner);if(idx<0)idx=0;
-    var step=Math.PI*2/Math.max(1,list.length),target=-Math.PI/2-(idx+.5)*step;
-    target+=(Math.max(5,Math.ceil((visualAngle-target)/(Math.PI*2)))*Math.PI*2);
-    var from=visualAngle,started=performance.now(),duration=2600;
-    function frame(now){
-      var p=Math.min(1,(now-started)/duration),e=1-Math.pow(1-p,4);
-      visualAngle=from+(target-from)*e;drawPublicWheel(list,visualAngle);
-      if(p<1)visualRaf=requestAnimationFrame(frame);
-      else{visualRaf=null;$("displayVisualResult").textContent=$("displayVisualKicker").textContent.indexOf("NOMOR")>=0?"🎁 KADO "+winner:"🎉 "+winner+" 🎉";}
-    }
-    visualEventKey=eventKey;visualRaf=requestAnimationFrame(frame);
+    visualRaf=null;visualEventKey=eventKey;visualAngle=Number(angle)||0;
+    drawPublicWheel(labels,visualAngle);
+    $("displayVisualResult").textContent="🎉 "+(winner||"")+" 🎉";
   }
   function paint(st){
     st=st||readDisplayState();document.body.classList.toggle("display-welcome",st.scene==="welcome");
@@ -1504,12 +1496,27 @@ async function renderEventDisplay(){
     var labels=v.labels||[];
     $("displayVisualKicker").textContent=v.kind==="doorprize"?"RODA UNDIAN DOORPRIZE":((v.phase==="number-spin"||v.phase==="number-result")?"PENGUNDIAN NOMOR KADO":"PENGUNDIAN PESERTA TUKAR KADO");
     $("displayVisualResult").textContent=(v.phase==="result"?"🎉 "+(v.winner||"")+" 🎉":v.phase==="number-result"?"🎁 KADO "+(v.winner||""):"");
-    if(v.phase==="spinning"||v.phase==="number-spin"){
-      if(visualRaf)cancelAnimationFrame(visualRaf);
-      var last=0;function spin(now){if(!last)last=now;visualAngle+=(now-last)*.00135;last=now;drawPublicWheel(labels,visualAngle);visualRaf=requestAnimationFrame(spin);}
-      visualRaf=requestAnimationFrame(spin);
-    }else if((v.phase==="result"||v.phase==="number-result")&&visualEventKey!==v.eventKey){stopPublicWheel(labels,v.winner,v.eventKey);if(v.phase==="number-result")$("displayVisualResult").textContent="🎁 KADO "+v.winner;}
-    else{if(visualRaf)cancelAnimationFrame(visualRaf);visualRaf=null;drawPublicWheel(labels,visualAngle);}
+    if(v.phase==="spinning"){
+      if(visualEventKey!==v.eventKey){
+        if(visualRaf)cancelAnimationFrame(visualRaf);
+        visualEventKey=v.eventKey;
+        var startAt=Number(v.startAt)||Date.now(),startAngle=Number(v.startAngle)||0,speed=Number(v.speed)||1.35;
+        function spin(){visualAngle=startAngle+((Date.now()-startAt)/1000)*speed;drawPublicWheel(labels,visualAngle);visualRaf=requestAnimationFrame(spin);}
+        spin();
+      }
+    }else if(v.phase==="number-spin"){
+      if(visualEventKey!==v.eventKey){
+        if(visualRaf)cancelAnimationFrame(visualRaf);
+        visualEventKey=v.eventKey;var last=0;
+        function spinNumber(now){if(!last)last=now;visualAngle+=(now-last)*.00135;last=now;drawPublicWheel(labels,visualAngle);visualRaf=requestAnimationFrame(spinNumber);}
+        visualRaf=requestAnimationFrame(spinNumber);
+      }
+    }else if(v.phase==="result"&&visualEventKey!==v.eventKey){
+      stopPublicWheel(labels,v.angle,v.winner,v.eventKey);
+    }else if(v.phase==="number-result"&&visualEventKey!==v.eventKey){
+      if(visualRaf)cancelAnimationFrame(visualRaf);visualRaf=null;visualEventKey=v.eventKey;drawPublicWheel(labels,visualAngle);
+      $("displayVisualResult").textContent="🎁 KADO "+v.winner;
+    }else{if(visualRaf)cancelAnimationFrame(visualRaf);visualRaf=null;drawPublicWheel(labels,visualAngle);}
   }
   try{paint(await loadDisplayState());}
   catch(e){$("displayTitle").textContent="Koneksi layar belum tersedia";$("displaySubtitle").textContent="Periksa koneksi internet dan Supabase.";console.error(e);}
@@ -2554,8 +2561,8 @@ function renderWonList(){
 function tabDoor(){
   var pool = getDoorPool();
 
-  if(H._spinRaf){ cancelAnimationFrame(H._spinRaf); H._spinRaf = null; } SFX.drumStop();
-  H.spinState = "idle"; // idle | spinning | stopping
+  if(H._spinRaf){ cancelAnimationFrame(H._spinRaf); H._spinRaf = null; }
+  H.spinState = "idle"; // idle | spinning
 
   $("body").innerHTML =
    (H.fs ? '<div class="fs-tools sans"><button class="soft" id="sndFS" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="fsbtn">'+ic("x","ic-sm")+' Keluar</button></div>' : '')+
@@ -2575,116 +2582,57 @@ function tabDoor(){
   if($("fsbtn")) $("fsbtn").onclick = toggleFS;
   if($("sndFS")) $("sndFS").onclick = toggleSound;
 
-  var step = pool.length ? (Math.PI * 2) / pool.length : 1;
-  var vel = 0;         // rad per detik
-  var decel = 0;       // perlambatan rad per detik^2
-  var lastTime = 0;
-  var lastSlice = -1;
-
-  function tickSound(){
-    if(!pool.length) return;
-    var norm = (((-Math.PI / 2 - H.angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-    var slice = Math.floor(norm / step);
-    if(slice !== lastSlice){
-      lastSlice = slice;
-      SFX.tick(680 + (slice % 2) * 90);
-    }
-  }
-
-  function loop(now){
-    if(!lastTime) lastTime = now;
-    var dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
-
-    if(H.spinState === "spinning"){
-      var targetVel = 26;
-      if(vel < targetVel) vel = Math.min(targetVel, vel + 38 * dt);
-      H.angle += vel * dt;
-      drawWheel(pool, H.angle);
-      tickSound();
-      H._spinRaf = requestAnimationFrame(loop);
-    } else if(H.spinState === "stopping"){
-      vel = Math.max(0, vel - decel * dt);
-      H.angle += vel * dt;
-      drawWheel(pool, H.angle);
-
-      if(vel > 0.04){
-        H._spinRaf = requestAnimationFrame(loop);
-      } else {
-        H._spinRaf = null;
-        H.spinState = "idle";
-        // Baca pemenang murni dari irisan yang berhenti tepat di bawah panah merah (-PI/2)
-        var norm = (((-Math.PI / 2 - H.angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-        var winIdx = Math.floor(norm / step) % pool.length;
-        var w = pool[winIdx];
-        var nextWonNo = H.rows.filter(function(x){return x.won;}).length + 1;
-        H.lastWin = w.name;
-        if($("pick")) $("pick").textContent = "🎉 " + w.name + " 🎉";
-        publishEventActivity("doorprize","🎉 PEMENANG DOORPRIZE",w.name,"Selamat!",{kind:"doorprize",phase:"result",labels:pool.map(function(x){return x.name;}),winner:w.name,eventKey:"door-result-"+Date.now()});
-        SFX.win();
-
-        sb.from("hadir").update({won: nextWonNo}).eq("id", w.id).then(function(r){
-          if(r.error){
-            H.lastWin = null;
-            SFX.err();
-            if($("pick")) $("pick").textContent = "Gagal menyimpan pemenang: " + r.error.message;
-          } else {
-            w.won = nextWonNo;
-            updateTopStats();
-            renderWonList();
-          }
-          // Biarkan roda tetap berhenti di nama pemenang (tidak langsung diacak/dihapus)
-          // Aktifkan kembali tombol START setelah 0.4 detik agar siap putaran berikutnya
-          setTimeout(function(){
-            H.busy = false;
-            var rem = H.rows.filter(function(x){return !x.won;}).length;
-            var btn = $("draw");
-            if(btn){
-              btn.className = "pri";
-              btn.textContent = rem ? "▶ START Putar Roda" : "Semua sudah menang";
-              btn.disabled = !rem;
-            }
-            if($("shufBtn")) $("shufBtn").disabled = rem < 2;
-          }, 400);
-        });
-      }
-    }
-  }
+  var speed = 1.35;
+  var spinStartAt = 0, spinStartAngle = 0;
 
   $("draw").onclick = function(){
     var btn = $("draw");
-
     if(H.spinState === "idle" && !H.busy){
-      // Perbarui daftar peserta roda tepat saat START putaran baru ditekan (pemenang sebelumnya baru dikeluarkan di sini)
       pool = getDoorPool();
-      if(!pool.length){
-        btn.disabled = true;
-        btn.textContent = "Semua sudah menang";
-        return;
-      }
-      step = (Math.PI * 2) / pool.length;
-      if($("doorTitle")) $("doorTitle").innerHTML = ic("trophy","ic-sm") + " Spin Wheel Doorprize (" + pool.length + " peserta)";
-      H.busy = true;
-      H.lastWin = null;
-      H.spinState = "spinning";
-      vel = 8 + cryptoRandFloat() * 4;
-      lastTime = 0;
-      lastSlice = -1;
-      if($("shufBtn")) $("shufBtn").disabled = true;
-      btn.className = "red";
-      btn.textContent = "⏹ STOP Roda!";
-      if($("pick")) $("pick").textContent = "Roda berputar… Tekan STOP kapan saja! 🎶";
-      publishEventActivity("doorprize","🏆 DOORPRIZE","🎡 RODA SEDANG BERPUTAR","Bersiaplah menyambut pemenang!",{kind:"doorprize",phase:"spinning",labels:pool.map(function(x){return x.name;}),eventKey:"door-"+Date.now()});
-      H._spinRaf = requestAnimationFrame(loop);
-    } else if(H.spinState === "spinning"){
-      H.spinState = "stopping";
-      var coastSec = 2.6 + cryptoRandFloat() * 1.0;
-      decel = vel / coastSec;
-      SFX.drumStart();
-      btn.disabled = true;
-      btn.textContent = "🥁 Drumroll…";
-      if($("pick")) $("pick").textContent = "🥁 Siapa yang dapat…? 🥁";
-      publishEventActivity("doorprize","🏆 DOORPRIZE","🥁 SIAPA PEMENANGNYA?","Panitia sedang menghentikan roda undian…");
+      if(!pool.length){btn.disabled=true;btn.textContent="Semua sudah menang";return;}
+      H.busy=true;H.lastWin=null;H.spinState="spinning";
+      spinStartAt=Date.now();spinStartAngle=Number(H.angle)||0;
+      if($("doorTitle")) $("doorTitle").innerHTML=ic("trophy","ic-sm")+" Spin Wheel Doorprize ("+pool.length+" peserta)";
+      if($("shufBtn")) $("shufBtn").disabled=true;
+      btn.className="red";btn.textContent="⏹ STOP Roda!";
+      if($("pick")) $("pick").textContent="Roda berputar. Tekan STOP untuk membekukan posisi saat ini.";
+      publishEventActivity("doorprize","🏆 DOORPRIZE","🎡 RODA SEDANG BERPUTAR","Roda bergerak secara langsung. Tekan STOP untuk membekukan posisi.",{
+        kind:"doorprize",phase:"spinning",labels:pool.map(function(x){return x.name;}),
+        startAt:spinStartAt,startAngle:spinStartAngle,speed:speed,eventKey:"door-"+spinStartAt
+      });
+      return;
+    }
+    if(H.spinState==="spinning"){
+      // Bekukan roda pada sudut yang sama dengan yang dihitung untuk menentukan pemenang.
+      var stoppedAt=Date.now();
+      H.angle=spinStartAngle+((stoppedAt-spinStartAt)/1000)*speed;
+      H.spinState="idle";
+      if(H._spinRaf){cancelAnimationFrame(H._spinRaf);H._spinRaf=null;}
+      var step=Math.PI*2/pool.length;
+      var norm=(((-Math.PI/2-H.angle)%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+      var winIdx=Math.floor(norm/step)%pool.length;
+      var w=pool[winIdx];
+      var nextWonNo=H.rows.filter(function(x){return x.won;}).length+1;
+      H.lastWin=w.name;
+      btn.disabled=true;btn.textContent="Menyimpan hasil…";
+      if($("pick")) $("pick").textContent="Pemenang: "+w.name;
+      // Publikasikan sudut final apa adanya; Event Display tidak menggeser roda lagi.
+      publishEventActivity("doorprize","🎉 PEMENANG DOORPRIZE",w.name,"Roda berhenti. Pemenang adalah nama tepat di bawah penunjuk.",{
+        kind:"doorprize",phase:"result",labels:pool.map(function(x){return x.name;}),
+        angle:H.angle,winner:w.name,eventKey:"door-result-"+stoppedAt
+      });
+      sb.from("hadir").update({won:nextWonNo}).eq("id",w.id).then(function(r){
+        if(r.error){
+          H.lastWin=null;H.busy=false;SFX.err();
+          if($("pick")) $("pick").textContent="Gagal menyimpan pemenang: "+r.error.message;
+          if(btn){btn.disabled=false;btn.className="pri";btn.textContent="▶ Coba lagi";}
+          return;
+        }
+        w.won=nextWonNo;updateTopStats();renderWonList();H.busy=false;
+        var rem=H.rows.filter(function(x){return !x.won;}).length;
+        if(btn){btn.className="pri";btn.textContent=rem?"▶ START Putar Roda":"Semua sudah menang";btn.disabled=!rem;}
+        if($("shufBtn")) $("shufBtn").disabled=rem<2;
+      });
     }
   };
 }
