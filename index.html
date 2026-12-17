@@ -424,24 +424,24 @@ textarea{min-height:110px;resize:vertical}
 .stage-name{font-family:"Young Serif",Georgia,serif;font-size:clamp(22px,5vw,40px);color:var(--ink);margin:6px 0}
 .stage-no{font-family:"Young Serif",Georgia,serif;font-size:38px;color:var(--accent);margin:8px 0}
 
-body.fs-mode{
-  display:flex;align-items:center;justify-content:center;
-  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
-}
-body.fs-mode .wrap{max-width:760px;padding:0}
+/* Fullscreen undian: memenuhi seluruh viewport */
+body.fs-mode{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:hidden!important;display:block!important;padding:0!important;margin:0!important;background:#071a12!important}
+body.fs-mode .wrap{position:fixed!important;inset:0!important;width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;display:flex!important;align-items:stretch!important;justify-content:stretch!important;overflow:auto!important}
 body.fs-mode .fs-hide{display:none!important}
-body.fs-mode .fs-main{border:2px solid var(--gold);padding:28px 24px;margin:0}
-body.fs-mode .wheel-box{width:min(62vh,450px,78vw)}
-body.fs-mode .big{font-size:38px}
-body.fs-mode .stage{padding:36px 24px}
-body.fs-mode .stage-name{font-size:clamp(28px,6vw,48px)}
-body.fs-mode .stage-no{font-size:60px}
-body.fs-mode button{font-size:17px;padding:14px 22px}
-.fs-tools{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:60;display:flex;gap:8px}
+body.fs-mode .fs-main{box-sizing:border-box;width:100%!important;max-width:none!important;min-height:100vh!important;min-height:100dvh!important;height:auto!important;margin:0!important;padding:clamp(58px,7vh,86px) clamp(14px,4vw,56px) clamp(18px,4vh,40px)!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:radial-gradient(ellipse at 50% 0%,rgba(45,112,76,.42),transparent 58%),linear-gradient(145deg,#102d20,#071a12 75%)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:clamp(8px,2vh,20px)!important}
+body.fs-mode .fs-main>*{width:min(100%,1100px)}
+body.fs-mode .fs-banner{display:block;text-align:center;margin:0 auto 4px}
+body.fs-mode .fs-banner h2{font-size:clamp(22px,4vw,38px);margin:0 0 5px}
+body.fs-mode .wheel-box{width:min(68vh,68vw,620px)!important;max-width:100%;margin:0 auto}
+body.fs-mode .big{font-size:clamp(24px,4vw,46px);margin:0 auto}
+body.fs-mode .stage{width:min(100%,1000px);box-sizing:border-box;padding:clamp(20px,5vh,56px) clamp(12px,4vw,40px);margin:auto}
+body.fs-mode .stage-name{font-size:clamp(30px,6vw,72px)}
+body.fs-mode .stage-no{font-size:clamp(42px,7vw,82px)}
+body.fs-mode button{font-size:clamp(15px,2vw,20px);padding:13px 22px}
+.fs-tools{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:1000;display:flex;gap:8px}
+.fs-tools button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(12px);color:#fff}
 .fs-banner{display:none;text-align:center;margin-bottom:12px}
-body.fs-mode .fs-banner{display:block}
-.fs-banner h2{font-size:24px;margin:0}
-
+@media(max-width:600px){body.fs-mode .fs-main{justify-content:center;padding:58px 12px 18px!important}body.fs-mode .wheel-box{width:min(66vw,48vh,390px)!important}body.fs-mode .fs-banner{margin-bottom:0}body.fs-mode .stage{padding:20px 12px}body.fs-mode .stage-name{font-size:clamp(26px,8vw,42px)}body.fs-mode .stage-no{font-size:clamp(38px,10vw,54px)}}
 @media (max-width:520px){
   .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
