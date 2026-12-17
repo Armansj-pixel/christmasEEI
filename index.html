@@ -818,7 +818,7 @@ body::after{
 .display-title{font:400 clamp(42px,8vw,104px)/1.08 "Young Serif",Georgia,serif;color:#fff9e9;margin:24px auto;text-shadow:0 5px 30px rgba(0,0,0,.28);max-width:1100px}
 .display-subtitle{font-size:clamp(18px,2.5vw,30px);color:#f2d58d;margin:0 auto 18px;max-width:900px}
 .display-note{font-size:clamp(14px,1.6vw,21px);color:rgba(255,248,232,.78);white-space:pre-wrap;max-width:900px;margin:0 auto}
-.worship-display{width:min(1600px,98vw);height:88vh;min-height:520px;max-height:94vh;overflow:hidden;margin:auto;padding:0;border:0;border-radius:12px;background:#101510;box-shadow:0 18px 60px rgba(0,0,0,.32);display:block}.worship-pdf-frame{display:block;width:100%;height:100%;border:0;background:#101510}
+.worship-display{width:min(1600px,98vw);height:88vh;min-height:320px;max-height:94vh;overflow:hidden;margin:auto;padding:0;border:0;border-radius:12px;background:#101510;box-shadow:0 18px 60px rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center}.worship-slide-canvas{display:block;width:100%;height:100%;object-fit:contain;background:#101510}.worship-loading{color:#f2d58d;font-size:clamp(16px,2vw,26px);padding:24px;text-align:center}
 .worship-kicker{font-size:clamp(12px,1.5vw,19px);letter-spacing:.16em;text-transform:uppercase;color:#e7ca82;font-weight:700}
 .worship-title{font:600 clamp(34px,5.3vw,76px)/1.05 "Young Serif",Georgia,serif;color:#fff9e9;margin:18px 0 26px}
 .worship-lines{font-size:clamp(18px,2.1vw,30px);line-height:1.5;color:#fff8e8;white-space:pre-wrap}
@@ -928,6 +928,7 @@ body.fs-mode .stage-no{min-height:1.2em}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 // ===== KONFIGURASI =====
 var SUPABASE_URL = "https://unidbezguipmnyqyefct.supabase.co";
@@ -1485,7 +1486,7 @@ var WORSHIP_SLIDES = [
 var WORSHIP_PDF_URL="https://unidbezguipmnyqyefct.supabase.co/storage/v1/object/public/event-assets/Tata%20Ibadah%20Perayaan%20Natal%20PT.%20Elsewedy%20Electric%20Indonesia%202026.pdf";
 function worshipSlideMarkup(index){
  var page=Math.max(1,Math.min(16,(Number(index)||0)+1));
- return '<iframe class="worship-pdf-frame" title="Tata Ibadah Natal EEI 2026 halaman '+page+'" src="'+WORSHIP_PDF_URL+'#page='+page+'&amp;toolbar=0&amp;navpanes=0&amp;view=FitH" loading="eager" allow="fullscreen"></iframe>';
+ return '<div class="worship-loading" id="worshipLoading">Memuat slide tata ibadah '+page+'…</div><canvas class="worship-slide-canvas" id="worshipCanvas" aria-label="Slide tata ibadah halaman '+page+'" hidden></canvas>';
 }
 
 /* ===== Event Display State (Supabase sebagai sumber data utama) ===== */
@@ -1540,6 +1541,32 @@ async function renderEventDisplay(){
   for(var k=0;k<12;k++) sparks+='<i class="welcome-spark" style="left:'+Math.round(Math.random()*94+3)+'%;top:'+Math.round(Math.random()*78+8)+'%;animation-delay:-'+(Math.random()*3)+'s">✧</i>';
   document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-tools"><button id="displayFs">⛶ Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-visual" id="displayVisual" hidden><div class="display-visual-kicker" id="displayVisualKicker">UNDIAN BERLANGSUNG</div><div class="display-wheel-wrap"><div class="display-wheel-pointer">▼</div><canvas id="displayWheel" width="720" height="720"></canvas></div><div class="display-visual-result" id="displayVisualResult"></div></div><div class="display-note" id="displayNote"></div><section class="worship-display" id="displayWorship" hidden></section></main><div class="display-footer"><span>© 2026 Elsewedy Electric Indonesia</span><span>Developed by Carlo Tech</span><strong>AD MAIOREM DEI GLORIAM</strong></div>';
   var visualRaf=null,visualAngle=0,visualEventKey=null;
+  var worshipPdfDoc=null,worshipPdfPromise=null,worshipRenderToken=0,worshipRenderedPage=0;
+  async function renderWorshipPage(index){
+    var pageNo=Math.max(1,Math.min(16,(Number(index)||0)+1));
+    var canvas=$("worshipCanvas"),loading=$("worshipLoading");if(!canvas)return;
+    var token=++worshipRenderToken;
+    if(loading){loading.hidden=false;loading.textContent="Memuat slide tata ibadah "+pageNo+"…";}
+    canvas.hidden=true;
+    try{
+      if(!window.pdfjsLib)throw new Error("Mesin pembaca slide belum termuat. Muat ulang layar Event.");
+      if(!worshipPdfDoc){
+        if(!worshipPdfPromise){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";worshipPdfPromise=pdfjsLib.getDocument({url:WORSHIP_PDF_URL,rangeChunkSize:65536}).promise;}
+        worshipPdfDoc=await worshipPdfPromise;
+      }
+      if(token!==worshipRenderToken)return;
+      if(pageNo>worshipPdfDoc.numPages)throw new Error("Halaman "+pageNo+" tidak tersedia (dokumen memiliki "+worshipPdfDoc.numPages+" halaman).");
+      var page=await worshipPdfDoc.getPage(pageNo);if(token!==worshipRenderToken)return;
+      var host=$("displayWorship"),base=page.getViewport({scale:1});
+      var scale=Math.min((host.clientWidth||1600)/base.width,(host.clientHeight||900)/base.height)*Math.min(window.devicePixelRatio||1,2);
+      var viewport=page.getViewport({scale:Math.max(.5,scale)}),ctx=canvas.getContext("2d",{alpha:false});
+      canvas.width=Math.floor(viewport.width);canvas.height=Math.floor(viewport.height);
+      await page.render({canvasContext:ctx,viewport:viewport,background:"#ffffff"}).promise;
+      if(token!==worshipRenderToken)return;
+      worshipRenderedPage=pageNo;canvas.hidden=false;if(loading)loading.hidden=true;
+    }catch(e){if(token!==worshipRenderToken)return;if(loading){loading.hidden=false;loading.textContent="Slide gagal dimuat: "+(e&&e.message?e.message:"Periksa koneksi dan akses file PDF.");}}
+  }
+  window.addEventListener("resize",function(){var w=$("displayWorship");if(w&&!w.hidden&&worshipRenderedPage)renderWorshipPage(worshipRenderedPage-1);});
   function drawPublicWheel(labels,angle){
     var c=$("displayWheel");if(!c)return;
     var ctx=c.getContext("2d"),cx=c.width/2,cy=c.height/2,r=cx-10,items=(labels||[]).slice(0,80);
@@ -1564,7 +1591,8 @@ async function renderEventDisplay(){
       worship.hidden=!isWorship;
       if(isWorship){
         $("displayTitle").hidden=true;$("displaySubtitle").hidden=true;$("displayNote").hidden=true;$("displayVisual").hidden=true;
-        worship.innerHTML=worshipSlideMarkup(st.visualData&&st.visualData.slide||0);
+        if(!$("worshipCanvas"))worship.innerHTML=worshipSlideMarkup(st.visualData&&st.visualData.slide||0);
+        renderWorshipPage(st.visualData&&st.visualData.slide||0);
       }else{$("displayTitle").hidden=false;$("displaySubtitle").hidden=false;$("displayNote").hidden=false;}
     }
     $("displayTitle").textContent=st.title||"";$("displaySubtitle").textContent=st.subtitle||"";$("displayNote").textContent=st.note||"";
