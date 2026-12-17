@@ -1671,12 +1671,21 @@ async function tabControlRoom(){
     $("crNote").value=state.note==null?sc.note:state.note;
     $("sceneChoices").innerHTML=DISPLAY_SCENES.map(function(x){return '<button class="cr-scene '+(x.id===state.scene?'on':'')+'" data-scene="'+x.id+'">'+x.label+'</button>';}).join("");
     updatePreview();
+    var wc=$("crWorshipControls"),isW=state.scene==="worship";
+    if(wc){
+      wc.classList.toggle("active",isW);
+      if(isW){
+        var slide=Math.max(0,Math.min(15,Number((state.visualData||{}).slide)||0));
+        $("crWorshipCount").textContent="Slide "+(slide+1)+" dari 16 · "+WORSHIP_SLIDES[slide].title;
+        $("crWorshipSelect").innerHTML=WORSHIP_SLIDES.map(function(x,i){return '<option value="'+i+'" '+(i===slide?'selected':'')+'>'+(i+1)+'. '+esc(x.title)+'</option>';}).join("");
+      }
+    }
   }
   function capture(){state.title=$("crTitle").value;state.subtitle=$("crSubtitle").value;state.note=$("crNote").value;}
   function choose(id){
     capture();
     var sc=DISPLAY_SCENES.filter(function(x){return x.id===id;})[0];if(!sc)return;
-    state.scene=id;state.title=sc.title;state.subtitle=sc.subtitle;state.note=sc.note;dirty=true;fill();
+    state.scene=id;state.title=sc.title;state.subtitle=sc.subtitle;state.note=sc.note;if(id==="worship")state.visualData=Object.assign({},state.visualData||{},{slide:0});dirty=true;fill();
     queueDisplaySave(false);
   }
   $("sceneChoices").onclick=function(e){var b=e.target.closest("[data-scene]");if(b)choose(b.dataset.scene);};
