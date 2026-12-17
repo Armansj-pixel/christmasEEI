@@ -1558,8 +1558,17 @@ async function renderEventDisplay(){
   }
   function paint(st){
     st=st||readDisplayState();document.body.classList.toggle("display-welcome",st.scene==="welcome");
+    var worship=$("displayWorship"),isWorship=st.scene==="worship";
+    if(worship){
+      worship.hidden=!isWorship;
+      if(isWorship){
+        $("displayTitle").hidden=true;$("displaySubtitle").hidden=true;$("displayNote").hidden=true;$("displayVisual").hidden=true;
+        worship.innerHTML=worshipSlideMarkup(st.visualData&&st.visualData.slide||0);
+      }else{$("displayTitle").hidden=false;$("displaySubtitle").hidden=false;$("displayNote").hidden=false;}
+    }
     $("displayTitle").textContent=st.title||"";$("displaySubtitle").textContent=st.subtitle||"";$("displayNote").textContent=st.note||"";
     var v=st.visualData||{},active=(st.scene==="doorprize"||st.scene==="kado")&&!!v.kind,panel=$("displayVisual");
+    if(isWorship)return;
     panel.hidden=!active;
     if(!active){if(visualRaf)cancelAnimationFrame(visualRaf);visualRaf=null;return;}
     var labels=v.labels||[];
