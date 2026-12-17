@@ -1,0 +1,8 @@
+{
+  "name": "Undangan Natal Persekutuan Doa Elsewedy 2026",
+  "description": "Aplikasi undangan natal interaktif dan dashboard panitia untuk Persekutuan Doa Elsewedy 2026, dilengkapi QR code check-in, undian doorprize, dan tukar kado.",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
