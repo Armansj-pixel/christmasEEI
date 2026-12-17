@@ -2573,7 +2573,7 @@ function tabDoor(){
   H.spinState = "idle"; // idle | spinning
 
   $("body").innerHTML =
-   (H.fs ? '<div class="fs-tools sans"><button class="soft" id="sndFS" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="fsbtn">'+ic("x","ic-sm")+' Keluar</button></div>' : '')+
+   (H.fs ? '<div class="fs-tools sans"><button class="soft" id="sndFS" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="fsbtnTop">'+ic("x","ic-sm")+' Keluar</button></div>' : '')+
    '<div class="card sans fs-main" style="text-align:center">'+
      '<div class="fs-banner"><button class="soft" id="backControl" style="margin-bottom:10px">← Kembali ke Panel Panitia</button><h2>🎄 Undian Doorprize '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
       '<div class="card-head">'+
@@ -2585,11 +2585,12 @@ function tabDoor(){
       '<div class="row" style="justify-content:center"><button class="pri" id="draw" style="min-width:min(100%,320px);min-height:56px;font-size:18px"'+(pool.length?"":" disabled")+'>▶ START Putar Roda</button></div>'+
       '<div class="mute" style="margin-top:8px;text-align:center">Peserta doorprize adalah seluruh tamu yang sudah check-in.</div>'+
     '</div>'+
-    '<div class="card sans"><div class="card-head"><span class="card-title" id="wonCount"></span></div><div id="wonList"></div></div>';
+    '<div class="card sans fs-hide"><div class="card-head"><span class="card-title" id="wonCount"></span></div><div id="wonList"></div></div>';
 
   renderWonList();
   drawWheel(pool,H.angle);
   if($("fsbtn")) $("fsbtn").onclick = toggleFS;
+  if($("fsbtnTop")) $("fsbtnTop").onclick = toggleFS;
   if($("sndFS")) $("sndFS").onclick = toggleSound;
 
   var speed = 2.8;
@@ -2710,7 +2711,7 @@ function tabKado(){
   }
 
   $("body").innerHTML =
-   (H.fs ? '<div class="fs-tools sans"><button class="soft" id="sndFS" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="fsbtn">'+ic("x","ic-sm")+' Keluar</button></div>' : '')+
+   (H.fs ? '<div class="fs-tools sans"><button class="soft" id="sndFS" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="fsbtnTop">'+ic("x","ic-sm")+' Keluar</button></div>' : '')+
    '<div class="card sans fs-main">'+
      '<div class="fs-banner"><button class="soft" id="backControl" style="margin-bottom:10px">← Kembali ke Panel Panitia</button><h2>🎁 Tukar Kado '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
      '<div class="card-head fs-hide">'+
