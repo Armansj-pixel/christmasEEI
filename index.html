@@ -2575,7 +2575,7 @@ function tabDoor(){
   $("body").innerHTML =
    (H.fs ? '<div class="fs-tools sans"><button class="soft" id="sndFS" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="fsbtn">'+ic("x","ic-sm")+' Keluar</button></div>' : '')+
    '<div class="card sans fs-main" style="text-align:center">'+
-     '<div class="fs-banner"><button class="soft" id="backControl" style="margin-bottom:10px">← Kembali ke Control Room</button><h2>🎄 Undian Doorprize '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
+     '<div class="fs-banner"><button class="soft" id="backControl" style="margin-bottom:10px">← Kembali ke Panel Panitia</button><h2>🎄 Undian Doorprize '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
       '<div class="card-head">'+
         '<span class="card-title" id="doorTitle">'+ic("trophy","ic-sm")+' Undian Doorprize ('+pool.length+' peserta tersisa)</span>'+
         '<button class="soft" id="fsbtn" style="min-height:38px;padding:6px 12px">'+ic("fs","ic-sm")+' Layar Penuh</button>'+
@@ -2702,7 +2702,7 @@ function tabKado(){
   $("body").innerHTML =
    (H.fs ? '<div class="fs-tools sans"><button class="soft" id="sndFS" title="Suara">'+(H.sound?ic("vol","ic-sm"):ic("mute","ic-sm"))+'</button><button class="soft" id="fsbtn">'+ic("x","ic-sm")+' Keluar</button></div>' : '')+
    '<div class="card sans fs-main">'+
-     '<div class="fs-banner"><button class="soft" id="backControl" style="margin-bottom:10px">← Kembali ke Control Room</button><h2>🎁 Tukar Kado '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
+     '<div class="fs-banner"><button class="soft" id="backControl" style="margin-bottom:10px">← Kembali ke Panel Panitia</button><h2>🎁 Tukar Kado '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
      '<div class="card-head fs-hide">'+
        '<div><span class="card-title">'+ic("gift","ic-sm")+' Tukar Kado 1-per-1 ('+gifts.length+' peserta)</span><div class="mute">Acak murni & tidak mungkin mendapat kado sendiri.</div></div>'+
        '<button class="soft" id="fsbtn" style="min-height:38px;padding:6px 12px">'+ic("fs","ic-sm")+' Layar Penuh</button>'+
@@ -2714,7 +2714,7 @@ function tabKado(){
      '<div class="mute" style="text-align:center;margin-top:12px">Pengundian nama dan nomor kado dijalankan terpisah di menu ini. Hasil akhir mengikuti data pembagian yang tersimpan.</div>'+
    '</div>';
 
-  if($("backControl")) $("backControl").onclick=function(){H.controlSub=null;H.fs=false;exitFS();tabControlRoom();};
+  if($("backControl")) $("backControl").onclick=function(){H.controlSub=null;H.fs=false;exitFS();panel();};
   if($("fsbtn")) $("fsbtn").onclick = toggleFS;
   if($("sndFS")) $("sndFS").onclick = toggleSound;
   if($("mix")) $("mix").onclick = function(){
@@ -2735,7 +2735,7 @@ function tabKado(){
         if(H.busy) return;
         H.busy = true; kadoTicks = 0; kadoCurrent = null;
         if($("ksub")) $("ksub").textContent = "Nama sedang berputar. Panitia tekan STOP untuk menetapkan nama yang tampil.";
-        publishEventActivity("kado","🎁 TUKAR KADO","🎲 MENGUNDI NAMA PESERTA","Nama peserta sedang diacak…",{kind:"kado",phase:"spinning",labels:unrev.map(function(x){return x.name;}),eventKey:"kado-name-"+Date.now()});
+        publishEventActivity("kado","🎁 TUKAR KADO","🎲 MENGUNDI NAMA PESERTA","Nama peserta sedang diacak…");
         if($("kno")) $("kno").textContent = "🎁 No. ?";
         $("next1").textContent = "⏹ STOP Undian Nama";
         kadoTimer = setInterval(function(){
@@ -2750,7 +2750,7 @@ function tabKado(){
       if(!kadoCurrent) return;
       clearInterval(kadoTimer); kadoTimer = null;
       H.curKado = kadoCurrent.id;
-      publishEventActivity("kado","🎁 PESERTA TERPILIH",kadoCurrent.name,"Menunggu pengundian nomor kado.",{kind:"kado",phase:"result",labels:unrev.map(function(x){return x.name;}),winner:kadoCurrent.name,eventKey:"kado-name-result-"+Date.now()});
+      publishEventActivity("kado","🎁 PESERTA TERPILIH",kadoCurrent.name,"Menunggu pengundian nomor kado.");
       saveKadoState(); H.busy = false; SFX.ok(); tabKado();
     };
   }
@@ -2765,7 +2765,7 @@ function tabKado(){
         H.busy = true; nomorTicks = 0;
         $("open1").textContent = "⏹ STOP Undian Nomor Kado";
         if($("ksub")) $("ksub").textContent = "Nomor kado sedang berputar. Panitia tekan STOP untuk menetapkan nomor.";
-        publishEventActivity("kado","🎁 TUKAR KADO","🎁 MENGUNDI NOMOR KADO","Nomor kado sedang diacak…",{kind:"kado",phase:"number-spin",labels:gifts.map(function(x){return fmtGiftNo(x.gift_no);}),eventKey:"kado-number-"+Date.now()});
+        publishEventActivity("kado","🎁 TUKAR KADO","🎁 MENGUNDI NOMOR KADO","Nomor kado sedang diacak…");
         nomorTimer = setInterval(function(){
           var rnd = gifts[Math.floor(Math.random()*gifts.length)].gift_no;
           $("kno").textContent = "🎁 Kado " + fmtGiftNo(rnd);
@@ -2777,7 +2777,7 @@ function tabKado(){
       }
       clearInterval(nomorTimer); nomorTimer = null;
       if($("kno")) $("kno").textContent = "🎁 Kado " + fmtGiftNo(cur.get_no);
-      publishEventActivity("kado","🎉 HASIL TUKAR KADO",cur.name,"Mendapatkan Kado "+fmtGiftNo(cur.get_no),{kind:"kado",phase:"number-result",labels:gifts.map(function(x){return fmtGiftNo(x.gift_no);}),winner:fmtGiftNo(cur.get_no),eventKey:"kado-number-result-"+Date.now()});
+      publishEventActivity("kado","🎉 HASIL TUKAR KADO",cur.name,"Mendapatkan Kado "+fmtGiftNo(cur.get_no));
       H.rev[cur.id] = true;
       saveKadoState(); H.busy = false; SFX.win(); tabKado();
     };
