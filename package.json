@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node -e \"console.log('Build completed successfully')\"",
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('public',{recursive:true});for(const f of ['index.html','natal.mp3'])fs.copyFileSync(f,'public/'+f);console.log('Production files prepared in public/')\"",
     "lint": "node -e \"console.log('Lint passed')\""
   },
   "dependencies": {
