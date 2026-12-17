@@ -3168,7 +3168,7 @@ function tabKado(){
   // Undian nomor: hasil baru ditetapkan ketika tombol STOP ditekan.
   if($("open1")){
     var nomorTimer=null,nomorTicks=0,nomorCurrent=null,numberPool=[];
-    $("open1").onclick=function(){
+    $("open1").onclick=async function(){
       var cur=gifts.filter(function(x){return x.id===H.curKado;})[0];
       if(!cur||cur.get_no)return;
       if(!nomorTimer){
@@ -3215,12 +3215,25 @@ function tabKado(){
         return;
       }
       clearInterval(nomorTimer);nomorTimer=null;
-      var resultNo=nomorCurrent;H.busy=false;
+      var resultNo=nomorCurrent;
+      // Simpan dahulu ke Supabase. Hasil baru dianggap sah setelah database mengonfirmasi.
+      H.busy=true;
+      $("open1").disabled=true;
+      $("open1").textContent="Menyimpan hasil undian…";
+      try{
+        var saved=await sb.from("hadir").update({get_no:resultNo}).eq("id",cur.id).select("id,get_no").single();
+        if(saved.error)throw saved.error;
+        if(!saved.data || Number(saved.data.get_no)!==Number(resultNo))throw new Error("Supabase tidak mengonfirmasi nomor hasil undian.");
+      }catch(saveErr){
+        H.busy=false;
+        alert("Gagal menyimpan hasil undian: "+(saveErr.message||saveErr)+"\n\nHasil belum ditetapkan. Silakan coba STOP kembali.");
+        if($("cancelCur"))$("cancelCur").disabled=false;
+        tabKado();
+        return;
+      }
       cur.get_no=resultNo;H.rows.forEach(function(x){if(x.id===cur.id)x.get_no=resultNo;});
       H.rev[cur.id]=true;saveKadoState();
-      sb.from("hadir").update({get_no:resultNo}).eq("id",cur.id).then(function(res){
-        if(res.error){cur.get_no=null;H.rows.forEach(function(x){if(x.id===cur.id)x.get_no=null;});delete H.rev[cur.id];saveKadoState();alert("Gagal menyimpan hasil undian: "+res.error.message);tabKado();return;}
-      });
+      H.busy=false;
       SFX.win();launchConfetti(4200);
       publishEventActivity("kado","🎉 HASIL TUKAR KADO",cur.name,"Mendapatkan Kado #"+fmtGiftNo(resultNo),{
         kind:"kado",phase:"number-result",winner:fmtGiftNo(resultNo),candidate:cur.name,
