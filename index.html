@@ -3048,7 +3048,6 @@ function tabKado(){
      '<div class="card-head fs-hide">'+
        '<div><span class="card-title">'+ic("gift","ic-sm")+' Tukar Kado 1-per-1 ('+gifts.length+' peserta)</span><div class="mute">Acak murni, aman & tidak mungkin mendapat kado sendiri.</div></div>'+
        '<div style="display:flex;gap:6px">'+
-         (gifts.length>=2 ? '<button class="red" id="mix" style="min-height:38px;padding:6px 12px">🔀 '+(done?"Acak Ulang Semua":"Acak Pembagian Kado")+'</button>' : '')+
          '<button class="soft" id="fsbtn" style="min-height:38px;padding:6px 12px">'+ic("fs","ic-sm")+' Layar Penuh</button>'+
        '</div>'+
      '</div>'+
@@ -3140,7 +3139,7 @@ function tabKado(){
         $("next1").textContent = "⏹ STOP Undian Nama";
 
         kadoTimer = setInterval(function(){
-          kadoCurrent = unrev[Math.floor(Math.random() * unrev.length)];
+          kadoCurrent = pending[cryptoRandInt(pending.length)];
           if($("kname")) $("kname").textContent = "🎲 " + kadoCurrent.name;
           publishEventActivity("kado", "🎁 TUKAR KADO", "🎲 MENGUNDI NAMA PESERTA", "Nama peserta sedang diacak…", {
             kind:"kado",phase:"name-spin",labels:pending.map(function(x){return x.name;}),
