@@ -2622,33 +2622,43 @@ function tabDoor(){
       var stoppedAt=Date.now();
       var angleAtStop=spinStartAngle+((stoppedAt-spinStartAt)/1000)*speed;
       var durationSec=stopDuration/1000;
-      H.angle=angleAtStop+speed*durationSec/3;
-      H.spinState="idle";
+      var targetAngle=angleAtStop+speed*durationSec/3;
+      H.angle=targetAngle;
       if(H._localWheelRaf){cancelAnimationFrame(H._localWheelRaf);H._localWheelRaf=null;}
-      drawWheel(pool,H.angle);
       if(H._spinRaf){cancelAnimationFrame(H._spinRaf);H._spinRaf=null;}
       var step=Math.PI*2/pool.length;
-      var norm=(((-Math.PI/2-H.angle)%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+      var norm=(((-Math.PI/2-targetAngle)%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
       var winIdx=Math.floor(norm/step)%pool.length;
       var w=pool[winIdx];
       var nextWonNo=H.rows.filter(function(x){return x.won;}).length+1;
       H.lastWin=w.name;
-      btn.disabled=true;btn.textContent="Roda berhenti…";
+      H.spinState="slowing";
+      btn.disabled=true;btn.textContent="Roda melambat…";
       if($("pick")) $("pick").textContent="Roda sedang melambat secara alami…";
-      publishEventActivity("doorprize","🎉 PEMENANG DOORPRIZE",w.name,"Pemenang telah ditetapkan dari posisi roda pada menu Doorprize.");
-      setTimeout(function(){if($("pick"))$("pick").textContent="Pemenang: "+w.name;},stopDuration);
-      sb.from("hadir").update({won:nextWonNo}).eq("id",w.id).then(function(r){
-        if(r.error){
-          H.lastWin=null;H.busy=false;SFX.err();
-          if($("pick")) $("pick").textContent="Gagal menyimpan pemenang: "+r.error.message;
-          if(btn){btn.disabled=false;btn.className="pri";btn.textContent="▶ Coba lagi";}
-          return;
-        }
-        w.won=nextWonNo;updateTopStats();renderWonList();H.busy=false;
-        var rem=H.rows.filter(function(x){return !x.won;}).length;
-        if(btn){btn.className="pri";btn.textContent=rem?"▶ START Putar Roda":"Semua sudah menang";btn.disabled=!rem;}
-        if($("shufBtn")) $("shufBtn").disabled=rem<2;
-      });
+      var slowStarted=performance.now();
+      function slowLocalWheel(now){
+        var p=Math.min(1,(now-slowStarted)/stopDuration);
+        var eased=1-Math.pow(1-p,3);
+        H.angle=angleAtStop+(targetAngle-angleAtStop)*eased;
+        drawWheel(pool,H.angle);
+        if(p<1){H._localWheelRaf=requestAnimationFrame(slowLocalWheel);return;}
+        H._localWheelRaf=null;H.spinState="idle";H.angle=targetAngle;drawWheel(pool,H.angle);
+        if($("pick"))$("pick").textContent="Pemenang: "+w.name;
+        publishEventActivity("doorprize","🎉 PEMENANG DOORPRIZE",w.name,"Pemenang telah ditetapkan dari posisi roda pada menu Doorprize.");
+        sb.from("hadir").update({won:nextWonNo}).eq("id",w.id).then(function(r){
+          if(r.error){
+            H.lastWin=null;H.busy=false;SFX.err();
+            if($("pick")) $("pick").textContent="Gagal menyimpan pemenang: "+r.error.message;
+            if(btn){btn.disabled=false;btn.className="pri";btn.textContent="▶ Coba lagi";}
+            return;
+          }
+          w.won=nextWonNo;updateTopStats();renderWonList();H.busy=false;
+          var rem=H.rows.filter(function(x){return !x.won;}).length;
+          if(btn){btn.className="pri";btn.textContent=rem?"▶ START Putar Roda":"Semua sudah menang";btn.disabled=!rem;}
+          if($("shufBtn")) $("shufBtn").disabled=rem<2;
+        });
+      }
+      H._localWheelRaf=requestAnimationFrame(slowLocalWheel);
     }
   };
 }
