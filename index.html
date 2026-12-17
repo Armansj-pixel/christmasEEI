@@ -1504,6 +1504,20 @@ async function renderEventDisplay(){
         function spin(){visualAngle=startAngle+((Date.now()-startAt)/1000)*speed;drawPublicWheel(labels,visualAngle);visualRaf=requestAnimationFrame(spin);}
         spin();
       }
+    }else if(v.phase==="slowing"){
+      if(visualEventKey!==v.eventKey){
+        if(visualRaf)cancelAnimationFrame(visualRaf);
+        visualEventKey=v.eventKey;
+        var slowAt=Number(v.stopAt)||Date.now(),slowStart=Number(v.startAngle)||0,slowSpeed=Number(v.speed)||2.8,slowMs=Number(v.duration)||1500;
+        function slowWheel(){
+          var u=Math.max(0,Math.min(1,(Date.now()-slowAt)/slowMs));
+          var travel=slowSpeed*(slowMs/1000)*(u-u*u+(u*u*u/3));
+          visualAngle=slowStart+travel;drawPublicWheel(labels,visualAngle);
+          if(u<1){visualRaf=requestAnimationFrame(slowWheel);}
+          else{visualRaf=null;visualAngle=Number(v.angle)||visualAngle;drawPublicWheel(labels,visualAngle);$("displayVisualResult").textContent="🎉 "+(v.winner||"")+" 🎉";}
+        }
+        slowWheel();
+      }
     }else if(v.phase==="number-spin"){
       if(visualEventKey!==v.eventKey){
         if(visualRaf)cancelAnimationFrame(visualRaf);
@@ -2582,8 +2596,9 @@ function tabDoor(){
   if($("fsbtn")) $("fsbtn").onclick = toggleFS;
   if($("sndFS")) $("sndFS").onclick = toggleSound;
 
-  var speed = 1.35;
+  var speed = 2.8;
   var spinStartAt = 0, spinStartAngle = 0;
+  var stopDuration = 1500;
 
   $("draw").onclick = function(){
     var btn = $("draw");
@@ -2603,9 +2618,11 @@ function tabDoor(){
       return;
     }
     if(H.spinState==="spinning"){
-      // Bekukan roda pada sudut yang sama dengan yang dihitung untuk menentukan pemenang.
+      // Perlambatan alami: kecepatan turun bertahap hingga nol, tanpa mengarahkan ke nama tertentu.
       var stoppedAt=Date.now();
-      H.angle=spinStartAngle+((stoppedAt-spinStartAt)/1000)*speed;
+      var angleAtStop=spinStartAngle+((stoppedAt-spinStartAt)/1000)*speed;
+      var durationSec=stopDuration/1000;
+      H.angle=angleAtStop+speed*durationSec/3;
       H.spinState="idle";
       if(H._spinRaf){cancelAnimationFrame(H._spinRaf);H._spinRaf=null;}
       var step=Math.PI*2/pool.length;
@@ -2614,13 +2631,14 @@ function tabDoor(){
       var w=pool[winIdx];
       var nextWonNo=H.rows.filter(function(x){return x.won;}).length+1;
       H.lastWin=w.name;
-      btn.disabled=true;btn.textContent="Menyimpan hasil…";
-      if($("pick")) $("pick").textContent="Pemenang: "+w.name;
-      // Publikasikan sudut final apa adanya; Event Display tidak menggeser roda lagi.
-      publishEventActivity("doorprize","🏆 UNDIAN DOORPRIZE","Roda berhenti.","Hasil ditentukan langsung dari posisi roda saat STOP.",{
-        kind:"doorprize",phase:"result",labels:pool.map(function(x){return x.name;}),
-        angle:H.angle,winner:w.name,eventKey:"door-result-"+stoppedAt
+      btn.disabled=true;btn.textContent="Roda berhenti…";
+      if($("pick")) $("pick").textContent="Roda sedang melambat secara alami…";
+      publishEventActivity("doorprize","🏆 UNDIAN DOORPRIZE","Roda sedang melambat.","",{
+        kind:"doorprize",phase:"slowing",labels:pool.map(function(x){return x.name;}),
+        stopAt:stoppedAt,startAngle:angleAtStop,speed:speed,duration:stopDuration,
+        angle:H.angle,winner:w.name,eventKey:"door-slow-"+stoppedAt
       });
+      setTimeout(function(){if($("pick"))$("pick").textContent="Pemenang: "+w.name;},stopDuration);
       sb.from("hadir").update({won:nextWonNo}).eq("id",w.id).then(function(r){
         if(r.error){
           H.lastWin=null;H.busy=false;SFX.err();
