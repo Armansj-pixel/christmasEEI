@@ -2594,6 +2594,13 @@ function tabDoor(){
 
   renderWonList();
   drawWheel(pool,H.angle);
+  if($("backControl")) $("backControl").onclick = function(){
+    H.fs = false;
+    document.body.classList.remove("fs-mode");
+    var liveTools = $("liveFsTools"); if(liveTools) liveTools.remove();
+    H.tab = "dashboard"; H.controlSub = null;
+    panel();
+  };
   if($("fsbtn")) $("fsbtn").onclick = toggleFS;
   if($("fsbtnTop")) $("fsbtnTop").onclick = toggleFS;
   if($("sndFS")) $("sndFS").onclick = toggleSound;
