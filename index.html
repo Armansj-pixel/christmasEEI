@@ -995,7 +995,7 @@ var niceName = function(s){
 };
 
 // ===== Penyimpanan Lokal Progres Tukar Kado & Suara =====
-var K_REV = "natal_kado_rev_v1", K_CUR = "natal_kado_cur_v1", K_SND = "natal_sfx_v1";
+var K_REV = "natal_kado_rev_v1", K_CUR = "natal_kado_cur_v1", K_SND = "natal_sfx_v1", K_KADO_READY = "natal_kado_draw_ready_v2";
 function readJSON(k, fb){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
 function saveKadoState(){
   try{
@@ -1012,6 +1012,7 @@ var H = {
   angle:0, lastWin:null,
   rev: readJSON(K_REV, {}),
   curKado: (function(){ try{ return localStorage.getItem(K_CUR) || null; }catch(e){ return null; } })(),
+  kadoReady: (function(){ try{ return localStorage.getItem(K_KADO_READY) === "1"; }catch(e){ return false; } })(),
   fs:false,
   sound: (function(){ try{ return localStorage.getItem(K_SND) !== "0"; }catch(e){ return true; } })(),
   page: 0,
@@ -3015,82 +3016,28 @@ function shuffle(arr){
 
 function tabKado(){
   var gifts = H.rows.filter(function(x){ return x.gift; }).sort(function(a,b){ return a.gift_no - b.gift_no; });
-  var unassigned = gifts.filter(function(x){ return !x.get_no; });
-  var assigned = gifts.filter(function(x){ return !!x.get_no; });
-  var done = gifts.length >= 2 && unassigned.length === 0;
-  var unrev = gifts.filter(function(x){ return x.get_no && !H.rev[x.id]; });
-  var revList = gifts.filter(function(x){ return x.get_no && !!H.rev[x.id]; });
+  var drawn = gifts.filter(function(x){ return !!x.get_no; });
+  var pending = gifts.filter(function(x){ return !x.get_no; });
+  var done = gifts.length >= 2 && pending.length === 0;
+  var unrev = drawn.filter(function(x){ return !H.rev[x.id]; });
+  var revList = drawn.filter(function(x){ return !!H.rev[x.id]; });
 
   var stageHtml = "";
   if(gifts.length < 2){
-    stageHtml =
-      '<div class="stage">'+
-        '<div class="stage-name" style="font-size:22px">⚠️ Belum Cukup Peserta Tukar Kado</div>'+
-        '<div class="mute">Diperlukan minimal 2 peserta yang membawa kado dan telah check-in. Saat ini tercatat: <b>' + gifts.length + ' peserta</b>.</div>'+
-      '</div>';
+    stageHtml = '<div class="stage"><div class="stage-name" style="font-size:22px">⚠️ Belum Cukup Peserta Tukar Kado</div><div class="mute">Diperlukan minimal 2 peserta yang membawa kado dan telah check-in. Saat ini tercatat: <b>'+gifts.length+' peserta</b>.</div></div>';
+  } else if(!H.kadoReady){
+    stageHtml = '<div class="stage"><span class="stage-badge">PERSIAPAN PENGUNDIAN</span><div class="stage-name" style="font-size:24px">🎁 Siap Memulai Undian Acak</div><div class="mute" style="max-width:480px;margin:0 auto 14px">Nomor hasil pembagian sebelumnya tidak akan dipakai. Tekan tombol mulai untuk mengosongkan hasil lama. Setiap nomor baru ditentukan langsung saat peserta diundi, satu nomor hanya dapat keluar sekali, dan tidak ada yang mendapat kado sendiri.</div><button class="pri" id="startKadoDraw" style="min-height:52px;font-size:16px;padding:12px 24px">🎲 Mulai Pengundian Tukar Kado</button></div>';
   } else if(!done){
-    stageHtml =
-      '<div class="stage">'+
-        '<span class="stage-badge">PERSIAPAN TUKAR KADO</span>'+
-        '<div class="stage-name" style="font-size:24px">🎁 Pembagian Kado Siap Diacak</div>'+
-        '<div class="mute" style="margin-bottom:14px;max-width:440px;margin-left:auto;margin-right:auto">' +
-          (unassigned.length < gifts.length ?
-            'Terdapat ' + unassigned.length + ' peserta pembawa kado baru yang belum masuk ke pembagian. Klik tombol di bawah untuk mengacak ulang seluruh pembagian kado secara adil.' :
-            'Terdapat ' + gifts.length + ' peserta pembawa kado. Pengacakan menggunakan derangement siklus acak, sehingga dipastikan tidak ada peserta yang mendapatkan kado miliknya sendiri.') +
-        '</div>'+
-        '<div class="row" style="justify-content:center">'+
-          '<button class="pri" id="mixStage" style="min-height:50px;font-size:16px;padding:12px 24px">🔀 Acak Pembagian Kado (' + gifts.length + ' Peserta)</button>'+
-        '</div>'+
-      '</div>';
-  } else {
     if(H.curKado){
       var cur = gifts.filter(function(x){ return x.id === H.curKado; })[0];
-      if(cur){
-        var isOpen = !!H.rev[cur.id];
-        if(!isOpen){
-          stageHtml =
-            '<div class="stage">'+
-              '<span class="stage-badge">TAHAP 2: PENGUNDIAN NOMOR KADO</span>'+
-              '<div class="mute" id="ksub">Peserta: <b>' + esc(cur.name) + '</b> (Membawa Kado #' + fmtGiftNo(cur.gift_no) + ')</div>'+
-              '<div class="stage-name" id="kname">🎄 ' + esc(cur.name) + '</div>'+
-              '<div class="stage-no" id="kno">🎁 No. ?</div>'+
-              '<div class="row" style="justify-content:center;gap:10px">'+
-                '<button class="red" id="open1" style="min-height:52px;font-size:17px;min-width:min(100%,300px)">🎲 Mulai Undian Nomor Kado (Space)</button>'+
-                '<button class="soft" id="cancelCur" style="min-height:52px">↺ Ganti Peserta</button>'+
-              '</div>'+
-            '</div>';
-        } else {
-          stageHtml =
-            '<div class="stage">'+
-              '<span class="stage-badge" style="background:rgba(46,125,50,0.25);color:#81c784;border-color:rgba(76,175,80,0.4)">🎉 HASIL TUKAR KADO</span>'+
-              '<div class="mute" id="ksub">Selamat merayakan sukacita Natal!</div>'+
-              '<div class="stage-name anim-win" id="kname">🎄 ' + esc(cur.name) + '</div>'+
-              '<div class="stage-no anim-win" id="kno" style="color:var(--star)">🎁 Kado #' + fmtGiftNo(cur.get_no) + '</div>'+
-              '<div class="mute" style="margin-bottom:12px">Membawa Kado <b>#' + fmtGiftNo(cur.gift_no) + '</b> ➔ Mendapatkan Kado <b>#' + fmtGiftNo(cur.get_no) + '</b></div>'+
-              '<div class="row" style="justify-content:center;gap:10px">'+
-                (unrev.length ? '<button class="pri" id="next1" style="min-height:52px;font-size:17px;min-width:min(100%,320px)">🎲 Acak Peserta Berikutnya (' + unrev.length + ' Tersisa) (Space)</button>' : '<div class="badge b-ok" style="font-size:14px;padding:8px 18px">🎉 Seluruh kado telah selesai dibagikan!</div>')+
-              '</div>'+
-            '</div>';
-        }
+      if(cur && !cur.get_no){
+        stageHtml = '<div class="stage"><span class="stage-badge">TAHAP 2: UNDIAN NOMOR KADO</span><div class="mute" id="ksub">Peserta: <b>'+esc(cur.name)+'</b> · Membawa kado #'+fmtGiftNo(cur.gift_no)+'</div><div class="stage-name" id="kname">🎄 '+esc(cur.name)+'</div><div class="stage-no" id="kno">🎁 Siap diundi</div><div class="mute" id="kremaining">'+pending.length+' nomor masih tersedia</div><div class="row" style="justify-content:center;gap:10px"><button class="red" id="open1" style="min-height:52px;font-size:17px;min-width:min(100%,300px)">🎲 MULAI / STOP Undian Nomor</button><button class="soft" id="cancelCur" style="min-height:52px">↺ Ganti Peserta</button></div></div>';
       }
-    } else if(unrev.length){
-      stageHtml =
-        '<div class="stage">'+
-          '<span class="stage-badge">TAHAP 1: PENGUNDIAN NAMA PESERTA</span>'+
-          '<div class="mute" id="ksub">Tekan tombol di bawah atau spasi untuk mengacak giliran nama peserta berikutnya.</div>'+
-          '<div class="stage-name" id="kname">🎄 Siap Mengundi Peserta…</div>'+
-          '<div class="stage-no" id="kno" style="font-size:24px;color:var(--mute)">🎁 Menunggu nama terpilih</div>'+
-          '<div class="row" style="justify-content:center;gap:10px;margin-top:10px">'+
-            '<button class="pri" id="next1" style="min-height:52px;font-size:17px;min-width:min(100%,320px)">🎲 Mulai Undian Nama (Space)</button>'+
-          '</div>'+
-        '</div>';
     } else {
-      stageHtml =
-        '<div class="stage">'+
-          '<div class="stage-name anim-win" style="font-size:26px">🎉 Semua Peserta Sudah Menerima Kado!</div>'+
-          '<div class="mute" style="margin-top:6px">Seluruh ' + gifts.length + ' peserta telah menerima kado natal masing-masing dengan aman.</div>'+
-        '</div>';
+      stageHtml = '<div class="stage"><span class="stage-badge">TAHAP 1: UNDIAN NAMA PESERTA</span><div class="mute" id="ksub">Peserta yang belum mendapatkan nomor: <b>'+pending.length+'</b></div><div class="stage-name" id="kname">🎄 Siap Mengundi Peserta…</div><div class="stage-no" id="kno" style="font-size:24px;color:var(--mute)">🎁 Menunggu nama terpilih</div><button class="pri" id="next1" style="min-height:52px;font-size:17px;min-width:min(100%,320px)">🎲 Mulai Undian Nama (Space)</button></div>';
     }
+  } else {
+    stageHtml = '<div class="stage"><span class="stage-badge">🎉 PENGUNDIAN SELESAI</span><div class="stage-name anim-win" style="font-size:26px">Semua Peserta Sudah Mendapatkan Kado!</div><div class="mute" style="margin:8px 0 14px">Seluruh '+gifts.length+' nomor telah keluar satu kali. Tidak ada peserta yang mendapatkan kado miliknya sendiri.</div><button class="soft red" id="resetKadoDraw">↺ Ulangi Pengundian dari Awal</button></div>';
   }
 
   // Render main layout
@@ -3140,34 +3087,31 @@ function tabKado(){
   if($("fsbtnTop")) $("fsbtnTop").onclick = toggleFS;
   if($("sndFS")) $("sndFS").onclick = toggleSound;
 
-  function doMix(){
-    if(H.busy) return;
-    if(done && !confirm("Acak ulang seluruh pembagian kado dari awal? Status kado yang sudah dibuka akan direset.")) return;
-    H.busy = true;
-    var r = shuffle(gifts);
-    H.rev = {}; H.curKado = null; saveKadoState();
-    // Derangement cyclic shift: r[i] receives r[(i+1)%n].gift_no
-    for(var i = 0; i < r.length; i++){
-      r[i].get_no = r[(i + 1) % r.length].gift_no;
-    }
-    if($("mix")) $("mix").disabled = true;
-    if($("mixStage")) $("mixStage").disabled = true;
-
-    Promise.all(r.map(function(x){
-      return sb.from("hadir").update({get_no: x.get_no}).eq("id", x.id);
-    })).then(function(){
-      SFX.ok();
-      publishEventActivity("kado", "🎁 TUKAR KADO", "Pembagian kado telah diacak.", gifts.length + " peserta siap melakukan tukar kado.");
-    }).catch(function(err){
-      console.error("Gagal simpan get_no:", err);
-    }).finally(function(){
-      H.busy = false;
+  async function startNewDraw(){
+    if(H.busy)return;
+    if(drawn.length && !confirm("Semua nomor pembagian lama akan dikosongkan. Pengundian baru dimulai dari awal. Lanjutkan?"))return;
+    H.busy=true;
+    var btn=$("startKadoDraw")||$("resetKadoDraw")||$("mix");
+    if(btn){btn.disabled=true;btn.textContent="Menyiapkan undian…";}
+    try{
+      var ids=gifts.map(function(x){return x.id;});
+      var result=await sb.from("hadir").update({get_no:null}).in("id",ids);
+      if(result.error)throw result.error;
+      gifts.forEach(function(x){x.get_no=null;});
+      H.rows.forEach(function(x){if(ids.indexOf(x.id)!==-1)x.get_no=null;});
+      H.rev={};H.curKado=null;H.kadoReady=true;
+      try{localStorage.setItem(K_KADO_READY,"1");}catch(e){}
+      saveKadoState();SFX.ok();
+      publishEventActivity("kado","🎁 TUKAR KADO","PENGUNDIAN DIMULAI",gifts.length+" peserta · "+gifts.length+" nomor tersedia.",{kind:"kado",phase:"name-result",winner:"Undian dimulai",eventKey:"kado-start-"+Date.now()});
       tabKado();
-    });
+    }catch(e){
+      alert("Gagal menyiapkan undian: "+(e.message||e));
+      if(btn){btn.disabled=false;btn.textContent="Coba Lagi";}
+    }finally{H.busy=false;}
   }
-
-  if($("mix")) $("mix").onclick = doMix;
-  if($("mixStage")) $("mixStage").onclick = doMix;
+  if($("startKadoDraw"))$("startKadoDraw").onclick=startNewDraw;
+  if($("resetKadoDraw"))$("resetKadoDraw").onclick=startNewDraw;
+  if($("mix"))$("mix").onclick=startNewDraw;
 
   if($("cancelCur")){
     $("cancelCur").onclick = function(){
@@ -3181,14 +3125,14 @@ function tabKado(){
   if($("next1")){
     var kadoTimer = null, kadoCurrent = null, kadoTicks = 0;
     $("next1").onclick = function(){
-      if(!unrev.length) return;
+      if(!pending.length) return;
       if(!kadoTimer){
         if(H.busy) return;
         H.busy = true; kadoTicks = 0; kadoCurrent = null;
         var nameSpinKey="name-spin-"+Date.now();
         if($("ksub")) $("ksub").textContent = "Nama peserta sedang diacak… Tekan STOP untuk menetapkan peserta.";
         publishEventActivity("kado", "🎁 TUKAR KADO", "🎲 MENGUNDI NAMA PESERTA", "Nama peserta sedang diacak…", {
-          kind: "kado", phase: "name-spin", labels: unrev.map(function(x){ return x.name; }),
+          kind: "kado", phase: "name-spin", labels: pending.map(function(x){ return x.name; }),
           candidate:"Sedang mengundi nama…",eventKey:nameSpinKey
         });
         if($("kno")) $("kno").textContent = "🎁 No. ?";
@@ -3199,7 +3143,7 @@ function tabKado(){
           kadoCurrent = unrev[Math.floor(Math.random() * unrev.length)];
           if($("kname")) $("kname").textContent = "🎲 " + kadoCurrent.name;
           publishEventActivity("kado", "🎁 TUKAR KADO", "🎲 MENGUNDI NAMA PESERTA", "Nama peserta sedang diacak…", {
-            kind:"kado",phase:"name-spin",labels:unrev.map(function(x){return x.name;}),
+            kind:"kado",phase:"name-spin",labels:pending.map(function(x){return x.name;}),
             candidate:kadoCurrent.name,eventKey:nameSpinKey
           });
           SFX.tick(640 + (kadoTicks % 3) * 60);
@@ -3222,62 +3166,67 @@ function tabKado(){
     };
   }
 
-  // Tahap 2: Pengundian Nomor Kado
+  // Undian nomor: hasil baru ditetapkan ketika tombol STOP ditekan.
   if($("open1")){
-    var nomorTimer = null, nomorTicks = 0;
-    $("open1").onclick = function(){
-      var cur = gifts.filter(function(x){ return x.id === H.curKado; })[0];
-      if(!cur) return;
-
+    var nomorTimer=null,nomorTicks=0,nomorCurrent=null,numberPool=[];
+    $("open1").onclick=function(){
+      var cur=gifts.filter(function(x){return x.id===H.curKado;})[0];
+      if(!cur||cur.get_no)return;
       if(!nomorTimer){
-        if(H.busy) return;
-        H.busy = true; nomorTicks = 0;
-        $("open1").className = "red";
-        $("open1").textContent = "⏹ STOP & Buka Nomor Kado";
-        if($("ksub")) $("ksub").textContent = "Nomor kado sedang berputar… Tekan STOP untuk membuka kado!";
-        if($("cancelCur")) $("cancelCur").disabled = true;
-
-        var numberSpinKey="number-spin-"+Date.now();
-        publishEventActivity("kado", "🎁 TUKAR KADO", "🎁 MENGUNDI NOMOR KADO", "Nomor kado sedang diacak…", {
-          kind:"kado",phase:"number-spin",candidate:cur.name,rolling:"Sedang mengundi…",
-          eventKey:numberSpinKey
+        if(H.busy)return;
+        var available=gifts.filter(function(x){return !x.get_no;}).map(function(x){return x.gift_no;});
+        var future=gifts.filter(function(x){return !x.get_no&&x.id!==cur.id;});
+        function canComplete(participants,numbers){
+          if(participants.length!==numbers.length)return false;
+          var matched={};
+          function visit(person,seen){
+            for(var z=0;z<numbers.length;z++){
+              var no=numbers[z];if(no===person.gift_no||seen[no])continue;
+              seen[no]=true;
+              if(!matched[no]||visit(matched[no],seen)){matched[no]=person;return true;}
+            }
+            return false;
+          }
+          var order=shuffle(participants);
+          for(var q=0;q<order.length;q++){if(!visit(order[q],{}))return false;}
+          return true;
+        }
+        numberPool=shuffle(available.filter(function(no){return no!==cur.gift_no;})).filter(function(candidate){
+          return canComplete(future,available.filter(function(no){return no!==candidate;}));
         });
-
-        // Filter numbers to exclude participant's own gift during animation
-        var poolNos = gifts.filter(function(x){ return x.gift_no !== cur.gift_no; }).map(function(x){ return x.gift_no; });
-        if(!poolNos.length) poolNos = gifts.map(function(x){ return x.gift_no; });
-
-        nomorTimer = setInterval(function(){
-          var rnd = poolNos[Math.floor(Math.random() * poolNos.length)];
-          if($("kno")) $("kno").textContent = "🎁 Kado " + fmtGiftNo(rnd);
-          publishEventActivity("kado","🎁 TUKAR KADO","🎁 MENGUNDI NOMOR KADO","Nomor kado sedang diacak…",{
-            kind:"kado",phase:"number-spin",candidate:cur.name,rolling:fmtGiftNo(rnd),
-            eventKey:numberSpinKey
+        if(!numberPool.length){alert("Tidak ditemukan kombinasi nomor yang valid. Undian dihentikan agar tidak ada peserta mendapat kado sendiri.");return;}
+        H.busy=true;nomorTicks=0;nomorCurrent=numberPool[0];
+        var numberSpinKey="number-spin-"+Date.now();
+        $("open1").className="red";$("open1").textContent="⏹ STOP & TETAPKAN NOMOR";
+        if($("ksub"))$("ksub").textContent="Nomor untuk "+cur.name+" sedang diundi secara acak…";
+        if($("cancelCur"))$("cancelCur").disabled=true;
+        publishEventActivity("kado","🎁 TUKAR KADO","🎲 MENGUNDI NOMOR KADO",cur.name,{
+          kind:"kado",phase:"number-spin",candidate:cur.name,rolling:fmtGiftNo(nomorCurrent),
+          labels:available.map(fmtGiftNo),eventKey:numberSpinKey
+        });
+        nomorTimer=setInterval(function(){
+          nomorCurrent=numberPool[cryptoRandInt(numberPool.length)];
+          if($("kno"))$("kno").textContent="🎁 Kado #"+fmtGiftNo(nomorCurrent);
+          publishEventActivity("kado","🎁 TUKAR KADO","🎲 MENGUNDI NOMOR KADO",cur.name,{
+            kind:"kado",phase:"number-spin",candidate:cur.name,rolling:fmtGiftNo(nomorCurrent),
+            labels:available.map(fmtGiftNo),eventKey:numberSpinKey
           });
-          SFX.tick(760 + (nomorTicks % 2) * 90);
-          nomorTicks++;
-        }, 85);
+          SFX.tick(760+(nomorTicks%2)*90);nomorTicks++;
+        },95);
         return;
       }
-
-      clearInterval(nomorTimer); nomorTimer = null;
-      H.rev[cur.id] = true;
-      saveKadoState();
-      H.busy = false;
-
-      // Reveal winner smoothly
-      if($("kno")) $("kno").textContent = "🎁 Kado " + fmtGiftNo(cur.get_no);
-      SFX.win();
-      launchConfetti(4200);
-
-      publishEventActivity("kado","🎉 HASIL TUKAR KADO",cur.name,"Mendapatkan Kado #"+fmtGiftNo(cur.get_no),{
-        kind:"kado",phase:"number-result",winner:fmtGiftNo(cur.get_no),candidate:cur.name,
-        eventKey:"number-result-"+Date.now()
+      clearInterval(nomorTimer);nomorTimer=null;
+      var resultNo=nomorCurrent;H.busy=false;
+      cur.get_no=resultNo;H.rows.forEach(function(x){if(x.id===cur.id)x.get_no=resultNo;});
+      H.rev[cur.id]=true;saveKadoState();
+      sb.from("hadir").update({get_no:resultNo}).eq("id",cur.id).then(function(res){
+        if(res.error){cur.get_no=null;H.rows.forEach(function(x){if(x.id===cur.id)x.get_no=null;});delete H.rev[cur.id];saveKadoState();alert("Gagal menyimpan hasil undian: "+res.error.message);tabKado();return;}
       });
-
-      // Synchronize update to Supabase
-      sb.from("hadir").update({get_no: cur.get_no}).eq("id", cur.id).catch(function(e){ console.warn("Supabase update get_no:", e); });
-
+      SFX.win();launchConfetti(4200);
+      publishEventActivity("kado","🎉 HASIL TUKAR KADO",cur.name,"Mendapatkan Kado #"+fmtGiftNo(resultNo),{
+        kind:"kado",phase:"number-result",winner:fmtGiftNo(resultNo),candidate:cur.name,
+        labels:gifts.map(function(x){return fmtGiftNo(x.gift_no);}),eventKey:"number-result-"+Date.now()
+      });
       tabKado();
     };
   }
