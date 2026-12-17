@@ -1548,17 +1548,9 @@ async function tabControlRoom(){
   catch(e){current=readDisplayState();console.error(e);}
   $("body").innerHTML=
     '<div class="card sans"><div class="card-head"><span class="card-title">🎛️ Control Room</span><span class="badge b-ok">Terhubung ke Supabase</span></div><p class="mute">Setiap perubahan teks dan pilihan scene disimpan otomatis ke Supabase, lalu disiarkan ke Event Display secara realtime. Tombol Terapkan ke Layar tetap tersedia untuk menyimpan langsung.</p><div class="row"><button class="pri" id="openDisplay">⛶ Buka Event Display</button><button class="soft" id="publishDisplay">Terapkan ke Layar</button></div></div>'+
-    '<div class="card sans cr-ops"><div class="card-head"><span class="card-title">🎯 Operasional Acara</span><span class="badge b-ok">Akses cepat</span></div><div class="cr-op-grid"><button class="pri" id="openDoorControl">🏆 Buka Kendali Doorprize</button><button class="pri" id="openKadoControl">🎁 Buka Kendali Tukar Kado</button></div><p class="mute" style="margin:8px 0 0">Kedua fitur menggunakan mekanisme dan data yang sudah ada. Pilih salah satu untuk mulai mengoperasikan dari Control Room.</p></div>'+
+    ''+
     '<div class="cr-grid"><section class="card sans"><div class="card-head"><span class="card-title">Urutan tampilan acara</span></div><div class="cr-scenes" id="sceneChoices"></div><div class="cr-field"><label for="crTitle">Judul layar</label><input id="crTitle" maxlength="120"></div><div class="cr-field"><label for="crSubtitle">Subjudul</label><input id="crSubtitle" maxlength="180"></div><div class="cr-field"><label for="crNote">Keterangan tambahan</label><textarea id="crNote" rows="4" maxlength="600"></textarea></div><div class="row"><button class="soft" id="prevScene">← Sebelumnya</button><button class="pri" id="nextScene">Berikutnya →</button></div><div class="mute" id="crStatus">Memuat status layar…</div></section>'+
     '<section class="card sans"><div class="card-head"><span class="card-title">Pratinjau layar</span><span class="badge b-warn">Preview</span></div><div class="cr-preview"><div class="display-kicker" style="font-size:10px">'+esc(EVENT.org)+'</div><h3 id="crPreviewTitle"></h3><p id="crPreviewSubtitle"></p><p id="crPreviewNote" style="white-space:pre-wrap"></p></div><p class="mute" style="margin-top:12px">Materi rundown dan peribadatan akan diisi setelah file final diterima.</p></section></div>';
-  $("openDoorControl").onclick=async function(){
-    await publishEventActivity("doorprize","🏆 UNDian DOORPRIZE","Bersiaplah! Hadiah berikutnya segera diumumkan.","Panitia sedang menyiapkan roda undian.");
-    H.controlSub="doorprize";tabDoor();
-  };
-  $("openKadoControl").onclick=async function(){
-    await publishEventActivity("kado","🎁 TUKAR KADO","Saatnya berbagi sukacita Natal.","Panitia sedang menyiapkan undian tukar kado.");
-    H.controlSub="kado";tabKado();
-  };
   var state=Object.assign({},current),dirty=false,saveTimer=null,saveChain=Promise.resolve(),editVersion=0;
   function updatePreview(){
     $("crPreviewTitle").textContent=$("crTitle").value;
@@ -2034,6 +2026,8 @@ function panel(){
       ["dashboard", "📊 Dashboard"],
       ["undangan", ic("users","ic-sm")+" Undangan"],
       ["scan", ic("scan","ic-sm")+" Scan"],
+      ["doorprize", "🏆 Doorprize"],
+      ["kado", "🎁 Tukar Kado"],
       ["control", "🎛️ Control Room"]
     ];
     $("tabs").innerHTML = tabs.map(function(t){
@@ -2048,7 +2042,7 @@ function panel(){
   updateTopStats();
   if(H.tab==="control" && H.controlSub==="doorprize") tabDoor();
   else if(H.tab==="control" && H.controlSub==="kado") tabKado();
-  else ({dashboard:tabDashboard, undangan:tabUndangan, scan:tabScan, control:tabControlRoom})[H.tab]();
+  else ({dashboard:tabDashboard, undangan:tabUndangan, scan:tabScan, doorprize:tabDoor, kado:tabKado, control:tabControlRoom})[H.tab]();
   ensureAttendanceRealtime();
   load();
   H.poll = setInterval(load, 10000);
@@ -2583,16 +2577,18 @@ function tabDoor(){
    '<div class="card sans fs-main" style="text-align:center">'+
      '<div class="fs-banner"><button class="soft" id="backControl" style="margin-bottom:10px">← Kembali ke Control Room</button><h2>🎄 Undian Doorprize '+esc(EVENT.title)+'</h2><div class="mute">'+esc(EVENT.org)+'</div></div>'+
       '<div class="card-head">'+
-        '<span class="card-title" id="doorTitle">'+ic("trophy","ic-sm")+' Kendali Doorprize ('+pool.length+' peserta tersisa)</span>'+
+        '<span class="card-title" id="doorTitle">'+ic("trophy","ic-sm")+' Undian Doorprize ('+pool.length+' peserta tersisa)</span>'+
         '<button class="soft" id="fsbtn" style="min-height:38px;padding:6px 12px">'+ic("fs","ic-sm")+' Layar Penuh</button>'+
       '</div>'+
-      '<div class="mute" id="pick" style="font-size:clamp(16px,2.5vw,22px);margin:28px auto;text-align:center">'+(H.lastWin ? "🎉 "+esc(H.lastWin)+" 🎉" : pool.length ? "Siap memulai undian doorprize." : "Semua peserta sudah menang.")+'</div>'+
-      '<div class="row" style="justify-content:center"><button class="pri" id="draw" style="min-width:min(100%,320px);min-height:64px;font-size:20px"'+(pool.length?"":" disabled")+'>▶ START</button></div>'+
-      '<div class="mute" style="margin-top:12px;text-align:center">Tekan START untuk memutar roda di Layar Event, lalu STOP untuk menetapkan pemenang.</div>'+
-    '</div>';
+      '<div class="wheel-box"><div class="wheel-ptr"></div><canvas id="wheel" width="460" height="460"></canvas></div>'+
+      '<div class="big" id="pick">'+(H.lastWin ? "🎉 "+esc(H.lastWin)+" 🎉" : pool.length ? "🎄 Siap Putar!" : "Semua sudah menang")+'</div>'+
+      '<div class="row" style="justify-content:center"><button class="pri" id="draw" style="min-width:min(100%,320px);min-height:56px;font-size:18px"'+(pool.length?"":" disabled")+'>▶ START Putar Roda</button></div>'+
+      '<div class="mute" style="margin-top:8px;text-align:center">Peserta doorprize adalah seluruh tamu yang sudah check-in.</div>'+
+    '</div>'+
+    '<div class="card sans"><div class="card-head"><span class="card-title" id="wonCount"></span></div><div id="wonList"></div></div>';
 
-  if($("backControl")) $("backControl").onclick=function(){H.controlSub=null;H.fs=false;exitFS();tabControlRoom();};
-  // Visual roda hanya ada di Event Display.
+  renderWonList();
+  drawWheel(pool,H.angle);
   if($("fsbtn")) $("fsbtn").onclick = toggleFS;
   if($("sndFS")) $("sndFS").onclick = toggleSound;
 
@@ -2607,14 +2603,18 @@ function tabDoor(){
       if(!pool.length){btn.disabled=true;btn.textContent="Semua sudah menang";return;}
       H.busy=true;H.lastWin=null;H.spinState="spinning";
       spinStartAt=Date.now();spinStartAngle=Number(H.angle)||0;
+      function animateLocalWheel(){
+        if(H.spinState!=="spinning")return;
+        H.angle=spinStartAngle+((Date.now()-spinStartAt)/1000)*speed;
+        drawWheel(pool,H.angle);
+        H._localWheelRaf=requestAnimationFrame(animateLocalWheel);
+      }
+      H._localWheelRaf=requestAnimationFrame(animateLocalWheel);
       if($("doorTitle")) $("doorTitle").innerHTML=ic("trophy","ic-sm")+" Spin Wheel Doorprize ("+pool.length+" peserta)";
       if($("shufBtn")) $("shufBtn").disabled=true;
       btn.className="red";btn.textContent="⏹ STOP Roda!";
       if($("pick")) $("pick").textContent="Roda berputar. Tekan STOP untuk membekukan posisi saat ini.";
-      publishEventActivity("doorprize","🏆 DOORPRIZE","🎡 RODA SEDANG BERPUTAR","Roda bergerak secara langsung. Tekan STOP untuk membekukan posisi.",{
-        kind:"doorprize",phase:"spinning",labels:pool.map(function(x){return x.name;}),
-        startAt:spinStartAt,startAngle:spinStartAngle,speed:speed,eventKey:"door-"+spinStartAt
-      });
+      publishEventActivity("doorprize","🏆 UNDian DOORPRIZE","Roda undian sedang diputar.","Panitia sedang menjalankan undian secara langsung.");
       return;
     }
     if(H.spinState==="spinning"){
@@ -2624,6 +2624,8 @@ function tabDoor(){
       var durationSec=stopDuration/1000;
       H.angle=angleAtStop+speed*durationSec/3;
       H.spinState="idle";
+      if(H._localWheelRaf){cancelAnimationFrame(H._localWheelRaf);H._localWheelRaf=null;}
+      drawWheel(pool,H.angle);
       if(H._spinRaf){cancelAnimationFrame(H._spinRaf);H._spinRaf=null;}
       var step=Math.PI*2/pool.length;
       var norm=(((-Math.PI/2-H.angle)%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
@@ -2633,11 +2635,7 @@ function tabDoor(){
       H.lastWin=w.name;
       btn.disabled=true;btn.textContent="Roda berhenti…";
       if($("pick")) $("pick").textContent="Roda sedang melambat secara alami…";
-      publishEventActivity("doorprize","🏆 UNDIAN DOORPRIZE","Roda sedang melambat.","",{
-        kind:"doorprize",phase:"slowing",labels:pool.map(function(x){return x.name;}),
-        stopAt:stoppedAt,startAngle:angleAtStop,speed:speed,duration:stopDuration,
-        angle:H.angle,winner:w.name,eventKey:"door-slow-"+stoppedAt
-      });
+      publishEventActivity("doorprize","🎉 PEMENANG DOORPRIZE",w.name,"Pemenang telah ditetapkan dari posisi roda pada menu Doorprize.");
       setTimeout(function(){if($("pick"))$("pick").textContent="Pemenang: "+w.name;},stopDuration);
       sb.from("hadir").update({won:nextWonNo}).eq("id",w.id).then(function(r){
         if(r.error){
@@ -2713,7 +2711,7 @@ function tabKado(){
        '<button class="red" id="mix"'+(gifts.length<2?" disabled":"")+'>'+(done?"🔀 Acak Ulang Semua":"🔀 Acak Pembagian Kado")+'</button>'+
      '</div>'+
      stageHtml+
-     '<div class="mute" style="text-align:center;margin-top:12px">Animasi roda dan nama peserta hanya ditampilkan pada Layar Event.</div>'+
+     '<div class="mute" style="text-align:center;margin-top:12px">Pengundian nama dan nomor kado dijalankan terpisah di menu ini. Hasil akhir mengikuti data pembagian yang tersimpan.</div>'+
    '</div>';
 
   if($("backControl")) $("backControl").onclick=function(){H.controlSub=null;H.fs=false;exitFS();tabControlRoom();};
