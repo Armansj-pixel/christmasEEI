@@ -1650,8 +1650,23 @@ async function renderEventDisplay(){
     }else if(v.phase==="result"&&visualEventKey!==v.eventKey){
       stopPublicWheel(labels,v.angle,v.winner,v.eventKey);
     }else if(v.phase==="number-result"&&visualEventKey!==v.eventKey){
-      if(visualRaf)cancelAnimationFrame(visualRaf);visualRaf=null;visualEventKey=v.eventKey;drawPublicWheel(labels,visualAngle);
+      if(visualRaf)cancelAnimationFrame(visualRaf);
+      visualEventKey=v.eventKey;
+      var resultLabels=labels.length?labels:["—"],resultIndex=Math.max(0,Math.min(resultLabels.length-1,Number(v.resultIndex)||0));
+      var resultStep=Math.PI*2/resultLabels.length;
+      var resultBase=-Math.PI/2-(resultIndex+.5)*resultStep;
+      var resultTarget=resultBase+(Math.ceil((visualAngle-resultBase)/(Math.PI*2))+3)*Math.PI*2;
+      var resultStart=visualAngle,resultAt=performance.now(),resultDuration=1500;
+      function settleNumber(now){
+        var u=Math.max(0,Math.min(1,(now-resultAt)/resultDuration));
+        var eased=1-Math.pow(1-u,4);
+        visualAngle=resultStart+(resultTarget-resultStart)*eased;
+        drawPublicWheel(resultLabels,visualAngle);
+        if(u<1)visualRaf=requestAnimationFrame(settleNumber);
+        else{visualRaf=null;visualAngle=resultTarget;drawPublicWheel(resultLabels,visualAngle);$("displayVisualResult").textContent="🎁 KADO "+v.winner;}
+      }
       $("displayVisualResult").textContent="🎁 KADO "+v.winner;
+      visualRaf=requestAnimationFrame(settleNumber);
     }else{if(visualRaf)cancelAnimationFrame(visualRaf);visualRaf=null;drawPublicWheel(labels,visualAngle);}
   }
   try{paint(await loadDisplayState());}
@@ -3201,7 +3216,7 @@ function tabKado(){
         if($("cancelCur"))$("cancelCur").disabled=true;
         publishEventActivity("kado","🎁 TUKAR KADO","🎲 MENGUNDI NOMOR KADO",cur.name,{
           kind:"kado",phase:"number-spin",candidate:cur.name,rolling:fmtGiftNo(nomorCurrent),
-          labels:available.map(fmtGiftNo),eventKey:numberSpinKey
+          labels:numberPool.map(fmtGiftNo),eventKey:numberSpinKey
         });
         nomorTimer=setInterval(function(){
           nomorCurrent=numberPool[cryptoRandInt(numberPool.length)];
@@ -3232,12 +3247,15 @@ function tabKado(){
         return;
       }
       cur.get_no=resultNo;H.rows.forEach(function(x){if(x.id===cur.id)x.get_no=resultNo;});
-      H.rev[cur.id]=true;saveKadoState();
+      H.rev[cur.id]=true;
+      H.curKado=null;
+      saveKadoState();
       H.busy=false;
       SFX.win();launchConfetti(4200);
+      var resultIndex=numberPool.indexOf(resultNo);
       publishEventActivity("kado","🎉 HASIL TUKAR KADO",cur.name,"Mendapatkan Kado #"+fmtGiftNo(resultNo),{
         kind:"kado",phase:"number-result",winner:fmtGiftNo(resultNo),candidate:cur.name,
-        labels:gifts.map(function(x){return fmtGiftNo(x.gift_no);}),eventKey:"number-result-"+Date.now()
+        labels:numberPool.map(fmtGiftNo),resultIndex:resultIndex,eventKey:"number-result-"+Date.now()
       });
       tabKado();
     };
