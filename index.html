@@ -851,6 +851,23 @@ body::after{
 .worship-count{color:#e7ca82;text-align:right;font-weight:700;margin-top:18px;font-size:14px}
 .cr-worship{display:none;margin-top:14px;padding:14px;border:1px solid rgba(201,162,78,.38);border-radius:14px;background:var(--bg)}
 .cr-worship.active{display:block}.cr-worship .row{margin-top:10px}
+.cr-ops{margin-top:14px;padding:14px;border:1px solid rgba(201,162,78,.3);border-radius:14px;background:var(--bg);display:grid;gap:12px}
+.cr-ops-block{border-top:1px solid rgba(222,205,157,.14);padding-top:10px}
+.cr-ops-block:first-child{border-top:0;padding-top:0}
+.cr-ops-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:#f2d58d;margin-bottom:6px}
+.cr-check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;user-select:none}
+.cr-check input[type="checkbox"]{width:18px;height:18px;accent-color:var(--gold);flex:none}
+.cr-worship-deck{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.cr-worship-deck.active{display:grid}
+@media(max-width:520px){.cr-worship-deck{grid-template-columns:1fr}}
+.cr-slide-card{border:1px solid rgba(201,162,78,.35);border-radius:12px;padding:8px;background:#081811;display:flex;flex-direction:column;gap:6px;text-align:left;min-width:0}
+.cr-slide-card.clickable{cursor:pointer;transition:border-color .18s ease,transform .18s ease}
+.cr-slide-card.clickable:hover{border-color:rgba(240,210,131,.75);transform:translateY(-1px)}
+.cr-slide-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#e7ca82}
+.cr-slide-thumb{position:relative;aspect-ratio:16/9;background:#06120d;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.08)}
+.cr-slide-thumb canvas{width:100%;height:100%;object-fit:contain;display:block}
+.cr-slide-fallback{padding:8px;text-align:center;font-size:11.5px;line-height:1.35;color:rgba(255,248,232,.86)}
+.cr-slide-name{font-size:12px;font-weight:600;color:#fff8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .display-visual{width:min(820px,100%);margin:clamp(4px,1.2vh,12px) auto;position:relative;z-index:3;display:flex;flex-direction:column;align-items:center}
 .display-visual-kicker{font-size:clamp(11px,min(1.4vw,1.9vh),17px);letter-spacing:.22em;color:#e7ca82;font-weight:800;margin:2px auto clamp(6px,1.2vh,12px)}
@@ -863,9 +880,23 @@ body::after{
 .display-page.display-visual-active .display-subtitle,.display-page:has(.display-visual:not([hidden])) .display-subtitle{font-size:clamp(14px,min(2vw,2.5vh),24px);margin-bottom:clamp(2px,0.6vh,6px)}
 .display-page.display-visual-active .display-note,.display-page:has(.display-visual:not([hidden])) .display-note{font-size:clamp(12px,min(1.4vw,1.9vh),18px)}
 .display-visual[hidden]{display:none}
+.display-countdown{margin:clamp(8px,1.8vh,18px) auto;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3}
+.display-countdown[hidden]{display:none}
+.cd-label{font-size:clamp(11px,1.35vw,16px);letter-spacing:.18em;text-transform:uppercase;color:#e7ca82;font-weight:700}
+.cd-grid{display:flex;gap:clamp(8px,1.4vw,16px);justify-content:center;flex-wrap:wrap}
+.cd-box{min-width:clamp(60px,7vw,92px);padding:clamp(8px,1.2vh,13px) clamp(10px,1.3vw,16px);border-radius:14px;background:rgba(7,27,19,.72);border:1px solid rgba(231,202,130,.45);box-shadow:0 8px 22px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08);text-align:center}
+.cd-box b{display:block;font-family:"Young Serif",Georgia,serif;font-weight:400;font-variant-numeric:tabular-nums;font-size:clamp(22px,min(3.5vw,4.4vh),44px);line-height:1.05;color:#f5d27c}
+.cd-box span{display:block;margin-top:3px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,248,232,.72);font-weight:700}
+.cd-done{padding:9px 20px;border-radius:99px;background:rgba(201,162,78,.18);border:1px solid rgba(231,202,130,.55);color:#f5d27c;font-weight:700;font-size:clamp(13px,1.6vw,19px);letter-spacing:.08em}
+.display-banner{position:fixed;left:50%;bottom:clamp(16px,2.8vh,30px);z-index:8;max-width:min(960px,calc(100vw - 28px));display:inline-flex;align-items:center;gap:12px;padding:clamp(10px,1.4vh,14px) clamp(16px,2.2vw,24px);border-radius:14px;background:rgba(8,29,21,.93);border:1.5px solid rgba(231,202,130,.68);box-shadow:0 16px 38px rgba(0,0,0,.46);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff8e8;font-size:clamp(14px,1.75vw,21px);font-weight:600;line-height:1.35;text-align:left;opacity:0;transform:translate(-50%,18px);pointer-events:none;transition:opacity .32s ease,transform .36s cubic-bezier(.22,1,.36,1)}
+.display-banner.show{opacity:1;transform:translate(-50%,0)}
+.display-banner .ic{color:#f5d27c;width:20px;height:20px;flex:none}
 .display-footer{position:absolute;bottom:clamp(10px,2vh,20px);left:0;right:0;display:flex;flex-direction:column;gap:3px;color:rgba(255,248,232,.48);font-size:10px;line-height:1.4;letter-spacing:.08em;pointer-events:none;transition:opacity .35s ease}.display-footer strong{font:700 14px/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.16em;color:rgba(231,202,130,.88);text-transform:uppercase}
-.display-tools{position:fixed;top:14px;right:14px;z-index:5;display:flex;gap:8px}
-.display-tools button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+body.display-banner-on:not(.display-worship) .display-footer{opacity:.14}
+.display-tools{position:fixed;top:14px;right:14px;z-index:9;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.display-tools button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff;min-height:38px;padding:6px 12px;font-size:13px}
+.display-tools button.audio-unlock{background:rgba(179,36,43,.85);border-color:#f5d27c;color:#fff8e8;animation:audioPulse 1.6s ease-in-out infinite}
+@keyframes audioPulse{0%,100%{box-shadow:0 0 0 0 rgba(245,210,124,.5)}50%{box-shadow:0 0 0 8px rgba(245,210,124,0)}}
 .display-ornament{position:absolute;inset:18px;border:1px solid rgba(231,202,130,.2);border-radius:22px;pointer-events:none;transition:opacity .35s ease}
 .display-page:not(.display-welcome) .welcome-tree,.display-page:not(.display-welcome) .welcome-gifts{display:none}
 .display-page.display-worship{padding:0;background:#081610}
@@ -874,7 +905,7 @@ body::after{
 .display-page.display-worship .display-tools{opacity:.35;transition:opacity .2s}
 .display-page.display-worship .display-tools:hover{opacity:1}
 @media(prefers-reduced-motion:reduce){
-  .display-page,.display-inner,.display-footer,.display-ornament,.display-page.display-scene-entering .display-inner,.display-page.display-text-pulse .display-title,.display-page.display-text-pulse .display-subtitle,.display-page.display-text-pulse .display-note,.worship-slide-canvas.slide-next,.worship-slide-canvas.slide-prev,.worship-fallback.slide-next,.worship-fallback.slide-prev{animation:none!important;transition:none!important}
+  .display-page,.display-inner,.display-footer,.display-ornament,.display-banner,.display-page.display-scene-entering .display-inner,.display-page.display-text-pulse .display-title,.display-page.display-text-pulse .display-subtitle,.display-page.display-text-pulse .display-note,.worship-slide-canvas.slide-next,.worship-slide-canvas.slide-prev,.worship-fallback.slide-next,.worship-fallback.slide-prev,.display-tools button.audio-unlock{animation:none!important;transition:none!important}
 }
 
 /* ===== Welcome Screen: Christmas Celebration Motion ===== */
@@ -1296,7 +1327,8 @@ var ICONS = {
   wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/>',
   target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   play: '<polygon points="6 3 20 12 6 21 6 3"/>',
-  stop: '<rect x="5" y="5" width="14" height="14" rx="2"/>'
+  stop: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'
 };
 function ic(name, cls){
   return '<svg class="ic '+(cls||"")+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[name]||"")+'</svg>';
@@ -1385,7 +1417,7 @@ var BGM = (function(){
   }
 
   return {
-    start: function(){
+    start: function(onBlocked){
       if(playing) return;
       playing = true;
       updateBtn();
@@ -1399,6 +1431,12 @@ var BGM = (function(){
         var p = audio.play();
         if(p && p.catch) p.catch(function(err){
           if(err && err.name === "AbortError") return;
+          if(err && err.name === "NotAllowedError"){
+            playing = false;
+            updateBtn();
+            if(typeof onBlocked === "function") onBlocked(err);
+            return;
+          }
           fallbackToSynth();
         });
       } else {
@@ -1582,13 +1620,37 @@ async function loadDisplayState(){
   DISPLAY_STATE={scene:r.data.scene,title:r.data.title,subtitle:r.data.subtitle,note:r.data.note,visualData:r.data.visual_data||{},updatedAt:r.data.updated_at};
   return readDisplayState();
 }
+var DISPLAY_PREF_KEYS = ["countdownOn","countdownTarget","countdownLabel","bannerOn","bannerText","bgmOn"];
+function mergeDisplayPrefs(nextVisualData){
+  var prev = DISPLAY_STATE.visualData || {};
+  var merged = Object.assign({}, nextVisualData || {});
+  DISPLAY_PREF_KEYS.forEach(function(k){
+    if(merged[k] === undefined && prev[k] !== undefined) merged[k] = prev[k];
+  });
+  return merged;
+}
+function getSharedWorshipPdf(){
+  if(window._sharedWorshipPdfDoc) return Promise.resolve(window._sharedWorshipPdfDoc);
+  if(!window.pdfjsLib) return Promise.reject(new Error("PDF.js tidak tersedia"));
+  if(!window._sharedWorshipPdfPromise){
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    window._sharedWorshipPdfPromise=pdfjsLib.getDocument({url:WORSHIP_PDF_URL,rangeChunkSize:65536}).promise.then(function(doc){
+      window._sharedWorshipPdfDoc=doc;
+      return doc;
+    }).catch(function(err){
+      window._sharedWorshipPdfPromise=null;
+      throw err;
+    });
+  }
+  return window._sharedWorshipPdfPromise;
+}
 function broadcastLocalDisplayState(st){
   try{ if(DISPLAY_BC) DISPLAY_BC.postMessage(st); }catch(e){}
   try{ localStorage.setItem(DISPLAY_LS_KEY, JSON.stringify(st)); }catch(e){}
 }
 async function publishDisplayState(state){
   var seq = ++_displayPublishSeq;
-  var localSnapshot = {scene:state.scene,title:state.title||"",subtitle:state.subtitle||"",note:state.note||"",visualData:state.visualData||{},updatedAt:new Date().toISOString()};
+  var localSnapshot = {scene:state.scene,title:state.title||"",subtitle:state.subtitle||"",note:state.note||"",visualData:mergeDisplayPrefs(state.visualData),updatedAt:new Date().toISOString()};
   DISPLAY_STATE = localSnapshot;
   broadcastLocalDisplayState(localSnapshot);
   if(!sb) return readDisplayState();
@@ -1647,11 +1709,96 @@ async function renderEventDisplay(){
   for(var i=0;i<18;i++) bulbs+='<i class="welcome-bulb" style="left:'+((i/17)*100)+'%"></i>';
   for(var j=0;j<38;j++) flakes+='<i class="welcome-flake" style="left:'+Math.round(Math.random()*100)+'%;font-size:'+(8+Math.round(Math.random()*13))+'px;animation-duration:'+(9+Math.random()*13)+'s;animation-delay:-'+(Math.random()*20)+'s;--drift:'+(-35+Math.round(Math.random()*70))+'px">✦</i>';
   for(var k=0;k<12;k++) sparks+='<i class="welcome-spark" style="left:'+Math.round(Math.random()*94+3)+'%;top:'+Math.round(Math.random()*78+8)+'%;animation-delay:-'+(Math.random()*3)+'s">✧</i>';
-  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-tools"><button id="displayFs">'+ic("fs","ic-sm")+' Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-visual" id="displayVisual" hidden><div class="display-visual-kicker" id="displayVisualKicker">UNDIAN BERLANGSUNG</div><div class="display-wheel-wrap"><div class="display-wheel-pointer">▼</div><canvas id="displayWheel" width="720" height="720"></canvas></div><div class="display-visual-result" id="displayVisualResult"></div></div><div class="display-note" id="displayNote"></div><section class="worship-display" id="displayWorship" hidden></section></main><div class="display-footer"><span>© 2026 Elsewedy Electric Indonesia</span><span>Developed by Carlo Tech</span><strong>AD MAIOREM DEI GLORIAM</strong></div>';
+  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-tools"><button id="displayAudio" title="Musik Latar Layar">'+ic("mute","ic-sm")+' Musik</button><button id="displayFs">'+ic("fs","ic-sm")+' Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-countdown" id="displayCountdown" hidden></div><div class="display-visual" id="displayVisual" hidden><div class="display-visual-kicker" id="displayVisualKicker">UNDIAN BERLANGSUNG</div><div class="display-wheel-wrap"><div class="display-wheel-pointer">▼</div><canvas id="displayWheel" width="720" height="720"></canvas></div><div class="display-visual-result" id="displayVisualResult"></div></div><div class="display-note" id="displayNote"></div><section class="worship-display" id="displayWorship" hidden></section></main><div class="display-banner" id="displayBanner" aria-live="polite"></div><div class="display-footer"><span>© 2026 Elsewedy Electric Indonesia</span><span>Developed by Carlo Tech</span><strong>AD MAIOREM DEI GLORIAM</strong></div>';
   var visualRaf=null,visualAngle=0,visualEventKey=null,nameSpinTimer=null,lastSlowConfettiAt=0;
-  var worshipPdfDoc=null,worshipPdfPromise=null,worshipRenderToken=0,worshipRenderedPage=0;
+  var worshipPdfDoc=null,worshipRenderToken=0,worshipRenderedPage=0;
   var lastScene=null,lastContentSig="",sceneSwapTimer=null,enterResetTimer=null,pendingDisplayState=null;
+  var cdTimer=null,localAudioMuted=false,audioBlocked=false,wantRemoteBgm=false;
   var reduceDisplayMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function pad2(n){ return String(Math.max(0, n)).padStart(2,"0"); }
+  function updateAudioButton(){
+    var b=$("displayAudio"); if(!b) return;
+    b.classList.remove("audio-unlock");
+    if(audioBlocked && wantRemoteBgm && !localAudioMuted){
+      b.classList.add("audio-unlock");
+      b.innerHTML=ic("vol","ic-sm")+" Aktifkan Musik";
+      b.title="Klik sekali agar musik latar proyektor dapat diputar";
+    } else if(BGM.isPlaying()){
+      b.innerHTML=ic("music","ic-sm")+" Musik Aktif";
+      b.title="Matikan musik sementara di layar ini";
+    } else if(wantRemoteBgm && localAudioMuted){
+      b.innerHTML=ic("mute","ic-sm")+" Musik Dibisukan";
+      b.title="Nyalakan kembali musik layar ini";
+    } else {
+      b.innerHTML=ic("mute","ic-sm")+" Musik Mati";
+      b.title="Putar/aktifkan musik latar";
+    }
+  }
+  function syncDisplayAudio(remoteOn){
+    var nextRemote=!!remoteOn;
+    var turnedOn=(!wantRemoteBgm && nextRemote);
+    wantRemoteBgm=nextRemote;
+    if(turnedOn) localAudioMuted=false;
+    if(wantRemoteBgm && !localAudioMuted){
+      if(!turnedOn && (BGM.isPlaying() || audioBlocked)){
+        updateAudioButton();
+        return;
+      }
+      audioBlocked=false;
+      BGM.start(function(){
+        audioBlocked=true;
+        updateAudioButton();
+      });
+    } else {
+      audioBlocked=false;
+      BGM.stop();
+    }
+    updateAudioButton();
+  }
+  function renderCountdown(v, show){
+    var el=$("displayCountdown"); if(!el) return;
+    if(cdTimer){ clearInterval(cdTimer); cdTimer=null; }
+    if(!show){ el.hidden=true; return; }
+    var targetStr=(v && v.countdownTarget) || "2026-12-18T17:00";
+    var targetMs=Date.parse(targetStr);
+    if(!Number.isFinite(targetMs)) targetMs=Date.parse("2026-12-18T17:00:00+07:00");
+    var label=(v && v.countdownLabel) || "Ibadah Natal dimulai dalam";
+    el.hidden=false;
+    function tick(){
+      var diff=targetMs-Date.now();
+      if(diff<=0){
+        el.innerHTML='<div class="cd-label">'+esc(label)+'</div><div class="cd-done">Acara Segera Dimulai</div>';
+        return;
+      }
+      var totSec=Math.floor(diff/1000);
+      var d=Math.floor(totSec/86400);
+      var h=Math.floor((totSec%86400)/3600);
+      var m=Math.floor((totSec%3600)/60);
+      var s=totSec%60;
+      el.innerHTML=
+        '<div class="cd-label">'+esc(label)+'</div>'+
+        '<div class="cd-grid">'+
+          (d>0?'<div class="cd-box"><b>'+pad2(d)+'</b><span>Hari</span></div>':'')+
+          '<div class="cd-box"><b>'+pad2(h)+'</b><span>Jam</span></div>'+
+          '<div class="cd-box"><b>'+pad2(m)+'</b><span>Menit</span></div>'+
+          '<div class="cd-box"><b>'+pad2(s)+'</b><span>Detik</span></div>'+
+        '</div>';
+    }
+    tick();
+    cdTimer=setInterval(tick, 1000);
+  }
+  function renderBanner(v){
+    var el=$("displayBanner"); if(!el) return;
+    var text=String((v && v.bannerText) || "").trim();
+    var on=!!(v && v.bannerOn && text);
+    document.body.classList.toggle("display-banner-on", on);
+    if(on){
+      el.innerHTML=ic("bell","ic-sm")+'<span>'+esc(text)+'</span>';
+      el.classList.add("show");
+    } else {
+      el.classList.remove("show");
+    }
+  }
   function animateWorshipNode(el, prevPage, nextPage){
     if(!el || reduceDisplayMotion || !prevPage || prevPage===nextPage) return;
     var cls = nextPage < prevPage ? "slide-prev" : "slide-next";
@@ -1694,11 +1841,7 @@ async function renderEventDisplay(){
       canvas.hidden=true;
     }
     try{
-      if(!window.pdfjsLib)throw new Error("PDF.js tidak tersedia");
-      if(!worshipPdfDoc){
-        if(!worshipPdfPromise){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";worshipPdfPromise=pdfjsLib.getDocument({url:WORSHIP_PDF_URL,rangeChunkSize:65536}).promise;}
-        worshipPdfDoc=await worshipPdfPromise;
-      }
+      if(!worshipPdfDoc) worshipPdfDoc=await getSharedWorshipPdf();
       if(token!==worshipRenderToken)return;
       if(pageNo>worshipPdfDoc.numPages)throw new Error("Halaman tidak tersedia");
       var page=await worshipPdfDoc.getPage(pageNo);if(token!==worshipRenderToken)return;
@@ -1751,6 +1894,10 @@ async function renderEventDisplay(){
     document.body.classList.remove("display-scene-exiting");
     document.body.classList.toggle("display-welcome",st.scene==="welcome");
     document.body.classList.toggle("display-worship",isWorship);
+    var v=st.visualData||{},active=(st.scene==="doorprize"||st.scene==="kado")&&!!v.kind,panel=$("displayVisual");
+    renderBanner(v);
+    syncDisplayAudio(v.bgmOn);
+    renderCountdown(v, !!v.countdownOn && !isWorship && !active);
     if(worship){
       worship.hidden=!isWorship;
       if(isWorship){
@@ -1765,7 +1912,6 @@ async function renderEventDisplay(){
     $("displayTitle").textContent=st.title||"";$("displaySubtitle").textContent=st.subtitle||"";$("displayNote").textContent=st.note||"";
     if(prevScene!==st.scene) triggerSceneEnter();
     else if(textChanged) triggerTextPulse();
-    var v=st.visualData||{},active=(st.scene==="doorprize"||st.scene==="kado")&&!!v.kind,panel=$("displayVisual");
     document.body.classList.toggle("display-visual-active",!isWorship&&active);
     if(isWorship)return;
     panel.hidden=!active;
@@ -1897,11 +2043,37 @@ async function renderEventDisplay(){
   try{paint(await loadDisplayState());}
   catch(e){$("displayTitle").textContent="Koneksi layar belum tersedia";$("displaySubtitle").textContent="Periksa koneksi internet dan Supabase.";console.error(e);}
   var channel=subscribeDisplayState(paint);
-  window.addEventListener("beforeunload",function(){if(channel)sb.removeChannel(channel);});
+  window.addEventListener("beforeunload",function(){
+    if(cdTimer) clearInterval(cdTimer);
+    BGM.stop();
+    if(channel)sb.removeChannel(channel);
+  });
+  $("displayAudio").onclick=function(){
+    if(audioBlocked){
+      audioBlocked=false; localAudioMuted=false;
+      BGM.start(function(){ audioBlocked=true; updateAudioButton(); });
+      updateAudioButton();
+      return;
+    }
+    if(BGM.isPlaying()){
+      localAudioMuted=true;
+      BGM.stop();
+    } else {
+      localAudioMuted=false;
+      wantRemoteBgm=true;
+      BGM.start(function(){ audioBlocked=true; updateAudioButton(); });
+    }
+    updateAudioButton();
+  };
   $("displayFs").onclick=function(){
     var el=document.documentElement;
     if(!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(function(){});
     else if(document.exitFullscreen) document.exitFullscreen();
+    if(wantRemoteBgm && !localAudioMuted && audioBlocked){
+      audioBlocked=false;
+      BGM.start(function(){ audioBlocked=true; updateAudioButton(); });
+      updateAudioButton();
+    }
   };
 }
 async function tabControlRoom(){
@@ -1909,14 +2081,105 @@ async function tabControlRoom(){
   try{current=await loadDisplayState();}
   catch(e){current=readDisplayState();console.error(e);}
   $("body").innerHTML=
-    '<div class="card sans"><div class="card-head"><span class="card-title">'+ic("sliders","ic-sm")+' Control Room</span><span class="badge b-ok">Terhubung ke Supabase</span></div><p class="mute">Setiap perubahan teks dan pilihan scene disimpan otomatis ke Supabase, lalu disiarkan ke Event Display secara realtime. Tombol Terapkan ke Layar tetap tersedia untuk menyimpan langsung.</p><div class="row"><button class="pri" id="openDisplay">'+ic("fs","ic-sm")+' Buka Event Display</button><button class="soft" id="publishDisplay">Terapkan ke Layar</button></div></div>'+
+    '<div class="card sans"><div class="card-head"><span class="card-title">'+ic("sliders","ic-sm")+' Control Room</span><span class="badge b-ok">Terhubung ke Supabase</span></div><p class="mute">Setiap perubahan teks, slide, pengumuman, dan audio disimpan otomatis ke Supabase lalu disiarkan realtime ke Event Display.</p><div class="row"><button class="pri" id="openDisplay">'+ic("fs","ic-sm")+' Buka Event Display</button><button class="soft" id="publishDisplay">Terapkan ke Layar</button><button class="soft" id="crBgmToggle">'+ic("music","ic-sm")+' Musik Proyektor: Mati</button></div></div>'+
     ''+
-    '<div class="cr-grid"><section class="card sans"><div class="card-head"><span class="card-title">Urutan tampilan acara</span></div><div class="cr-scenes" id="sceneChoices"></div><div class="cr-field"><label for="crTitle">Judul layar</label><input id="crTitle" maxlength="120"></div><div class="cr-field"><label for="crSubtitle">Subjudul</label><input id="crSubtitle" maxlength="180"></div><div class="cr-field"><label for="crNote">Keterangan tambahan</label><textarea id="crNote" rows="4" maxlength="600"></textarea></div><div class="row"><button class="soft" id="prevScene">'+ic("arrowL","ic-sm")+' Sebelumnya</button><button class="pri" id="nextScene">Berikutnya '+ic("arrowR","ic-sm")+'</button></div><div class="cr-worship" id="crWorshipControls"><b>Kontrol Slide Tata Ibadah</b><div class="mute" id="crWorshipCount">Slide 1 dari 16</div><div class="row"><button class="soft" id="crWorshipPrev">'+ic("arrowL","ic-sm")+' Slide Sebelumnya</button><button class="pri" id="crWorshipNext">Slide Berikutnya '+ic("arrowR","ic-sm")+'</button></div><div class="cr-field"><label for="crWorshipSelect">Pilih slide langsung</label><select id="crWorshipSelect" style="width:100%;min-height:42px;border-radius:10px;padding:8px"></select></div><div class="mute" style="margin-top:6px">Shortcut keyboard: tekan <b>Panah Kiri</b> / <b>Panah Kanan</b> untuk berpindah slide.</div></div><div class="mute" id="crStatus">Memuat status layar…</div></section>'+
-    '<section class="card sans"><div class="card-head"><span class="card-title">Pratinjau layar</span><span class="badge b-warn">Preview</span></div><div class="cr-preview"><div class="display-kicker" id="crPreviewKicker" style="font-size:10px">'+esc(EVENT.org)+'</div><h3 id="crPreviewTitle"></h3><p id="crPreviewSubtitle"></p><p id="crPreviewNote" style="white-space:pre-wrap"></p></div><p class="mute" style="margin-top:12px">Tata Ibadah memuat 16 slide sesuai materi panitia. Saat mode Tata Ibadah aktif, pratinjau menampilkan isi slide yang sedang tayang.</p></section></div>';
-  var state=Object.assign({},current),dirty=false,saveTimer=null,saveChain=Promise.resolve(),editVersion=0;
+    '<div class="cr-grid"><section class="card sans"><div class="card-head"><span class="card-title">Urutan tampilan acara</span></div><div class="cr-scenes" id="sceneChoices"></div><div class="cr-field"><label for="crTitle">Judul layar</label><input id="crTitle" maxlength="120"></div><div class="cr-field"><label for="crSubtitle">Subjudul</label><input id="crSubtitle" maxlength="180"></div><div class="cr-field"><label for="crNote">Keterangan tambahan</label><textarea id="crNote" rows="4" maxlength="600"></textarea></div><div class="row"><button class="soft" id="prevScene">'+ic("arrowL","ic-sm")+' Sebelumnya</button><button class="pri" id="nextScene">Berikutnya '+ic("arrowR","ic-sm")+'</button></div><div class="cr-worship" id="crWorshipControls"><b>Kontrol Slide Tata Ibadah</b><div class="mute" id="crWorshipCount">Slide 1 dari 16</div><div class="row"><button class="soft" id="crWorshipPrev">'+ic("arrowL","ic-sm")+' Slide Sebelumnya</button><button class="pri" id="crWorshipNext">Slide Berikutnya '+ic("arrowR","ic-sm")+'</button></div><div class="cr-field"><label for="crWorshipSelect">Pilih slide langsung</label><select id="crWorshipSelect" style="width:100%;min-height:42px;border-radius:10px;padding:8px"></select></div><div class="mute" style="margin-top:6px">Shortcut keyboard: tekan <b>Panah Kiri</b> / <b>Panah Kanan</b> untuk berpindah slide.</div></div>'+
+    '<div class="cr-ops">'+
+      '<div class="cr-ops-block">'+
+        '<div class="cr-ops-title"><span>'+ic("bell","ic-sm")+' Pengumuman Cepat (Banner Bawah)</span><span class="badge b-mute" id="crBannerBadge">Nonaktif</span></div>'+
+        '<input id="crBannerText" maxlength="180" placeholder="Contoh: Mohon ponsel diatur ke mode senyap selama ibadah…">'+
+        '<div class="row" style="margin:8px 0 0"><button class="pri" id="crBannerToggle" style="min-height:38px">'+ic("bell","ic-sm")+' Tayangkan Pengumuman</button><button class="soft" id="crBannerClear" style="min-height:38px;flex:0 0 auto">Bersihkan</button></div>'+
+      '</div>'+
+      '<div class="cr-ops-block">'+
+        '<div class="cr-ops-title"><span>'+ic("clock","ic-sm")+' Hitung Mundur (Countdown)</span><span class="badge b-mute" id="crCdBadge">Nonaktif</span></div>'+
+        '<label class="cr-check"><input type="checkbox" id="crCountdownOn"> Tampilkan hitung mundur di layar acara</label>'+
+        '<div class="row" style="margin:8px 0 0"><input id="crCountdownTarget" type="datetime-local" value="2026-12-18T17:00"><input id="crCountdownLabel" maxlength="60" placeholder="Label hitung mundur" value="Ibadah Natal dimulai dalam"></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="mute" id="crStatus" style="margin-top:10px">Memuat status layar…</div></section>'+
+    '<section class="card sans"><div class="card-head"><span class="card-title">Pratinjau layar</span><span class="badge b-warn">Preview</span></div>'+
+    '<div class="cr-worship-deck" id="crWorshipDeck">'+
+      '<div class="cr-slide-card"><div class="cr-slide-head"><span>Sedang Tayang</span><span id="crCurNum">1/16</span></div><div class="cr-slide-thumb"><canvas id="crCurThumb" hidden></canvas><div class="cr-slide-fallback" id="crCurFallback">Memuat slide…</div></div><div class="cr-slide-name" id="crCurName"></div></div>'+
+      '<div class="cr-slide-card clickable" id="crNextCard" title="Klik untuk lanjut ke slide berikutnya"><div class="cr-slide-head"><span>Berikutnya (Klik)</span><span id="crNextNum">2/16</span></div><div class="cr-slide-thumb"><canvas id="crNextThumb" hidden></canvas><div class="cr-slide-fallback" id="crNextFallback">Memuat slide…</div></div><div class="cr-slide-name" id="crNextName"></div></div>'+
+    '</div>'+
+    '<div class="cr-preview"><div class="display-kicker" id="crPreviewKicker" style="font-size:10px">'+esc(EVENT.org)+'</div><h3 id="crPreviewTitle"></h3><p id="crPreviewSubtitle"></p><div id="crPreviewCdPill" class="badge b-warn" style="margin:6px auto;display:none"></div><p id="crPreviewNote" style="white-space:pre-wrap"></p><div id="crPreviewBannerPill" class="badge b-ok" style="margin:10px auto 0;display:none;white-space:normal;text-align:center"></div></div>'+
+    '<p class="mute" style="margin-top:12px">Saat mode Tata Ibadah aktif, panel menampilkan thumbnail slide sekarang & berikutnya. Klik kartu <b>Berikutnya</b> untuk langsung pindah slide.</p></section></div>';
+
+  var defaultVisual={countdownOn:false,countdownTarget:"2026-12-18T17:00",countdownLabel:"Ibadah Natal dimulai dalam",bannerOn:false,bannerText:"",bgmOn:false};
+  var state=Object.assign({},current,{visualData:Object.assign({},defaultVisual,current.visualData||{})});
+  var dirty=false,saveTimer=null,saveChain=Promise.resolve(),editVersion=0,thumbToken=0;
+
+  async function renderThumb(pageNo, canvasId, fbId){
+    var canvas=$(canvasId), fb=$(fbId); if(!canvas || !fb) return;
+    var slide=WORSHIP_SLIDES[pageNo-1];
+    if(pageNo<1 || pageNo>WORSHIP_SLIDES.length || !slide){
+      canvas.hidden=true; fb.hidden=false; fb.textContent="Akhir Tata Ibadah";
+      return;
+    }
+    var tok=thumbToken;
+    fb.hidden=false; fb.textContent=slide.title || ("Slide "+pageNo);
+    canvas.hidden=true;
+    try{
+      var doc=await getSharedWorshipPdf();
+      if(tok!==thumbToken || !$(canvasId)) return;
+      if(pageNo>doc.numPages) return;
+      var page=await doc.getPage(pageNo);
+      if(tok!==thumbToken || !$(canvasId)) return;
+      var base=page.getViewport({scale:1});
+      var scale=Math.max(.35, 320/base.width);
+      var vp=page.getViewport({scale:scale});
+      canvas.width=Math.floor(vp.width); canvas.height=Math.floor(vp.height);
+      await page.render({canvasContext:canvas.getContext("2d",{alpha:false}),viewport:vp,background:"#ffffff"}).promise;
+      if(tok!==thumbToken || !$(canvasId)) return;
+      canvas.hidden=false; fb.hidden=true;
+    }catch(e){}
+  }
+
+  function updateOpsUi(){
+    var v=state.visualData||{};
+    var bTxt=$("crBannerText");
+    if(bTxt && document.activeElement!==bTxt) bTxt.value=v.bannerText||"";
+    var bBtn=$("crBannerToggle"), bBadge=$("crBannerBadge");
+    var bActive=!!(v.bannerOn && String(v.bannerText||"").trim());
+    if(bBtn){
+      bBtn.className=bActive?"red":"pri";
+      bBtn.innerHTML=bActive ? ic("stop","ic-sm")+" Hentikan Pengumuman" : ic("bell","ic-sm")+" Tayangkan Pengumuman";
+    }
+    if(bBadge){
+      bBadge.className="badge "+(bActive?"b-ok":"b-mute");
+      bBadge.textContent=bActive?"Tayang":"Nonaktif";
+    }
+    if($("crCountdownOn")) $("crCountdownOn").checked=!!v.countdownOn;
+    var cdTgt=$("crCountdownTarget"), cdLbl=$("crCountdownLabel");
+    if(cdTgt && document.activeElement!==cdTgt) cdTgt.value=v.countdownTarget||"2026-12-18T17:00";
+    if(cdLbl && document.activeElement!==cdLbl) cdLbl.value=v.countdownLabel||"Ibadah Natal dimulai dalam";
+    var cdBadge=$("crCdBadge");
+    if(cdBadge){
+      cdBadge.className="badge "+(v.countdownOn?"b-ok":"b-mute");
+      cdBadge.textContent=v.countdownOn?"Aktif":"Nonaktif";
+    }
+    var bgmBtn=$("crBgmToggle");
+    if(bgmBtn){
+      bgmBtn.className=v.bgmOn?"pri":"soft";
+      bgmBtn.innerHTML=v.bgmOn ? ic("music","ic-sm")+" Musik Proyektor: Aktif" : ic("mute","ic-sm")+" Musik Proyektor: Mati";
+    }
+  }
+
   function updatePreview(){
+    var v=state.visualData||{};
+    var cdPill=$("crPreviewCdPill"), bPill=$("crPreviewBannerPill");
+    if(cdPill){
+      var showCd=!!(v.countdownOn && state.scene!=="worship" && state.scene!=="doorprize" && state.scene!=="kado");
+      cdPill.style.display=showCd?"inline-flex":"none";
+      if(showCd) cdPill.innerHTML=ic("clock","ic-sm")+" "+esc(v.countdownLabel||"Ibadah Natal dimulai dalam")+" ("+esc((v.countdownTarget||"").replace("T"," "))+")";
+    }
+    if(bPill){
+      var showBan=!!(v.bannerOn && String(v.bannerText||"").trim());
+      bPill.style.display=showBan?"inline-flex":"none";
+      if(showBan) bPill.innerHTML=ic("bell","ic-sm")+" "+esc(v.bannerText);
+    }
     if(state.scene==="worship"){
-      var idx=Math.max(0,Math.min(WORSHIP_SLIDES.length-1,Number((state.visualData||{}).slide)||0));
+      var idx=Math.max(0,Math.min(WORSHIP_SLIDES.length-1,Number(v.slide)||0));
       var ws=WORSHIP_SLIDES[idx];
       if(ws){
         if($("crPreviewKicker")) $("crPreviewKicker").textContent=ws.section||"TATA IBADAH NATAL";
@@ -1966,18 +2229,37 @@ async function tabControlRoom(){
     $("crSubtitle").value=state.subtitle||sc.subtitle;
     $("crNote").value=state.note==null?sc.note:state.note;
     $("sceneChoices").innerHTML=DISPLAY_SCENES.map(function(x){return '<button class="cr-scene '+(x.id===state.scene?'on':'')+'" data-scene="'+x.id+'">'+ic(x.icon||"sparkle","ic-sm")+' '+esc(x.label)+'</button>';}).join("");
+    updateOpsUi();
     updatePreview();
-    var wc=$("crWorshipControls"),isW=state.scene==="worship";
-    if(wc){
-      wc.classList.toggle("active",isW);
-      if(isW){
-        var slide=Math.max(0,Math.min(15,Number((state.visualData||{}).slide)||0));
-        $("crWorshipCount").textContent="Slide "+(slide+1)+" dari 16 · "+WORSHIP_SLIDES[slide].title;
-        $("crWorshipSelect").innerHTML=WORSHIP_SLIDES.map(function(x,i){return '<option value="'+i+'" '+(i===slide?'selected':'')+'>'+(i+1)+'. '+esc(x.title)+'</option>';}).join("");
-      }
+    var wc=$("crWorshipControls"),dk=$("crWorshipDeck"),isW=state.scene==="worship";
+    if(wc) wc.classList.toggle("active",isW);
+    if(dk) dk.classList.toggle("active",isW);
+    if(isW){
+      var slide=Math.max(0,Math.min(15,Number((state.visualData||{}).slide)||0));
+      $("crWorshipCount").textContent="Slide "+(slide+1)+" dari 16 · "+WORSHIP_SLIDES[slide].title;
+      $("crWorshipSelect").innerHTML=WORSHIP_SLIDES.map(function(x,i){return '<option value="'+i+'" '+(i===slide?'selected':'')+'>'+(i+1)+'. '+esc(x.title)+'</option>';}).join("");
+      thumbToken++;
+      $("crCurNum").textContent=(slide+1)+"/16";
+      $("crCurName").textContent=WORSHIP_SLIDES[slide].title;
+      renderThumb(slide+1, "crCurThumb", "crCurFallback");
+      var hasNext=slide+1 < WORSHIP_SLIDES.length;
+      $("crNextNum").textContent=hasNext ? (slide+2)+"/16" : "Selesai";
+      $("crNextName").textContent=hasNext ? WORSHIP_SLIDES[slide+1].title : "Sudah di slide terakhir";
+      if($("crNextCard")) $("crNextCard").classList.toggle("clickable", hasNext);
+      renderThumb(hasNext ? slide+2 : 0, "crNextThumb", "crNextFallback");
     }
   }
-  function capture(){state.title=$("crTitle").value;state.subtitle=$("crSubtitle").value;state.note=$("crNote").value;}
+  function capture(){
+    state.title=$("crTitle").value;
+    state.subtitle=$("crSubtitle").value;
+    state.note=$("crNote").value;
+    state.visualData=Object.assign({},state.visualData||{},{
+      countdownOn:$("crCountdownOn") ? !!$("crCountdownOn").checked : false,
+      countdownTarget:$("crCountdownTarget") ? ($("crCountdownTarget").value || "2026-12-18T17:00") : "2026-12-18T17:00",
+      countdownLabel:$("crCountdownLabel") ? ($("crCountdownLabel").value || "Ibadah Natal dimulai dalam") : "Ibadah Natal dimulai dalam",
+      bannerText:$("crBannerText") ? $("crBannerText").value : ""
+    });
+  }
   function choose(id){
     capture();
     var sc=DISPLAY_SCENES.filter(function(x){return x.id===id;})[0];if(!sc)return;
@@ -1986,6 +2268,7 @@ async function tabControlRoom(){
   }
   $("sceneChoices").onclick=function(e){var b=e.target.closest("[data-scene]");if(b)choose(b.dataset.scene);};
   async function setWorshipSlide(next){
+    capture();
     var n=Math.max(0,Math.min(15,Number(next)||0));
     state.scene="worship";state.title="Tata Ibadah Natal";state.subtitle="Terang di Tengah Kegelapan";state.note="Slide "+(n+1)+" dari 16";
     state.visualData=Object.assign({},state.visualData||{},{slide:n});
@@ -1995,12 +2278,44 @@ async function tabControlRoom(){
   }
   $("crWorshipPrev").onclick=function(){setWorshipSlide((Number((state.visualData||{}).slide)||0)-1);};
   $("crWorshipNext").onclick=function(){setWorshipSlide((Number((state.visualData||{}).slide)||0)+1);};
+  if($("crNextCard")) $("crNextCard").onclick=function(){
+    var curIdx=Number((state.visualData||{}).slide)||0;
+    if(state.scene==="worship" && curIdx+1 < WORSHIP_SLIDES.length) setWorshipSlide(curIdx+1);
+  };
   $("crWorshipSelect").onchange=function(){setWorshipSlide(this.value);};
   H._crStepWorship=function(delta){if(state.scene==="worship")setWorshipSlide((Number((state.visualData||{}).slide)||0)+delta);};
-  ["crTitle","crSubtitle","crNote"].forEach(function(id){
+  ["crTitle","crSubtitle","crNote","crBannerText","crCountdownLabel"].forEach(function(id){
+    if(!$(id)) return;
     $(id).addEventListener("input",function(){updatePreview();scheduleDisplaySave();});
     $(id).addEventListener("blur",function(){flushDisplaySave();});
   });
+  if($("crCountdownOn")) $("crCountdownOn").onchange=function(){
+    capture(); updateOpsUi(); updatePreview(); queueDisplaySave(true);
+  };
+  if($("crCountdownTarget")) $("crCountdownTarget").onchange=function(){
+    capture(); updatePreview(); queueDisplaySave(true);
+  };
+  if($("crBannerToggle")) $("crBannerToggle").onclick=function(){
+    capture();
+    var txt=String((state.visualData||{}).bannerText||"").trim();
+    if(!state.visualData.bannerOn && !txt){
+      alert("Ketik teks pengumuman terlebih dahulu sebelum menayangkan banner.");
+      if($("crBannerText")) $("crBannerText").focus();
+      return;
+    }
+    state.visualData.bannerOn=!state.visualData.bannerOn;
+    updateOpsUi(); updatePreview(); queueDisplaySave(true);
+  };
+  if($("crBannerClear")) $("crBannerClear").onclick=function(){
+    if($("crBannerText")) $("crBannerText").value="";
+    state.visualData.bannerText=""; state.visualData.bannerOn=false;
+    updateOpsUi(); updatePreview(); queueDisplaySave(true);
+  };
+  if($("crBgmToggle")) $("crBgmToggle").onclick=function(){
+    capture();
+    state.visualData.bgmOn=!state.visualData.bgmOn;
+    updateOpsUi(); queueDisplaySave(true);
+  };
   $("publishDisplay").onclick=async function(){
     var btn=$("publishDisplay");btn.disabled=true;btn.textContent="Menyimpan…";
     await flushDisplaySave();
@@ -2013,7 +2328,7 @@ async function tabControlRoom(){
   fill();
   subscribeDisplayState(function(remote){
     if(dirty)return;
-    state=Object.assign({},remote);fill();
+    state=Object.assign({},remote,{visualData:Object.assign({},defaultVisual,remote.visualData||{})});fill();
     $("crStatus").innerHTML=ic("check","ic-sm")+" Tersinkron dari Supabase.";
   });
 }
