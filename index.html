@@ -3160,7 +3160,7 @@ function tabKado(){
       SFX.ok();
       publishEventActivity("kado", "🎁 PESERTA TERPILIH", kadoCurrent.name, "Menunggu pengundian nomor kado.", {
         kind:"kado",phase:"name-result",winner:kadoCurrent.name,
-        labels:unrev.map(function(x){return x.name;}),eventKey:"name-result-"+Date.now()
+        labels:pending.map(function(x){return x.name;}),eventKey:"name-result-"+Date.now()
       });
       tabKado();
     };
