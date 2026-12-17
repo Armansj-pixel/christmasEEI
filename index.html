@@ -884,6 +884,19 @@ body.display-page::after{display:none}
   .dash-table th,.dash-table td{color:#111!important;border-color:#ddd!important}
   .dash-print-title{display:block!important}
 }
+/* Kunci area panggung agar nama panjang tidak menggeser seluruh layar */
+.stage{box-sizing:border-box;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.stage-name{width:100%;min-height:2.2em;max-height:2.2em;overflow:hidden;display:flex;align-items:center;justify-content:center;line-height:1.1;overflow-wrap:anywhere}
+body.fs-mode .fs-main{overflow:hidden!important}
+body.fs-mode .stage{height:min(42vh,360px);min-height:min(220px,38vh);max-height:360px;margin:0 auto;flex:0 0 auto}
+body.fs-mode .stage-name{height:2.2em;min-height:2.2em;max-height:2.2em;font-size:clamp(24px,5vw,64px)!important;line-height:1.08;overflow-wrap:anywhere}
+body.fs-mode .stage-no{min-height:1.2em}
+@media(max-width:600px){
+ body.fs-mode .fs-main{justify-content:center!important;gap:12px!important}
+ body.fs-mode .stage{height:36vh;min-height:190px;max-height:290px;padding:16px 10px!important}
+ body.fs-mode .fs-banner h2{padding:0 110px 0 0;font-size:18px}
+ body.fs-mode .fs-banner #backControl{font-size:11px!important;padding:5px 7px!important}
+}
 </style>
 </head>
 <body>
@@ -1357,15 +1370,19 @@ function toggleFS(){
   document.body.classList.toggle("fs-mode", H.fs);
   setSnow(false);
   var tools = $("liveFsTools");
-  if(H.fs && !tools){
-    tools = document.createElement("div");
-    tools.id = "liveFsTools";
-    tools.className = "fs-tools sans";
-    tools.innerHTML = '<button class="soft" id="liveFsExit">✕ Keluar</button>';
-    document.body.appendChild(tools);
-    $("liveFsExit").onclick = toggleFS;
-  } else if(!H.fs && tools){
-    tools.remove();
+  if(H.fs){
+    if(!tools){
+      tools = document.createElement("div");
+      tools.id = "liveFsTools";
+      tools.className = "fs-tools sans";
+      document.body.appendChild(tools);
+    }
+    tools.innerHTML = '<button class="soft" id="liveFsExit" type="button">✕ Keluar</button>';
+    $("liveFsExit").onclick = function(){ toggleFS(); };
+  }else{
+    if(tools) tools.remove();
+    var stale = document.querySelectorAll(".fs-tools");
+    stale.forEach(function(el){ if(el.id !== "liveFsTools") el.remove(); });
   }
 }
 document.addEventListener("fullscreenchange", function(){
@@ -2739,6 +2756,7 @@ function tabKado(){
 
   if($("backControl")) $("backControl").onclick=function(){H.controlSub=null;H.fs=false;exitFS();panel();};
   if($("fsbtn")) $("fsbtn").onclick = toggleFS;
+  if($("fsbtnTop")) $("fsbtnTop").onclick = toggleFS;
   if($("sndFS")) $("sndFS").onclick = toggleSound;
   if($("mix")) $("mix").onclick = function(){
     if(H.busy) return;
