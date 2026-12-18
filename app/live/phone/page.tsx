@@ -63,6 +63,7 @@ export default function PhoneCameraPage() {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     setBusy(true); setError("");
+    let cameraStream: MediaStream | null = null;
     try {
       const response = await fetch("/api/turn-credentials", { cache: "no-store" });
       if (!response.ok) throw new Error("Gagal mengambil konfigurasi jaringan.");
@@ -71,6 +72,7 @@ export default function PhoneCameraPage() {
         video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 }, facingMode: { ideal: "environment" } },
         audio: audioEnabled,
       });
+      cameraStream = camera;
       setStream(camera);
       const peer = new RTCPeerConnection({ iceServers });
       peerRef.current = peer;
@@ -108,7 +110,7 @@ export default function PhoneCameraPage() {
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Tidak dapat memulai kamera.");
       setStatus("Koneksi gagal");
-      stream?.getTracks().forEach((track) => track.stop());
+      cameraStream?.getTracks().forEach((track) => track.stop());
       setStream(null);
     } finally { setBusy(false); }
   }
