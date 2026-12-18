@@ -94,26 +94,33 @@ export default function ControlRoomPage() {
     return () => window.removeEventListener("storage", sync);
   }, [hydrated]);
 
-  async function retryPending() {
+  async function syncCue(cue: Cue, position: number) {
     if (!activeId || !navigator.onLine) return;
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    for (const cue of cues.filter((item) => item.syncStatus === "pending")) {
-      const startsAt = cue.time && event?.eventDate ? new Date(`${event.eventDate}T${cue.time}:00+07:00`).toISOString() : null;
-      const { error } = await supabase.from("eei_event_rundown").insert({ id: cue.id, event_id: activeId, title: cue.title, description: cue.notes || null, starts_at: startsAt, status: cue.done ? "completed" : "pending", cue_data: { kind: cue.kind, notes: cue.notes, time: cue.time }, position: cues.findIndex((item) => item.id === cue.id) });
-      if (!error || error.code === "23505") {
-        const { data } = await supabase.from("eei_event_rundown").select("id").eq("id", cue.id).maybeSingle();
-        if (data) setCues((current) => current.map((item) => item.id === cue.id ? { ...item, syncStatus: "synced" } : item));
-      }
-    }
+    const { data: existing } = await supabase.from("eei_event_rundown").select("id").eq("id", cue.id).maybeSingle();
+    const startsAt = cue.time && event?.eventDate ? new Date(`${event.eventDate}T${cue.time}:00+07:00`).toISOString() : null;
+    const values = { title: cue.title, description: cue.notes || null, starts_at: startsAt, status: cue.done ? "completed" : "pending", cue_data: { kind: cue.kind, notes: cue.notes, time: cue.time }, position };
+    const result = existing
+      ? await supabase.from("eei_event_rundown").update(values).eq("id", cue.id)
+      : await supabase.from("eei_event_rundown").insert({ ...values, id: cue.id, event_id: activeId });
+    if (!result.error) {
+      setCues((current) => current.map((item) => item.id === cue.id ? { ...item, syncStatus: "synced" } : item));
+      setSyncMessage("Rundown tersinkron ke Supabase");
+    } else setSyncMessage(`Cue tersimpan lokal · sinkronisasi tertunda: ${result.error.message}`);
+  }
+
+  async function retryPending() {
+    if (!activeId || !navigator.onLine) return;
+    const pending = cues.filter((item) => item.syncStatus === "pending");
+    for (const cue of pending) await syncCue(cue, cues.findIndex((item) => item.id === cue.id));
   }
 
   useEffect(() => {
-    window.addEventListener("online", retryPending);
-    return () => window.removeEventListener("online", retryPending);
-  });
+    const handleOnline = () => { void retryPending(); };
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
+  }, [activeId, cues, event]);
 
   async function publish(cue: Cue | null) {
     if (!event) return;
@@ -143,7 +150,7 @@ export default function ControlRoomPage() {
     setCues((current) => [...current, cue]);
     setTitle(""); setTime(""); setNotes("");
     setSyncMessage("Cue tersimpan lokal · sinkronisasi berjalan");
-    window.setTimeout(() => void retryPending(), 0);
+    void syncCue(cue, cues.length);
   }
 
   async function toggleDone(id: string) {
