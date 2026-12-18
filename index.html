@@ -2193,7 +2193,7 @@ async function renderEventDisplay(){
     var rawUrl=(v&&v.videoUrl)||"";
     var sourceKey=(v&&v.videoType==="indexeddb")?"indexeddb:"+rawUrl:rawUrl;
     var token=++displayVideoRenderToken,mediaUrl=rawUrl;
-    var embedUrl=parseVideoEmbedUrl(rawUrl),isYt=/youtube(?:-nocookie)?\\.com\\/embed\\//i.test(embedUrl);
+    var embedUrl=parseVideoEmbedUrl(rawUrl),isYt=embedUrl.indexOf("youtube-nocookie.com/embed")!==-1 || embedUrl.indexOf("youtube.com/embed")!==-1;
     var title=(v&&v.videoTitle)||(st&&st.title)||"Penayangan Video";
     var playing=!!(v&&v.videoPlaying),muted=!!(v&&v.videoMuted),loop=!!(v&&v.videoLoop);
     var isAudio=!!(v&&v.videoMediaKind==="audio");
