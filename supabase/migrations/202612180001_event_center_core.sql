@@ -95,7 +95,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1 from public.eei_event_members m
     where m.event_id = target_event_id
