@@ -108,7 +108,7 @@ create or replace function public.eei_set_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   new.updated_at = now();
   return new;
@@ -123,12 +123,16 @@ drop trigger if exists eei_event_rundown_set_updated_at on public.eei_event_rund
 create trigger eei_event_rundown_set_updated_at before update on public.eei_event_rundown
 for each row execute function public.eei_set_updated_at();
 
+drop trigger if exists eei_event_display_state_set_updated_at on public.eei_event_display_state;
+create trigger eei_event_display_state_set_updated_at before update on public.eei_event_display_state
+for each row execute function public.eei_set_updated_at();
+
 create or replace function private.eei_add_event_owner()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   actor_id uuid := (select auth.uid());
 begin
@@ -240,7 +244,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if tg_op = 'DELETE' then
     if old.role = 'owner' and not exists (
@@ -260,7 +264,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists eei_event_members_protect_owner on public.eei_event_members;
 create trigger eei_event_members_protect_owner
@@ -286,3 +290,25 @@ grant select, update on public.eei_event_display_state to authenticated;
 grant select, insert, update, delete on public.eei_event_media_items to authenticated;
 
 grant all on table public.eei_events, public.eei_event_members, public.eei_event_rundown, public.eei_event_display_state, public.eei_event_media_items to service_role;
+
+-- Enable Postgres Changes for the shared display state and operator rundown.
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'eei_event_display_state'
+  ) then
+    alter publication supabase_realtime add table public.eei_event_display_state;
+  end if;
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'eei_event_rundown'
+  ) then
+    alter publication supabase_realtime add table public.eei_event_rundown;
+  end if;
+end;
+$$;
