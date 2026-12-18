@@ -55,7 +55,7 @@ Every operational record belongs to an `event_id`. RLS enforces event-level acce
 - Owner-protection trigger prevents removing the last event owner.
 - Storage bucket is private and event-scoped.
 - Camera pairing tokens are time-limited and single-session.
-- Existing legacy security findings (including the public `rls_auto_enable()` function and Auth leaked-password protection setting) are separate from the new schema and require a controlled review; they were not changed automatically.
+- The legacy `public.rls_auto_enable()` event-trigger function now has client EXECUTE privileges revoked while the database trigger remains enabled. The remaining Supabase Auth warning is leaked-password protection being disabled; enable it in Auth password/security settings before production rollout.
 
 ## Migration safety
 - Christmas 2026 implementation is preserved on `archive/christmas-eei-2026-final`.
