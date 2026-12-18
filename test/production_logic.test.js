@@ -305,3 +305,43 @@ test('Event Display scenes include dedicated Video / Iringan scene', async () =>
   assert.equal(videoScene.icon, 'play');
   assert.ok(videoScene.label.includes('Video'));
 });
+
+
+test('Offline queue acknowledgement removes only the exact synced queue version', () => {
+  function filterSyncedOfflineQueue(latest, synced) {
+    return (latest || []).filter(item => !(synced || []).some(done =>
+      done.id === item.id && done.type === item.type && done.queueToken === item.queueToken
+    ));
+  }
+  const synced = [{ id: 'U01', type: 'kado', queueToken: 'old-version' }];
+  const latest = [
+    { id: 'U01', type: 'kado', queueToken: 'old-version', get_no: 8 },
+    { id: 'U01', type: 'kado', queueToken: 'new-version', get_no: 11 },
+    { id: 'U02', type: 'doorprize', queueToken: 'other', won: 2 }
+  ];
+  const remaining = filterSyncedOfflineQueue(latest, synced);
+  assert.equal(remaining.length, 2);
+  assert.equal(remaining.find(x => x.id === 'U01').get_no, 11);
+  assert.equal(remaining.find(x => x.id === 'U02').won, 2);
+});
+
+test('Offline lottery sync verifies a returned row before acknowledging queue items', async () => {
+  const fs = await import('fs');
+  const indexHtml = fs.readFileSync('index.html', 'utf8');
+  assert.match(indexHtml, /update\(patch\)\.eq\("id",item\.id\)\.select\("id"\)\.maybeSingle\(\)/);
+  assert.match(indexHtml, /Supabase belum mengonfirmasi pembaruan peserta/);
+  assert.match(indexHtml, /filterSyncedOfflineQueue\(getOfflineLotteryQueue\(\),synced\)/);
+  assert.match(indexHtml, /\.select\("id,get_no"\)\.maybeSingle\(\)/);
+});
+
+test('Local event media is persisted in IndexedDB for Control Room and Event Display', async () => {
+  const fs = await import('fs');
+  const indexHtml = fs.readFileSync('index.html', 'utf8');
+  assert.match(indexHtml, /eei_event_media_v1/);
+  assert.match(indexHtml, /function saveEventMediaFile\(file\)/);
+  assert.match(indexHtml, /function readEventMediaFile\(id\)/);
+  assert.match(indexHtml, /videoType="indexeddb"/);
+  assert.match(indexHtml, /await readEventMediaFile\(rawUrl\)/);
+  assert.match(indexHtml, /videoMediaKind=.*audio/);
+  assert.doesNotMatch(indexHtml, /createObjectURL\(file\)/);
+});
