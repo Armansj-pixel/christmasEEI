@@ -36,6 +36,8 @@ export default function LivePage() {
   const [status, setStatus] = useState("Belum terhubung");
   const [error, setError] = useState("");
   const [includeAudio, setIncludeAudio] = useState(true);
+  const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
+  const [deviceId, setDeviceId] = useState("");
   const [turnConfigured, setTurnConfigured] = useState(false);
   const [isLive, setIsLive] = useState(false);
 
@@ -69,7 +71,10 @@ export default function LivePage() {
 
   async function refreshDevices() {
     if (!navigator.mediaDevices?.enumerateDevices) { setError("Browser tidak mendukung akses kamera."); return; }
-    await navigator.mediaDevices.enumerateDevices();
+    const all = await navigator.mediaDevices.enumerateDevices();
+    const cameras = all.filter((item) => item.kind === "videoinput");
+    setDevices(cameras);
+    if (!deviceId && cameras[0]) setDeviceId(cameras[0].deviceId);
   }
 
   async function startLocalPreview() {
@@ -77,7 +82,7 @@ export default function LivePage() {
     if (!navigator.mediaDevices?.getUserMedia) { setError("Akses kamera membutuhkan HTTPS dan izin browser."); return; }
     try {
       localStream?.getTracks().forEach((track) => track.stop());
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 } }, audio: includeAudio });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { ...(deviceId ? { deviceId: { exact: deviceId } } : {}), width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 } }, audio: includeAudio });
       setLocalStream(stream);
       const settings = stream.getVideoTracks()[0]?.getSettings();
       setStatus(settings?.width ? `Kamera lokal ${settings.width}×${settings.height} aktif` : "Kamera lokal aktif");
@@ -143,7 +148,8 @@ export default function LivePage() {
   }
 
   async function startBroadcast() {
-    if (!session || !remoteStream || !event) return;
+    const sourceStream = remoteStream || localStream;
+    if (!session || !sourceStream || !event) return;
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     try {
@@ -151,7 +157,7 @@ export default function LivePage() {
       const peer = new RTCPeerConnection({ iceServers });
       displayPeerRef.current = peer;
       pendingDisplayCandidates.current = [];
-      remoteStream.getTracks().forEach((track) => peer.addTrack(track, remoteStream));
+      sourceStream.getTracks().forEach((track) => peer.addTrack(track, sourceStream));
       const channel = supabase.channel(`eei-display-${session.id}-${session.token}`, { config: { broadcast: { self: false } } });
       displayChannelRef.current = channel;
       channel.on("broadcast", { event: "display-signal" }, async ({ payload }) => {
@@ -221,10 +227,10 @@ export default function LivePage() {
         <section className="mt-6 rounded-2xl border border-cyan-400/20 bg-cyan-400/[.04] p-5"><p className="text-xs uppercase tracking-[.18em] text-cyan-300">Event aktif</p><h2 className="mt-2 text-xl font-semibold">{event.name}</h2><p className="mt-1 text-xs text-slate-400">Sesi pairing berlaku 10 menit dan hanya untuk anggota event.</p></section>
         <div className="mt-6 grid gap-5 lg:grid-cols-[1.2fr_.8fr]">
           <section className="rounded-2xl border border-white/10 bg-white/[.025] p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Camera Monitor</h2><p className="mt-1 text-xs text-slate-500">{status}</p></div><span className={`rounded-full border px-3 py-2 text-xs ${remoteStream ? "border-emerald-400/20 text-emerald-300" : "border-white/10 text-slate-400"}`}>{remoteStream ? "HP Connected" : "Standby"}</span></div>
-            <div className="mt-4 grid gap-3 md:grid-cols-2"><div><p className="mb-2 text-xs text-slate-400">Kamera lokal / HDMI input</p><div className="flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-black">{localStream ? <video ref={localVideoRef} autoPlay muted playsInline className="h-full w-full object-contain" /> : <span className="text-xs text-slate-600">Preview lokal belum aktif</span>}</div><button onClick={() => void startLocalPreview()} className="mt-3 w-full rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">Start local preview</button></div><div><p className="mb-2 text-xs text-slate-400">Kamera HP wireless</p><div className="flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-black">{remoteStream ? <video ref={remoteVideoRef} autoPlay muted playsInline className="h-full w-full object-contain" /> : <span className="text-xs text-slate-600">Menunggu kamera HP</span>}</div><p className="mt-3 text-xs text-slate-500">Input HDMI capture card UVC akan tampil sebagai kamera lokal di browser.</p></div></div>
+            <div className="mt-4 grid gap-3 md:grid-cols-2"><div><p className="mb-2 text-xs text-slate-400">Kamera lokal / HDMI input</p><div className="flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-black">{localStream ? <video ref={localVideoRef} autoPlay muted playsInline className="h-full w-full object-contain" /> : <span className="text-xs text-slate-600">Preview lokal belum aktif</span>}</div><select value={deviceId} onFocus={() => void refreshDevices()} onChange={(e) => setDeviceId(e.target.value)} className="mt-3 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-300"><option value="">Default camera</option>{devices.map((item, index) => <option key={item.deviceId} value={item.deviceId}>{item.label || `Camera input ${index + 1}`}</option>)}</select><button onClick={() => void startLocalPreview()} className="mt-2 w-full rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">Start local / HDMI preview</button></div><div><p className="mb-2 text-xs text-slate-400">Kamera HP wireless</p><div className="flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-black">{remoteStream ? <video ref={remoteVideoRef} autoPlay muted playsInline className="h-full w-full object-contain" /> : <span className="text-xs text-slate-600">Menunggu kamera HP</span>}</div><p className="mt-3 text-xs text-slate-500">Input HDMI capture card UVC akan tampil sebagai kamera lokal di browser.</p></div></div>
             <label className="mt-4 flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" checked={includeAudio} onChange={(e) => setIncludeAudio(e.target.checked)} /> Sertakan mikrofon pada preview lokal</label>
             {error && <p role="alert" className="mt-4 rounded-lg border border-rose-400/20 bg-rose-400/5 p-3 text-sm text-rose-300">{error}</p>}
-            <div className="mt-5 flex flex-wrap gap-2"><button onClick={() => void createPairing()} disabled={!!session} className="rounded-xl bg-cyan-400 px-4 py-3 text-sm font-semibold text-slate-950 disabled:opacity-40">Buat QR Pairing HP</button><button onClick={() => void startBroadcast()} disabled={!remoteStream || !session || isLive} className="rounded-xl bg-emerald-400 px-4 py-3 text-sm font-semibold text-slate-950 disabled:opacity-40">Go Live ke layar</button><button onClick={() => void stopPairing()} disabled={!session} className="rounded-xl border border-rose-400/25 px-4 py-3 text-sm text-rose-300 disabled:opacity-40">Stop</button></div>
+            <div className="mt-5 flex flex-wrap gap-2"><button onClick={() => void createPairing()} disabled={!!session} className="rounded-xl bg-cyan-400 px-4 py-3 text-sm font-semibold text-slate-950 disabled:opacity-40">Buat QR Pairing HP</button><button onClick={() => void startBroadcast()} disabled={(!remoteStream && !localStream) || !session || isLive} className="rounded-xl bg-emerald-400 px-4 py-3 text-sm font-semibold text-slate-950 disabled:opacity-40">Go Live ke layar</button><button onClick={() => void stopPairing()} disabled={!session} className="rounded-xl border border-rose-400/25 px-4 py-3 text-sm text-rose-300 disabled:opacity-40">Stop</button></div>
           </section>
           <aside className="space-y-4"><section className="rounded-2xl border border-white/10 bg-white/[.025] p-5"><h2 className="font-semibold">Pair smartphone camera</h2>{pairUrl ? <div className="mt-4 flex flex-col items-center rounded-xl bg-white p-5"><QRCodeSVG value={pairUrl} size={208} level="M" /><p className="mt-3 text-center text-xs text-slate-600">Scan dengan HP yang sudah login ke akun event.</p></div> : <div className="mt-4 flex aspect-square max-h-56 items-center justify-center rounded-xl border border-dashed border-white/10 text-center text-xs text-slate-500">QR pairing akan muncul setelah tombol dibuat.</div>}{pairUrl && <button onClick={() => void navigator.clipboard.writeText(pairUrl)} className="mt-3 w-full rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">Salin link pairing</button>}</section>
             <section className="rounded-2xl border border-white/10 bg-white/[.025] p-5"><h2 className="font-semibold">Kualitas & jaringan</h2><div className="mt-4 flex justify-between text-sm"><span className="text-slate-400">Target capture</span><strong>1920 × 1080 · 30 FPS</strong></div><div className="mt-3 flex justify-between text-sm"><span className="text-slate-400">STUN</span><span className="text-emerald-300">Aktif</span></div><div className="mt-3 flex justify-between text-sm"><span className="text-slate-400">TURN relay</span><span className={turnConfigured ? "text-emerald-300" : "text-amber-300"}>{turnConfigured ? "Terkonfigurasi" : "Belum dikonfigurasi"}</span></div><p className="mt-4 text-xs leading-5 text-slate-500">Tanpa TURN, koneksi HP dapat gagal pada jaringan seluler atau firewall tertentu. Tambahkan TURN_URLS, TURN_USERNAME, dan TURN_CREDENTIAL dari provider TURN ke environment server Vercel.</p></section></aside>
