@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { getEventMedia } from "@/lib/media-store";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-type DisplayState = { eventId?: string; eventName?: string; cueId?: string; cueTitle?: string; cueKind?: string; notes?: string; mediaId?: string; mediaPath?: string; updatedAt?: string };
+type DisplayState = { eventId?: string; eventName?: string; cueId?: string; cueTitle?: string; cueKind?: string; notes?: string; mediaId?: string; mediaPath?: string; liveSessionId?: string; liveToken?: string; updatedAt?: string };
 const DISPLAY_KEY = "eei_event_center_display_state_v1";
 
 export default function EventDisplayPage() {
