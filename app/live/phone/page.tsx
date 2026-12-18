@@ -80,7 +80,7 @@ export default function PhoneCameraPage() {
       peer.oniceconnectionstatechange = () => setStatus(`ICE: ${peer.iceConnectionState}`);
       const channel = supabase.channel(`eei-camera-${session.id}-${token}`, { config: { broadcast: { self: false } } });
       channelRef.current = channel;
-      channel.on("broadcast", { event: "signal" }, async ({ payload }) => {
+      channel.on("broadcast", { event: "signal" }, async ({ payload }: { payload: unknown }) => {
         const signal = payload as Signal;
         try {
           if (signal.type === "answer" && signal.sdp) {
@@ -97,7 +97,7 @@ export default function PhoneCameraPage() {
       peer.onicecandidate = (event) => {
         if (event.candidate) void channel.send({ type: "broadcast", event: "signal", payload: { type: "candidate", candidate: event.candidate.toJSON() } satisfies Signal });
       };
-      await new Promise<void>((resolve, reject) => channel.subscribe((state) => {
+      await new Promise<void>((resolve, reject) => channel.subscribe((state: string) => {
         if (state === "SUBSCRIBED") resolve();
         if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") reject(new Error("Kanal pairing tidak tersedia."));
       }));
