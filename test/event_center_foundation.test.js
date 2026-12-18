@@ -24,7 +24,7 @@ test("browser Supabase client uses only public environment variables", () => {
 });
 
 test("event schema enables RLS and isolates records by event membership", () => {
-  const sql = read("../supabase/migrations/202612180001_event_center_core.sql");
+  const sql = read("../supabase/migrations/20261218232100_event_center_core.sql");
   for (const table of [
     "eei_events",
     "eei_event_members",
