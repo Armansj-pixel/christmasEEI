@@ -29,7 +29,7 @@ test("browser Supabase client uses only public environment variables", () => {
 });
 
 test("protected routes validate Supabase users", () => {
-  const middleware = read("../middleware.ts");
+  const middleware = read("../proxy.ts");
   assert.match(middleware, /supabase\.auth\.getUser\(\)/);
   assert.match(middleware, /NextResponse\.redirect/);
   assert.match(middleware, /NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY/);
