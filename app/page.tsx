@@ -12,7 +12,7 @@ export default function HomePage() {
     <div className="mx-auto max-w-7xl">
       <header className="flex flex-col gap-5 border-b border-white/10 pb-8 md:flex-row md:items-end md:justify-between">
         <div><p className="text-xs font-semibold tracking-[.28em] text-cyan-400">ELSEWEDY ELECTRIC INDONESIA</p><h1 className="mt-3 text-3xl font-semibold tracking-tight md:text-5xl">Event Control Center</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">Satu pusat kendali untuk perencanaan, operasional, multimedia, dan dokumentasi acara perusahaan.</p></div>
-        <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 px-4 py-3 text-sm text-emerald-300">Platform internal · Foundation build</div>
+        <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 px-4 py-3 text-sm text-emerald-300">Platform internal · Operations workspace</div>
       </header>
       <section className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {modules.map((item) => <a key={item.href} href={item.href} className="group rounded-2xl border border-white/10 bg-white/[.035] p-5 transition hover:border-cyan-400/40 hover:bg-white/[.06]">
