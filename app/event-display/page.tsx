@@ -9,7 +9,6 @@ const DISPLAY_KEY = "eei_event_center_display_state_v1";
 
 export default function EventDisplayPage() {
   const [display, setDisplay] = useState<DisplayState>({});
-  const [eventId, setEventId] = useState("");
   const [connected, setConnected] = useState(false);
   const [mediaUrl, setMediaUrl] = useState("");
   const [mediaType, setMediaType] = useState("");
@@ -18,7 +17,6 @@ export default function EventDisplayPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const id = params.get("event") || "";
-    setEventId(id);
     const read = () => {
       try {
         const value = JSON.parse(localStorage.getItem(DISPLAY_KEY) || "{}") as DisplayState;
@@ -94,7 +92,7 @@ export default function EventDisplayPage() {
       }).catch(() => setMediaUrl(""));
     }
     return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
-  }, [display.mediaId]);
+  }, [display.mediaId, display.mediaPath]);
 
   const hasCue = Boolean(display.cueTitle);
   const isVideo = display.cueKind === "video";
