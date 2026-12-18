@@ -22,7 +22,7 @@ export default function LoginPage() {
     setMessage("");
     const supabase = getSupabaseBrowserClient();
     if (!supabase) {
-      setMessage("Konfigurasi Supabase belum tersedia. Tambahkan NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY pada Environment Variables Vercel.");
+      setMessage("Konfigurasi Supabase belum tersedia. Tambahkan NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY pada Environment Variables Vercel.");
       setBusy(false);
       return;
     }
