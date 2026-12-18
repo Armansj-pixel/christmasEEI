@@ -1,11 +1,16 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
-  const params = useSearchParams();
+  const [nextPath, setNextPath] = useState("/");
+  const [setupRequired, setSetupRequired] = useState(false);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setNextPath(params.get("next") || "/");
+    setSetupRequired(params.get("setup") === "supabase");
+  }, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -27,7 +32,7 @@ export default function LoginPage() {
       setBusy(false);
       return;
     }
-    window.location.assign(params.get("next") || "/");
+    window.location.assign(nextPath);
   }
 
   async function resetPassword() {
@@ -45,7 +50,7 @@ export default function LoginPage() {
         <p className="text-xs font-semibold tracking-[.25em] text-cyan-400">ELSEWEDY ELECTRIC INDONESIA</p>
         <h1 className="mt-4 text-3xl font-semibold">Event Control Center</h1>
         <p className="mt-2 text-sm leading-6 text-slate-400">Masuk menggunakan akun internal yang telah diundang oleh administrator.</p>
-        {params.get("setup") === "supabase" && <p className="mt-5 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-xs leading-5 text-amber-200">Konfigurasi Supabase belum terbaca pada deployment. Tambahkan URL project dan public anon/publishable key di Vercel, lalu redeploy.</p>}
+        {setupRequired && <p className="mt-5 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-xs leading-5 text-amber-200">Konfigurasi Supabase belum terbaca pada deployment. Tambahkan URL project dan public anon/publishable key di Vercel, lalu redeploy.</p>}
         {message && <p role="status" className="mt-5 rounded-xl border border-white/10 bg-slate-950 p-3 text-sm text-slate-300">{message}</p>}
         <form onSubmit={signIn} className="mt-6 space-y-4">
           <label className="block text-sm text-slate-300">Email
