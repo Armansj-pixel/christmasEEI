@@ -41,19 +41,19 @@ export default function EventDisplayPage() {
     let realtime: ReturnType<NonNullable<typeof supabase>["channel"]> | null = null;
     let cancelled = false;
     if (supabase && id) {
-      void supabase.from("eei_event_display_state").select("payload").eq("event_id", id).maybeSingle().then(({ data, error }) => {
+      void supabase.from("eei_event_display_state").select("payload").eq("event_id", id).maybeSingle().then((result: { data: { payload: unknown } | null; error: { message: string } | null }) => {
         if (cancelled) return;
-        if (data?.payload) setDisplay(data.payload as DisplayState);
-        setConnected(!error);
-        setConnectionLabel(error ? "Local display" : "Supabase Realtime");
+        if (result.data?.payload) setDisplay(result.data.payload as DisplayState);
+        setConnected(!result.error);
+        setConnectionLabel(result.error ? "Local display" : "Supabase Realtime");
       });
       realtime = supabase.channel(`eei-display-${id}`)
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "eei_event_display_state", filter: `event_id=eq.${id}` }, (change) => {
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "eei_event_display_state", filter: `event_id=eq.${id}` }, (change: any) => {
           const payload = (change.new as { payload?: DisplayState }).payload || {};
           setDisplay(payload);
           setConnected(true);
           setConnectionLabel("Supabase Realtime");
-        }).subscribe((status) => {
+        }).subscribe((status: string) => {
           if (status === "SUBSCRIBED") { setConnected(true); setConnectionLabel("Supabase Realtime"); }
           if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") { setConnected(false); setConnectionLabel("Reconnecting"); }
         });
@@ -136,9 +136,9 @@ export default function EventDisplayPage() {
     if (display.mediaPath) {
       const supabase = getSupabaseBrowserClient();
       if (!supabase) return;
-      supabase.storage.from("eei-event-media").createSignedUrl(display.mediaPath, 3600).then(({ data, error }) => {
-        if (!error && data && !cancelled) {
-          url = data.signedUrl;
+      supabase.storage.from("eei-event-media").createSignedUrl(display.mediaPath, 3600).then((result: { data: { signedUrl: string } | null; error: { message: string } | null }) => {
+        if (!result.error && result.data && !cancelled) {
+          url = result.data.signedUrl;
           setMediaUrl(url);
           const extension = display.mediaPath?.split(".").pop()?.toLowerCase();
           setMediaType(extension === "mp4" || extension === "webm" || extension === "mov" ? "video/mp4" : "audio/mpeg");
