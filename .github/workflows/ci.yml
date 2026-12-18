@@ -1,5 +1,8 @@
 name: Event Control Center CI
 
+permissions:
+  contents: write
+
 concurrency:
   group: event-control-center-${{ github.ref }}
   cancel-in-progress: true
@@ -22,6 +25,19 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Generate and commit npm lockfile
+        if: github.event_name == 'push'
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          if [ -n "$(git status --porcelain package-lock.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore: lock npm dependencies"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      - name: Install from lockfile
+        run: npm ci
       - name: Dependency security audit
         run: |
           npm audit --json > npm-audit.json || true
