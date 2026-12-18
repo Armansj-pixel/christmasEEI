@@ -53,7 +53,7 @@ test("event schema enables RLS and isolates records by event membership", () => 
 
 test("private media storage is event-scoped and protected", () => {
   const sql = read("../supabase/migrations/20261219013000_eei_event_media_storage.sql");
-  assert.match(sql, /public,\s*false/);
+  assert.ok(sql.includes("'eei-event-media',\n  false"));
   assert.match(sql, /eei_media_storage_read/);
   assert.match(sql, /eei_media_storage_insert/);
   assert.match(sql, /private\.eei_has_event_role/);
