@@ -84,7 +84,7 @@ export default function EventDisplayPage() {
     const pending: RTCIceCandidateInit[] = [];
     async function connect() {
       try {
-        const response = await fetch("/api/turn-credentials", { cache: "no-store" });
+        const response = await fetch(`/api/turn-credentials?event=${encodeURIComponent(display.eventId || "")}`, { cache: "no-store" });
         if (!response.ok) throw new Error("Konfigurasi jaringan tidak tersedia.");
         const { iceServers } = await response.json() as { iceServers: RTCIceServer[] };
         peer = new RTCPeerConnection({ iceServers });
