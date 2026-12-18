@@ -342,7 +342,7 @@ test('Local event media is persisted in IndexedDB for Control Room and Event Dis
   assert.match(indexHtml, /function readEventMediaFile\(id\)/);
   assert.match(indexHtml, /videoType="indexeddb"/);
   assert.match(indexHtml, /await readEventMediaFile\(rawUrl\)/);
-  assert.match(indexHtml, /youtube\(\?:-nocookie\)\?\\.com\\\/embed/);
+  assert.ok(indexHtml.includes('embedUrl.indexOf("youtube-nocookie.com/embed")!==-1'));
   assert.match(indexHtml, /videoMediaKind=.*audio/);
   assert.doesNotMatch(indexHtml, /createObjectURL\(file\)/);
 });
