@@ -99,7 +99,7 @@ as $$
   select exists (
     select 1 from public.eei_event_members m
     where m.event_id = target_event_id
-      and m.user_id = auth.uid()
+      and m.user_id = (select auth.uid())
       and m.role = any(allowed_roles)
   );
 $$;
