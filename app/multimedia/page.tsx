@@ -25,6 +25,25 @@ export default function MultimediaPage() {
     const local = await listEventMedia(eventId);
     const supabase = getSupabaseBrowserClient();
     if (!supabase || !navigator.onLine) { setItems(local); return; }
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      for (const item of local.filter((record) => !record.storagePath && record.size <= 50 * 1024 * 1024)) {
+        const record = await getEventMedia(item.id);
+        if (!record) continue;
+        const safeName = record.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
+        const path = `${eventId}/${record.id}/${safeName}`;
+        const { error: uploadError } = await supabase.storage.from("eei-event-media").upload(path, record.blob, { contentType: record.type, upsert: false });
+        if (uploadError) continue;
+        const { error: insertError } = await supabase.from("eei_event_media_items").insert({
+          id: record.id, event_id: eventId, title: record.name,
+          media_type: record.type.startsWith("video/") ? "video" : "audio",
+          source_type: "supabase_storage", storage_path: path, created_by: user.id,
+          metadata: { mime_type: record.type, size: record.size, original_name: record.name },
+        });
+        if (insertError) await supabase.storage.from("eei-event-media").remove([path]);
+        else await saveEventMedia({ ...record, storagePath: path });
+      }
+    }
     const { data, error } = await supabase.from("eei_event_media_items")
       .select("id,title,storage_path,created_at,metadata")
       .eq("event_id", eventId)
@@ -60,6 +79,13 @@ export default function MultimediaPage() {
     void load();
     return () => { mounted = false; };
   }, []);
+
+  useEffect(() => {
+    if (!event) return;
+    const onOnline = () => { void refresh(event.id); };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [event]);
 
   useEffect(() => {
     if (!preview) { setPreviewUrl(""); return; }
