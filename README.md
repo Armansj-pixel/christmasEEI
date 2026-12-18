@@ -1,15 +1,18 @@
-# Elsewedy Electric Indonesia Event Control Center
+# EEI Event Control Center
 
-Platform internal untuk mengelola berbagai acara EEI dari satu aplikasi.
+Platform internal Elsewedy Electric Indonesia untuk merencanakan, menjalankan, menampilkan, dan mengarsipkan berbagai event melalui satu workspace.
 
-## Arah arsitektur
-- **Event Manager**: membuat dan mengelola event, konfigurasi, template, dan arsip.
-- **Control Room**: rundown, status panggung, multimedia, kamera, dan operator controls.
-- **Event Display**: tampilan layar utama/proyektor pada monitor extended.
-- **Multimedia Center**: video, audio, presentasi, dan live performance.
-- **Live Broadcast**: smartphone camera via WebRTC dan kamera profesional via HDMI capture card, target 1080p Full HD.
+## Modul
+
+- **Event Manager** — membuat event, memilih workspace, mengatur status, dan mengelola anggota/role.
+- **Control Room** — rundown, stage cue, status agenda, dan pengiriman cue.
+- **Event Display** — layar fullscreen untuk proyektor/monitor; menerima perubahan dari Supabase Realtime.
+- **Multimedia Center** — library audio/video, penyimpanan IndexedDB offline, upload ke Supabase Storage privat, preview dan playback.
+- **Live Broadcast** — pairing kamera HP dengan QR + WebRTC; input kamera profesional/HDMI capture card melalui browser; target capture 1920×1080 30 FPS.
+- **Event Archive** — arsip event selesai dan laporan siap cetak/Simpan PDF.
 
 ## Development
+
 Persyaratan: Node.js 20.9+.
 
 ```bash
@@ -21,17 +24,71 @@ npm run dev
 Buka http://localhost:3000.
 
 ## Environment
+
+Wajib:
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
-Jangan pernah memasukkan service-role key ke browser atau repository.
+Kompatibilitas lama:
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (opsional fallback)
 
-## Status migrasi
-Christmas EEI 2026 disimpan pada branch `archive/christmas-eei-2026-final`. Implementasi platform baru dikerjakan pada branch `rebuild/event-control-center`. Branch production `main` belum diganti.
+Untuk TURN relay (server-only; jangan gunakan prefix `NEXT_PUBLIC_`):
+- `TURN_URLS` — satu atau lebih URL TURN, dipisahkan koma.
+- `TURN_USERNAME`
+- `TURN_CREDENTIAL`
 
-## Prinsip
-- Multi-event dengan isolasi data.
-- Offline-first untuk operasi penting dan antrean sinkronisasi.
-- Media lokal tidak wajib diunggah ke Supabase.
-- WebRTC untuk jalur video; Supabase hanya untuk metadata/signaling bila diperlukan.
-- Mekanisme undian lama tidak dipindahkan atau diubah sebelum audit dan persetujuan khusus.
+TURN credentials sebaiknya berupa kredensial sementara dari provider TURN. Jika belum diisi, WebRTC memakai STUN saja; koneksi dapat gagal pada jaringan seluler/firewall tertentu.
+
+Jangan pernah memasukkan Supabase service-role key ke browser atau repository. Edge Function menggunakan service-role key dari environment Supabase.
+
+## Supabase yang sudah disiapkan
+
+Project ref: `unidbezguipmnyqyefct`.
+
+Migration yang diterapkan:
+- `eei_event_control_center_core` — event, anggota, rundown, display state, media metadata, RLS.
+- `eei_event_workspace_fields` — lokasi/venue event.
+- `eei_event_media_storage` — private bucket `eei-event-media` dan event-scoped storage policies.
+- `eei_event_camera_sessions` — pairing kamera sementara.
+- `eei_event_member_email` — email anggota.
+
+Edge Function:
+- `invite-event-member` — mengundang anggota dan memberikan role event; JWT wajib, hanya Owner/Admin.
+
+Akun internal dibuat/diundang melalui Supabase Auth. Pendaftaran publik sengaja tidak dibuka. Setelah menambahkan akun, pengguna masuk melalui halaman `/login`.
+
+## Media & WebRTC
+
+- File media disimpan ke IndexedDB terlebih dahulu. Saat online, aplikasi mencoba mengunggah file hingga 50 MB ke bucket privat.
+- File yang lebih besar atau gagal upload tetap lokal dan hanya bisa diputar di browser/perangkat asal.
+- Supabase Realtime menyebarkan rundown dan display state.
+- Video live dikirim melalui WebRTC, bukan melalui Supabase. Supabase Realtime hanya menjadi jalur signaling.
+- Kamera HP harus membuka `/live/phone` dengan akun anggota event yang sama.
+- Kamera HDMI yang dikenali browser sebagai UVC input dapat dipilih pada Live Broadcast.
+- Go Live dapat memakai stream HP atau stream lokal/capture card.
+
+## Testing
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+GitHub Actions menjalankan type-check, unit tests, dependency audit, dan production build pada branch rebuild.
+
+## Branch & deployment safety
+
+- Production `main` tetap berisi aplikasi Christmas EEI lama.
+- Aplikasi lama disimpan di `archive/christmas-eei-2026-final`.
+- Platform baru berada di `rebuild/event-control-center`.
+- Jangan merge/cutover ke `main` sampai preview Vercel, login, database, multi-device realtime, multimedia, kamera, dan browser acceptance test diverifikasi.
+
+## Prinsip keselamatan
+
+- Semua data operasional diisolasi per event dengan RLS.
+- Operasi penting ditulis lokal terlebih dahulu dan disinkronkan saat online.
+- Service-role key tidak pernah diekspos ke browser.
+- Kamera/mikrofon hanya aktif setelah izin browser.
+- QR pairing bersifat sementara dan terikat pada event.
+- Mekanisme Doorprize/Tukar Kado lama tetap dibekukan dan tidak disentuh.
