@@ -1,0 +1,3 @@
+export default function EventsPage() {
+  return <main className="min-h-screen p-6 md:p-10"><div className="mx-auto max-w-5xl"><a href="/" className="text-sm text-cyan-400">← Dashboard</a><h1 className="mt-8 text-3xl font-semibold">Event Manager</h1><p className="mt-2 text-slate-400">Pengelolaan event dan pemisahan data per kegiatan.</p><div className="mt-8 rounded-2xl border border-dashed border-white/15 p-8 text-center"><h2 className="text-lg font-semibold">Belum ada event yang dikonfigurasi</h2><p className="mt-2 text-sm text-slate-400">Tahap berikutnya: skema database, pembuatan event, template, dan akses operator.</p></div></div></main>;
+}
