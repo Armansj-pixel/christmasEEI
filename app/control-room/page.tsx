@@ -57,9 +57,10 @@ export default function ControlRoomPage() {
       const { data, error } = await supabase.from("eei_event_rundown").select("id,title,starts_at,description,status,cue_data").eq("event_id", activeId).order("position", { ascending: true });
       if (cancelled) return;
       if (error) { setSyncMessage("Rundown lokal aktif · database belum tersambung"); setSyncBusy(false); return; }
-      const remote = (data || []).map((row) => mapCue(row as RemoteCue));
-      const ids = new Set(remote.map((cue) => cue.id));
-      const pending = local.filter((cue) => cue.syncStatus === "pending" && !ids.has(cue.id));
+      const remoteRows = (data || []) as RemoteCue[];
+      const remote: Cue[] = remoteRows.map((row: RemoteCue) => mapCue(row));
+      const ids = new Set<string>(remote.map((cue: Cue) => cue.id));
+      const pending: Cue[] = local.filter((cue: Cue) => cue.syncStatus === "pending" && !ids.has(cue.id));
       const merged = [...remote, ...pending];
       setCues(merged);
       localStorage.setItem(cueKey, JSON.stringify(merged));
