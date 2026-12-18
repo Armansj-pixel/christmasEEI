@@ -28,7 +28,7 @@ export default function EventMembersPage() {
     if (memberError) throw memberError;
     setEvent(eventData as EventInfo);
     setMembers((memberData || []) as Member[]);
-    const current = (memberData || []).find((member) => member.user_id === user?.id);
+    const current = (memberData || []).find((member: Member) => member.user_id === user?.id);
     setCanManage(Boolean(current && ["owner", "admin"].includes(current.role)));
   }
 
