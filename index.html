@@ -1325,6 +1325,9 @@ function filterSyncedOfflineQueue(latest,synced){
     return done.id===item.id&&done.type===item.type&&done.queueToken===item.queueToken;
   });});
 }
+function removeOfflineLotteryQueueItems(items){
+  saveOfflineLotteryQueue(filterSyncedOfflineQueue(getOfflineLotteryQueue(),items||[]));
+}
 function getOfflineLotteryQueue(){
   return readJSON(K_OFFLINE_LOTTERY, []);
 }
@@ -4570,7 +4573,7 @@ function renderWonList(){
         b.disabled = true;
         delete rec.won;
         if(H.lastWin === rec.name) H.lastWin = null;
-        enqueueOfflineLottery({id: id, type: "doorprize", won: null, name: rec.name});
+        var offlineUndoItem=enqueueOfflineLottery({id: id, type: "doorprize", won: null, name: rec.name});
         updateTopStats();
         H._poolKey = null;
         tabDoor();
@@ -4579,8 +4582,7 @@ function renderWonList(){
         if(sb){
           sb.from("hadir").update({won: null}).eq("id", id).select("id").maybeSingle().then(function(res){
             if(!res.error && res.data && String(res.data.id)===String(id)){
-              var q = getOfflineLotteryQueue().filter(function(x){ return !(x.id === id && x.type === "doorprize"); });
-              saveOfflineLotteryQueue(q);
+              removeOfflineLotteryQueueItems([offlineUndoItem]);
             }
           }).catch(function(){});
         }
@@ -4854,7 +4856,7 @@ function tabDoor(){
 
         w.won = nextWonNo;
         H.lastWin = w.name;
-        enqueueOfflineLottery({
+        var offlineWinnerItem=enqueueOfflineLottery({
           id: w.id,
           name: w.name,
           type: "doorprize",
@@ -4870,8 +4872,7 @@ function tabDoor(){
               console.warn("Koneksi Supabase terputus saat simpan doorprize:", r.error);
               showToast("Internet terputus: Pemenang doorprize #" + nextWonNo + " (" + w.name + ") tersimpan di cadangan lokal.", "warn");
             } else {
-              var q = getOfflineLotteryQueue().filter(function(x){ return !(x.id === w.id && x.type === "doorprize"); });
-              saveOfflineLotteryQueue(q);
+              removeOfflineLotteryQueueItems([offlineWinnerItem]);
             }
           }).catch(function(e){
             console.warn("Supabase network error:", e);
@@ -5113,8 +5114,8 @@ function tabKado(){
       });
       H.rev[cur.id] = true;
       saveKadoState();
-      enqueueOfflineLottery({id: cur.id, name: cur.name, type: "kado", get_no: curGet});
-      enqueueOfflineLottery({id: partner.id, name: partner.name, type: "kado", get_no: partnerGet});
+      var offlineCurItem=enqueueOfflineLottery({id: cur.id, name: cur.name, type: "kado", get_no: curGet});
+      var offlinePartnerItem=enqueueOfflineLottery({id: partner.id, name: partner.name, type: "kado", get_no: partnerGet});
       SFX.win(); launchConfetti(4200);
       publishEventActivity("kado", "HASIL TUKAR KADO", cur.name, "Mendapatkan Kado #" + fmtGiftNo(curGet), {
         kind: "kado", phase: "number-result", winner: fmtGiftNo(curGet), candidate: cur.name,
@@ -5126,8 +5127,7 @@ function tabKado(){
           sb.from("hadir").update({get_no: partnerGet}).eq("id", partner.id).select("id,get_no").maybeSingle()
         ]).then(function(res){
           if(!res[0].error && !res[1].error && res[0].data && res[1].data && String(res[0].data.id)===String(cur.id) && String(res[1].data.id)===String(partner.id) && Number(res[0].data.get_no)===Number(curGet) && Number(res[1].data.get_no)===Number(partnerGet)){
-            var q = getOfflineLotteryQueue().filter(function(x){ return !(x.type === "kado" && (x.id === cur.id || x.id === partner.id)); });
-            saveOfflineLotteryQueue(q);
+            removeOfflineLotteryQueueItems([offlineCurItem,offlinePartnerItem]);
           }
         }).catch(function(){});
       }
@@ -5320,7 +5320,7 @@ function tabKado(){
           H.curKado = cur.id; // Pertahankan agar hasil tetap tampil di panggung panitia
           H._kadoPoolKey = null;
           saveKadoState();
-          enqueueOfflineLottery({
+          var offlineKadoItem=enqueueOfflineLottery({
             id: cur.id,
             name: cur.name,
             type: "kado",
@@ -5339,8 +5339,7 @@ function tabKado(){
                 console.warn("Supabase kado save offline fallback:", saved.error);
                 showToast("Internet terputus: Hasil kado #" + fmtGiftNo(resultNo) + " untuk " + cur.name + " tersimpan di cadangan lokal.", "warn");
               } else {
-                var q = getOfflineLotteryQueue().filter(function(x){ return !(x.id === cur.id && x.type === "kado"); });
-                saveOfflineLotteryQueue(q);
+                removeOfflineLotteryQueueItems([offlineKadoItem]);
               }
             }).catch(function(err){
               console.warn("Supabase kado network error:", err);
@@ -5452,13 +5451,12 @@ function renderKadoTable(gifts){
       if(H.curKado === id) H.curKado = null;
       H._kadoPoolKey = null;
       saveKadoState();
-      enqueueOfflineLottery({id: id, name: rec.name, type: "kado", get_no: 0});
+      var offlineResetItem=enqueueOfflineLottery({id: id, name: rec.name, type: "kado", get_no: 0});
       SFX.ok();
       if(sb){
         sb.from("hadir").update({get_no: 0}).eq("id", id).select("id").maybeSingle().then(function(r){
           if(!r.error && r.data && String(r.data.id)===String(id)){
-            var q = getOfflineLotteryQueue().filter(function(x){ return !(x.id === id && x.type === "kado"); });
-            saveOfflineLotteryQueue(q);
+            removeOfflineLotteryQueueItems([offlineResetItem]);
           }
         }).catch(function(){});
       }
