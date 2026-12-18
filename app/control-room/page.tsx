@@ -117,6 +117,10 @@ export default function ControlRoomPage() {
   }
 
   useEffect(() => {
+    if (hydrated && activeId && cues.some((cue) => cue.syncStatus === "pending")) void retryPending();
+  }, [hydrated, activeId, cues]);
+
+  useEffect(() => {
     const handleOnline = () => { void retryPending(); };
     window.addEventListener("online", handleOnline);
     return () => window.removeEventListener("online", handleOnline);
