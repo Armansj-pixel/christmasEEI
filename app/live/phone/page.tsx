@@ -65,7 +65,7 @@ export default function PhoneCameraPage() {
     setBusy(true); setError("");
     let cameraStream: MediaStream | null = null;
     try {
-      const response = await fetch("/api/turn-credentials", { cache: "no-store" });
+      const response = await fetch(`/api/turn-credentials?event=${encodeURIComponent(session.event_id)}`, { cache: "no-store" });
       if (!response.ok) throw new Error("Gagal mengambil konfigurasi jaringan.");
       const { iceServers } = await response.json() as { iceServers: RTCIceServer[] };
       const camera = await navigator.mediaDevices.getUserMedia({
