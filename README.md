@@ -51,11 +51,12 @@ Migration yang diterapkan:
 - `eei_event_media_storage` — private bucket `eei-event-media` dan event-scoped storage policies.
 - `eei_event_camera_sessions` — pairing kamera sementara.
 - `eei_event_member_email` — email anggota.
+- `harden_legacy_rls_event_trigger` — mencabut EXECUTE untuk client pada event-trigger RLS lama tanpa mematikan trigger database.
 
 Edge Function:
 - `invite-event-member` — mengundang anggota dan memberikan role event; JWT wajib, hanya Owner/Admin.
 
-Akun internal dibuat/diundang melalui Supabase Auth. Pendaftaran publik sengaja tidak dibuka. Setelah menambahkan akun, pengguna masuk melalui halaman `/login`.
+Akun internal dibuat/diundang melalui Supabase Auth. UI pendaftaran publik tidak disediakan; nonaktifkan public sign-ups pada Supabase Auth untuk produksi. Tambahkan URL produksi dan preview Vercel pada Auth URL Configuration, serta gunakan SMTP perusahaan agar email undangan/reset password terkirim andal. Aktifkan leaked-password protection pada pengaturan keamanan password. Setelah menambahkan akun, pengguna masuk melalui halaman `/login`.
 
 ## Media & WebRTC
 
@@ -66,6 +67,14 @@ Akun internal dibuat/diundang melalui Supabase Auth. Pendaftaran publik sengaja 
 - Kamera HP harus membuka `/live/phone` dengan akun anggota event yang sama.
 - Kamera HDMI yang dikenali browser sebagai UVC input dapat dipilih pada Live Broadcast.
 - Go Live dapat memakai stream HP atau stream lokal/capture card.
+
+## Vercel deployment
+
+- Framework Preset: Next.js.
+- Build Command: default `next build`.
+- Output Directory: kosongkan override khusus (jangan set `public` atau `out`).
+- Tambahkan environment variables Supabase di Production, Preview, dan Development sesuai kebutuhan.
+- Jangan cutover ke `main` sebelum preview diuji lintas perangkat.
 
 ## Testing
 
