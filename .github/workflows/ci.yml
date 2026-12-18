@@ -1,0 +1,50 @@
+name: Event Control Center CI
+
+permissions:
+  contents: write
+
+concurrency:
+  group: event-control-center-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - rebuild/event-control-center
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Generate and commit npm lockfile
+        if: github.event_name == 'push'
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          if [ -n "$(git status --porcelain package-lock.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore: lock npm dependencies"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      - name: Install from lockfile
+        run: npm ci
+      - name: Dependency security audit
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const a=require('./npm-audit.json'); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}))"
+      - name: Type check
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Production build
+        run: npm run build
