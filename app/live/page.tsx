@@ -62,7 +62,7 @@ export default function LivePage() {
   }, [localStream]);
 
   async function getIceServers() {
-    const response = await fetch("/api/turn-credentials", { cache: "no-store" });
+    const response = await fetch(`/api/turn-credentials?event=${encodeURIComponent(event?.id || "")}`, { cache: "no-store" });
     if (!response.ok) throw new Error("Gagal mengambil konfigurasi koneksi WebRTC.");
     const data = await response.json() as { iceServers: RTCIceServer[]; turnConfigured: boolean };
     setTurnConfigured(data.turnConfigured);
