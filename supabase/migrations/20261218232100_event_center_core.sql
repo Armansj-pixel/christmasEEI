@@ -107,7 +107,8 @@ $$;
 create or replace function public.eei_set_updated_at()
 returns trigger
 language plpgsql
-as $$
+set search_path = ''
+as $
 begin
   new.updated_at = now();
   return new;
@@ -127,10 +128,17 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $
+declare
+  actor_id uuid := (select auth.uid());
 begin
-  if (select auth.uid()) is null then
-    raise exception 'Authentication required';
+  if new.created_by is null then
+    raise exception 'Event creator is required';
+  end if;
+  -- Authenticated clients may only create events for themselves. Trusted
+  -- service-role workflows may create an event on behalf of a known user.
+  if actor_id is not null and new.created_by <> actor_id then
+    raise exception 'Event creator must match the authenticated user';
   end if;
   insert into public.eei_event_members(event_id, user_id, role)
   values (new.id, new.created_by, 'owner')
@@ -172,10 +180,30 @@ for select to authenticated
 using (user_id = auth.uid() or private.eei_has_event_role(event_id, array['owner','admin']));
 
 drop policy if exists "eei_members_manage_admin" on public.eei_event_members;
-create policy "eei_members_manage_admin" on public.eei_event_members
+drop policy if exists "eei_members_manage_owner" on public.eei_event_members;
+drop policy if exists "eei_members_insert_admin" on public.eei_event_members;
+drop policy if exists "eei_members_delete_admin" on public.eei_event_members;
+
+-- Owners retain full membership control. Admins may add/remove non-owners,
+-- but cannot promote themselves or others to owner or demote an owner.
+create policy "eei_members_manage_owner" on public.eei_event_members
 for all to authenticated
-using (private.eei_has_event_role(event_id, array['owner','admin']))
-with check (private.eei_has_event_role(event_id, array['owner','admin']));
+using (private.eei_has_event_role(event_id, array['owner']))
+with check (private.eei_has_event_role(event_id, array['owner']));
+
+create policy "eei_members_insert_admin" on public.eei_event_members
+for insert to authenticated
+with check (
+  role <> 'owner'
+  and private.eei_has_event_role(event_id, array['owner','admin'])
+);
+
+create policy "eei_members_delete_admin" on public.eei_event_members
+for delete to authenticated
+using (
+  role <> 'owner'
+  and private.eei_has_event_role(event_id, array['owner','admin'])
+);
 
 drop policy if exists "eei_rundown_member_read" on public.eei_event_rundown;
 create policy "eei_rundown_member_read" on public.eei_event_rundown
@@ -207,9 +235,43 @@ for all to authenticated
 using (private.eei_has_event_role(event_id, array['owner','admin','producer','operator']))
 with check (private.eei_has_event_role(event_id, array['owner','admin','producer','operator']));
 
+create or replace function private.eei_prevent_last_owner_removal()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if tg_op = 'DELETE' then
+    if old.role = 'owner' and not exists (
+      select 1 from public.eei_event_members m
+      where m.event_id = old.event_id and m.role = 'owner' and m.user_id <> old.user_id
+    ) then
+      raise exception 'An event must retain at least one owner';
+    end if;
+    return old;
+  end if;
+
+  if old.role = 'owner' and new.role <> 'owner' and not exists (
+    select 1 from public.eei_event_members m
+    where m.event_id = old.event_id and m.role = 'owner' and m.user_id <> old.user_id
+  ) then
+    raise exception 'An event must retain at least one owner';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists eei_event_members_protect_owner on public.eei_event_members;
+create trigger eei_event_members_protect_owner
+before update of role or delete on public.eei_event_members
+for each row execute function private.eei_prevent_last_owner_removal();
+
 revoke all on function private.eei_is_event_member(uuid) from public, anon;
 revoke all on function private.eei_has_event_role(uuid, text[]) from public, anon;
 revoke all on function private.eei_add_event_owner() from public, anon, authenticated;
+revoke all on function private.eei_prevent_last_owner_removal() from public, anon, authenticated;
+revoke all on function public.eei_set_updated_at() from public, anon, authenticated;
 grant execute on function private.eei_is_event_member(uuid) to authenticated;
 grant execute on function private.eei_has_event_role(uuid, text[]) to authenticated;
 
