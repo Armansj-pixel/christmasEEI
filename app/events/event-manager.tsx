@@ -77,11 +77,12 @@ export default function EventManager() {
         event_type: item.category, description: item.description || null, status: dbStatus(item.status),
         event_date: item.eventDate || null, venue: item.venue || null, created_by: user.id,
       };
-      const { error } = await supabase.from("eei_events").insert(row);
-      if (!error || error.code === "23505") {
-        const { data: existing } = await supabase.from("eei_events").select("id").eq("id", item.id).maybeSingle();
-        if (existing) result = result.map((record) => record.id === item.id ? { ...record, syncStatus: "synced" } : record);
-      }
+      const { data: existing, error: lookupError } = await supabase.from("eei_events").select("id").eq("id", item.id).maybeSingle();
+      if (lookupError) continue;
+      const write = existing
+        ? await supabase.from("eei_events").update({ name: row.name, event_type: row.event_type, description: row.description, status: row.status, event_date: row.event_date, venue: row.venue }).eq("id", item.id)
+        : await supabase.from("eei_events").insert(row);
+      if (!write.error) result = result.map((record) => record.id === item.id ? { ...record, syncStatus: "synced" } : record);
     }
     return result;
   }
