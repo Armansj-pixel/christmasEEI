@@ -3,6 +3,10 @@
 
 create extension if not exists pgcrypto;
 
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to authenticated;
+
 create table if not exists public.eei_events (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
@@ -72,20 +76,20 @@ create index if not exists eei_event_members_user_idx on public.eei_event_member
 create index if not exists eei_event_rundown_event_position_idx on public.eei_event_rundown(event_id, position);
 create index if not exists eei_event_media_event_sort_idx on public.eei_event_media_items(event_id, sort_order);
 
-create or replace function public.eei_is_event_member(target_event_id uuid)
+create or replace function private.eei_is_event_member(target_event_id uuid)
 returns boolean
 language sql
 stable
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
   select exists (
     select 1 from public.eei_event_members m
-    where m.event_id = target_event_id and m.user_id = auth.uid()
+    where m.event_id = target_event_id and m.user_id = (select auth.uid())
   );
 $$;
 
-create or replace function public.eei_has_event_role(target_event_id uuid, allowed_roles text[])
+create or replace function private.eei_has_event_role(target_event_id uuid, allowed_roles text[])
 returns boolean
 language sql
 stable
@@ -118,13 +122,16 @@ drop trigger if exists eei_event_rundown_set_updated_at on public.eei_event_rund
 create trigger eei_event_rundown_set_updated_at before update on public.eei_event_rundown
 for each row execute function public.eei_set_updated_at();
 
-create or replace function public.eei_add_event_owner()
+create or replace function private.eei_add_event_owner()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
 begin
+  if (select auth.uid()) is null then
+    raise exception 'Authentication required';
+  end if;
   insert into public.eei_event_members(event_id, user_id, role)
   values (new.id, new.created_by, 'owner')
   on conflict (event_id, user_id) do nothing;
@@ -137,7 +144,7 @@ $$;
 
 drop trigger if exists eei_events_add_owner on public.eei_events;
 create trigger eei_events_add_owner after insert on public.eei_events
-for each row execute function public.eei_add_event_owner();
+for each row execute function private.eei_add_event_owner();
 
 alter table public.eei_events enable row level security;
 alter table public.eei_event_members enable row level security;
@@ -147,7 +154,7 @@ alter table public.eei_event_media_items enable row level security;
 
 drop policy if exists "eei_events_select_member" on public.eei_events;
 create policy "eei_events_select_member" on public.eei_events
-for select to authenticated using (public.eei_is_event_member(id));
+for select to authenticated using (private.eei_is_event_member(id));
 
 drop policy if exists "eei_events_insert_creator" on public.eei_events;
 create policy "eei_events_insert_creator" on public.eei_events
@@ -156,49 +163,62 @@ for insert to authenticated with check (created_by = auth.uid());
 drop policy if exists "eei_events_update_admin" on public.eei_events;
 create policy "eei_events_update_admin" on public.eei_events
 for update to authenticated
-using (public.eei_has_event_role(id, array['owner','admin']))
-with check (public.eei_has_event_role(id, array['owner','admin']));
+using (private.eei_has_event_role(id, array['owner','admin']))
+with check (private.eei_has_event_role(id, array['owner','admin']));
 
 drop policy if exists "eei_members_select_event" on public.eei_event_members;
 create policy "eei_members_select_event" on public.eei_event_members
 for select to authenticated
-using (user_id = auth.uid() or public.eei_has_event_role(event_id, array['owner','admin']));
+using (user_id = auth.uid() or private.eei_has_event_role(event_id, array['owner','admin']));
 
 drop policy if exists "eei_members_manage_admin" on public.eei_event_members;
 create policy "eei_members_manage_admin" on public.eei_event_members
 for all to authenticated
-using (public.eei_has_event_role(event_id, array['owner','admin']))
-with check (public.eei_has_event_role(event_id, array['owner','admin']));
+using (private.eei_has_event_role(event_id, array['owner','admin']))
+with check (private.eei_has_event_role(event_id, array['owner','admin']));
 
 drop policy if exists "eei_rundown_member_read" on public.eei_event_rundown;
 create policy "eei_rundown_member_read" on public.eei_event_rundown
-for select to authenticated using (public.eei_is_event_member(event_id));
+for select to authenticated using (private.eei_is_event_member(event_id));
 
 drop policy if exists "eei_rundown_operator_write" on public.eei_event_rundown;
 create policy "eei_rundown_operator_write" on public.eei_event_rundown
 for all to authenticated
-using (public.eei_has_event_role(event_id, array['owner','admin','producer','operator']))
-with check (public.eei_has_event_role(event_id, array['owner','admin','producer','operator']));
+using (private.eei_has_event_role(event_id, array['owner','admin','producer','operator']))
+with check (private.eei_has_event_role(event_id, array['owner','admin','producer','operator']));
 
 drop policy if exists "eei_display_member_read" on public.eei_event_display_state;
 create policy "eei_display_member_read" on public.eei_event_display_state
-for select to authenticated using (public.eei_is_event_member(event_id));
+for select to authenticated using (private.eei_is_event_member(event_id));
 
 drop policy if exists "eei_display_operator_write" on public.eei_event_display_state;
 create policy "eei_display_operator_write" on public.eei_event_display_state
 for all to authenticated
-using (public.eei_has_event_role(event_id, array['owner','admin','producer','operator']))
-with check (public.eei_has_event_role(event_id, array['owner','admin','producer','operator']));
+using (private.eei_has_event_role(event_id, array['owner','admin','producer','operator']))
+with check (private.eei_has_event_role(event_id, array['owner','admin','producer','operator']));
 
 drop policy if exists "eei_media_member_read" on public.eei_event_media_items;
 create policy "eei_media_member_read" on public.eei_event_media_items
-for select to authenticated using (public.eei_is_event_member(event_id));
+for select to authenticated using (private.eei_is_event_member(event_id));
 
 drop policy if exists "eei_media_operator_write" on public.eei_event_media_items;
 create policy "eei_media_operator_write" on public.eei_event_media_items
 for all to authenticated
-using (public.eei_has_event_role(event_id, array['owner','admin','producer','operator']))
-with check (public.eei_has_event_role(event_id, array['owner','admin','producer','operator']));
+using (private.eei_has_event_role(event_id, array['owner','admin','producer','operator']))
+with check (private.eei_has_event_role(event_id, array['owner','admin','producer','operator']));
 
-grant execute on function public.eei_is_event_member(uuid) to authenticated;
-grant execute on function public.eei_has_event_role(uuid, text[]) to authenticated;
+revoke all on function private.eei_is_event_member(uuid) from public, anon;
+revoke all on function private.eei_has_event_role(uuid, text[]) from public, anon;
+revoke all on function private.eei_add_event_owner() from public, anon, authenticated;
+grant execute on function private.eei_is_event_member(uuid) to authenticated;
+grant execute on function private.eei_has_event_role(uuid, text[]) to authenticated;
+
+-- Explicit Data API grants: new public tables are not automatically exposed on all projects.
+revoke all on table public.eei_events, public.eei_event_members,
+  public.eei_event_rundown, public.eei_event_display_state,
+  public.eei_event_media_items from anon, authenticated;
+grant select, insert, update on public.eei_events to authenticated;
+grant select, insert, update, delete on public.eei_event_members to authenticated;
+grant select, insert, update, delete on public.eei_event_rundown to authenticated;
+grant select, update on public.eei_event_display_state to authenticated;
+grant select, insert, update, delete on public.eei_event_media_items to authenticated;
