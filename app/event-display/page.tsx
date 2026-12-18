@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { getEventMedia } from "@/lib/media-store";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-type DisplayState = { eventId?: string; eventName?: string; cueId?: string; cueTitle?: string; cueKind?: string; notes?: string; mediaId?: string; updatedAt?: string };
+type DisplayState = { eventId?: string; eventName?: string; cueId?: string; cueTitle?: string; cueKind?: string; notes?: string; mediaId?: string; mediaPath?: string; updatedAt?: string };
 const DISPLAY_KEY = "eei_event_center_display_state_v1";
 
 export default function EventDisplayPage() {
@@ -74,13 +74,25 @@ export default function EventDisplayPage() {
     let cancelled = false;
     setMediaUrl("");
     setMediaType("");
-    if (!display.mediaId) return;
-    getEventMedia(display.mediaId).then((record) => {
-      if (!record || cancelled) return;
-      url = URL.createObjectURL(record.blob);
-      setMediaUrl(url);
-      setMediaType(record.type);
-    }).catch(() => setMediaUrl(""));
+    if (display.mediaPath) {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      supabase.storage.from("eei-event-media").createSignedUrl(display.mediaPath, 3600).then(({ data, error }) => {
+        if (!error && data && !cancelled) {
+          url = data.signedUrl;
+          setMediaUrl(url);
+          const extension = display.mediaPath?.split(".").pop()?.toLowerCase();
+          setMediaType(extension === "mp4" || extension === "webm" || extension === "mov" ? "video/mp4" : "audio/mpeg");
+        }
+      }).catch(() => setMediaUrl(""));
+    } else if (display.mediaId) {
+      getEventMedia(display.mediaId).then((record) => {
+        if (!record || cancelled) return;
+        url = URL.createObjectURL(record.blob);
+        setMediaUrl(url);
+        setMediaType(record.type);
+      }).catch(() => setMediaUrl(""));
+    }
     return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
   }, [display.mediaId]);
 
@@ -95,7 +107,7 @@ export default function EventDisplayPage() {
         <div className="flex items-center justify-center gap-3"><span className={`h-2 w-2 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`} /><p className="text-[10px] font-semibold tracking-[.35em] text-cyan-400 md:text-xs">ELSEWEDY ELECTRIC INDONESIA</p></div>
         {display.eventName && <p className="mt-8 text-sm font-medium tracking-wide text-slate-400 md:text-lg">{display.eventName}</p>}
         {hasCue ? <>
-          {display.mediaId ? <section className="mx-auto mt-8 w-full max-w-5xl"><p className="mb-4 text-sm text-slate-300">{display.cueTitle}</p>{mediaUrl && mediaType.startsWith("video/") ? <video key={display.mediaId} src={mediaUrl} controls autoPlay playsInline className="max-h-[75vh] w-full rounded-xl bg-black shadow-2xl" /> : mediaUrl && mediaType.startsWith("audio/") ? <div className="rounded-2xl border border-white/10 bg-white/[.04] p-8"><div className="mb-6 text-6xl text-cyan-300">♫</div><audio key={display.mediaId} src={mediaUrl} controls autoPlay className="mx-auto w-full max-w-2xl" /></div> : <div className="rounded-xl border border-white/10 bg-white/[.04] p-10 text-sm text-slate-400">Media ini tersimpan di perangkat Control Room. Upload lintas perangkat belum tersedia.</div>}</section> : <>
+          {display.mediaId || display.mediaPath ? <section className="mx-auto mt-8 w-full max-w-5xl"><p className="mb-4 text-sm text-slate-300">{display.cueTitle}</p>{mediaUrl && mediaType.startsWith("video/") ? <video key={display.mediaId || display.mediaPath} src={mediaUrl} controls autoPlay playsInline className="max-h-[75vh] w-full rounded-xl bg-black shadow-2xl" /> : mediaUrl && mediaType.startsWith("audio/") ? <div className="rounded-2xl border border-white/10 bg-white/[.04] p-8"><div className="mb-6 text-6xl text-cyan-300">♫</div><audio key={display.mediaId} src={mediaUrl} controls autoPlay className="mx-auto w-full max-w-2xl" /></div> : <div className="rounded-xl border border-white/10 bg-white/[.04] p-10 text-sm text-slate-400">Media ini tersimpan di perangkat Control Room. Upload lintas perangkat belum tersedia.</div>}</section> : <>
             <p className="mt-12 text-xs font-semibold uppercase tracking-[.3em] text-cyan-400">{display.cueKind === "announcement" ? "ANNOUNCEMENT" : display.cueKind === "break" ? "BREAK" : isVideo ? "VIDEO PRESENTATION" : isAudio ? "AUDIO" : "ON STAGE"}</p>
             <h1 className="mx-auto mt-6 max-w-5xl break-words text-4xl font-semibold leading-tight tracking-tight text-white md:text-6xl lg:text-7xl">{display.cueTitle}</h1>
             {display.notes && <p className="mx-auto mt-8 max-w-3xl text-lg leading-8 text-slate-400 md:text-2xl">{display.notes}</p>}
