@@ -92,7 +92,7 @@ export default function EventDisplayPage() {
         peer.onconnectionstatechange = () => { if (!cancelled) setLiveStatus(`WebRTC: ${peer?.connectionState || "closed"}`); };
         const topic = `eei-display-${display.liveSessionId}-${display.liveToken}`;
         channel = supabase.channel(topic, { config: { broadcast: { self: false } } });
-        channel.on("broadcast", { event: "display-signal" }, async ({ payload }) => {
+        channel.on("broadcast", { event: "display-signal" }, async ({ payload }: { payload: unknown }) => {
           const signal = payload as { type: string; sdp?: RTCSessionDescriptionInit; candidate?: RTCIceCandidateInit };
           try {
             if (signal.type === "answer" && signal.sdp && peer) {
@@ -108,7 +108,7 @@ export default function EventDisplayPage() {
         peer.onicecandidate = (event) => {
           if (event.candidate && channel) void channel.send({ type: "broadcast", event: "display-signal", payload: { type: "candidate", candidate: event.candidate.toJSON() } });
         };
-        await new Promise<void>((resolve, reject) => channel?.subscribe((status) => {
+        await new Promise<void>((resolve, reject) => channel?.subscribe((status: string) => {
           if (status === "SUBSCRIBED") resolve();
           if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") reject(new Error("Kanal live belum tersedia."));
         }));
