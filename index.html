@@ -962,6 +962,7 @@ body.cr-wide:not(.inv-page) .wrap{max-width:1240px}
 .cr-slide-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#e7ca82}
 .cr-slide-thumb{position:relative;aspect-ratio:16/9;background:#050f0b;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.08)}
 .cr-slide-thumb canvas{width:100%;height:100%;object-fit:contain;display:block}
+.cr-slide-thumb canvas[hidden],.cr-slide-fallback[hidden],.worship-slide-canvas[hidden],.worship-loading[hidden]{display:none!important}
 .cr-slide-fallback{padding:8px;text-align:center;font-size:11.5px;line-height:1.35;color:rgba(255,248,232,.86)}
 .cr-slide-name{font-size:12px;font-weight:600;color:#fff8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cr-tips{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;border-radius:15px;background:rgba(4,18,12,.5);border:1px solid rgba(222,205,157,.16)}
@@ -1764,26 +1765,26 @@ var SVG_WREATH = '<svg width="62" height="62" viewBox="0 0 80 80" aria-hidden="t
 
 
 
-// ===== Tata Ibadah Natal EEI 2026 (16 slide berdasarkan PDF panitia) =====
+// ===== Tata Ibadah Natal EEI 2026 (16 slide berdasarkan PDF panitia - update 18 Des 2026) =====
 var WORSHIP_SLIDES = [
- {section:"PEMBUKAAN",title:"Terang di Tengah Kegelapan",lines:["IBADAH PERAYAAN NATAL 2026","“Terang itu bercahaya di dalam kegelapan dan kegelapan itu tidak menguasainya”","Yohanes 1:5","PT. Elsewedy Electric Indonesia · Jumat, 18 Desember 2026"]},
+ {section:"PEMBUKAAN",title:"Terang di Tengah Kegelapan",lines:["IBADAH PERAYAAN NATAL 2026","“Terang itu bercahaya di dalam kegelapan dan kegelapan itu tidak menguasainya”","Yohanes 1:5","PT. Elsewedy Electric Indonesia","Salak Meeting Room · Jumat, 18 Desember 2026"]},
  {section:"SUSUNAN ACARA",title:"Susunan Acara",lines:["1. Pembukaan","2. Kata Sambutan","   a. Perwakilan Management PT. Elsewedy Electric Indonesia","   b. Ketua Persekutuan Doa PT. Elsewedy Electric Indonesia","3. Ibadah Natal","   a. Lantunan pujian","   b. Pewartaan firman oleh Pdt. Debora Rachelina S. Simanjuntak","   c. Persembahan Natal","4. Ramah tamah, tukar kado & door prize"]},
- {section:"PERSIAPAN IBADAH",title:"Prolog Natal",lines:["Orang majus dari timur berjalan dalam gelap malam untuk mencari Raja Besar, hanya mengikuti bintang yang terang di malam yang gelap. Para gembala berada di padang yang gelap ketika para malaikat turun dari langit dengan kemuliaan sorgawi yang menerangi mereka, membawa berita sukacita untuk dunia.","Di kandang yang kecil dan sederhana, seorang Bayi telah lahir membawa terang harapan dan sukacita bagi ayah dan bunda yang telah menanti dan berjaga.","Itulah Natal pertama, yang hadir dalam dunia yang dipenuhi kegelapan. Namun terang-Nya menyingkirkan semua kegelapan itu. Terang kasih Allah dalam Bayi Natal menerangi seisi dunia dan menyelamatkannya.","(Jemaat dimohon berdiri)"]},
- {section:"PUJIAN · HAI, SIARKAN DI GUNUNG",title:"Go, Tell It on the Mountain",lines:["Reff: Go, tell it on the mountain / Over the hills and everywhere / Go, tell it on the mountain / That Jesus Christ is born","1) While shepherds kept their watching / O'er silent flocks by night / Behold throughout the heavens / There shone a Holy light","[Kembali ke Reff]","2) The shepherds feared and trembled / When, lo! Above the Earth / Rang out the angel chorus / That hailed our Savior's birth","[Kembali ke Reff]"]},
+ {section:"PERSIAPAN IBADAH : INSTRUMENTAL LAGU NATAL & DOA PELAYAN IBADAH",title:"Prolog Natal",lines:["Orang majus dari timur berjalan dalam gelap malam untuk mencari Raja Besar, hanya mengikuti bintang yang terang di malam yang gelap. Para gembala berada di padang yang gelap ketika para malaikat turun dari langit dengan kemuliaan sorgawi yang menerangi mereka, membawa berita sukacita untuk dunia.","Di kandang yang kecil dan sederhana, seorang Bayi telah lahir membawa terang harapan dan sukacita bagi ayah dan bunda yang telah menanti dan berjaga.","Itulah Natal pertama, yang hadir dalam dunia yang dipenuhi kegelapan. Namun terang-Nya menyingkirkan semua kegelapan itu. Terang kasih Allah dalam Bayi Natal menerangi seisi dunia dan menyelamatkannya.","(Jemaat dimohon berdiri)"]},
+ {section:"PUJIAN · HAI, SIARKAN DI GUNUNG",title:"Go, Tell It on the Mountain",lines:["Reff: Go, tell it on the mountain / Over the hills and everywhere / Go, tell it on the mountain / That Jesus Christ is born","1) While shepherds kept their watching / O'er silent flocks by night / Behold throughout the heavens / There shone a Holy light","[kembali ke Reff...]","2) The shepherds feared and trembled / When, lo! Above the Earth / Rang out the angel chorus / That hailed our Savior's birth","[kembali ke Reff...]"]},
  {section:"IBADAH",title:"Votum & Salam",lines:["PELAYAN FIRMAN","Ibadah Perayaan Natal PT. Elsewedy Electric Indonesia 2026 berlangsung dalam nama Allah Bapa, Anak dan Roh Kudus.","JEMAAT","(menyanyikan) Amin, Amin, A…min","PELAYAN FIRMAN","Kemuliaan bagi Allah di tempat yang mahatinggi dan damai sejahtera di bumi, di antara manusia yang berkenan kepada-Nya.","Kasih karunia dan damai sejahtera dari Allah Bapa dan dari Yesus Kristus Juruselamat kita beserta Saudara.","JEMAAT","Dan besertamu juga."]},
- {section:"LITURGOS & JEMAAT",title:"Berita Natal",lines:["LITURGOS","Ketika dosa berkuasa di dunia, sungguh dunia dibuatnya tidak berdaya dalam kegelapan menuju kebinasaan. Namun Allah tahu dunia membutuhkan terang untuk mengusir kegelapan dan merancangkan keselamatan abadi untuk dunia. Maka diberikan-Nya seorang Bayi Kecil untuk dunia, yang kelahirannya mendatangkan terang dan sukacita: Bayi Natal, Sang Juruselamat. Saat ini kita berkumpul merayakan kelahiran Sang Juruselamat, kelahiran Yesus Kristus.","SEMUA","Terpujilah Allah untuk terang sorgawi yang diberikan kepada kita dalam wujud seorang Bayi, kelahiran Sang Juruselamat yang menerangi dunia dan mengusir kegelapan. Berita sukacita biarlah terus bergema dalam kehidupan kita dalam perhimpunan sebagai keluarga Allah.","Persembahan pujian: VG. GDP Elsewedy"]},
+ {section:"(JEMAAT DIPERSILAHKAN DUDUK)",title:"Berita Natal",lines:["LITURGOS","Ketika dosa berkuasa di dunia, sungguh dunia dibuatnya tidak berdaya dalam kegelapan menuju kebinasaan. Namun Allah tahu dunia membutuhkan terang untuk mengusir kegelapan dan merancangkan keselamatan abadi untuk dunia. Maka diberikan-Nya seorang Bayi Kecil untuk dunia, yang kelahirannya mendatangkan terang dan sukacita: Bayi Natal, Sang Juruselamat. Saat ini kita berkumpul merayakan kelahiran Sang Juruselamat, kelahiran Yesus Kristus.","SEMUA","Terpujilah Allah untuk terang sorgawi yang diberikan kepada kita dalam wujud seorang Bayi, kelahiran Sang Juruselamat yang menerangi dunia dan mengusir kegelapan. Berita sukacita biarlah terus bergema dalam kehidupan kita dalam perhimpunan sebagai keluarga Allah.","Persembahan pujian: VG. GDP Elsewedy"]},
  {section:"PUJIAN · DARI PULAU DAN BENUA",title:"Angels We Have Heard on High",lines:["Angels we have heard on high, sweetly singing o'er the plains, And the mountains in reply, echoing their joyous strains.","Gloria in excelsis Deo, Gloria in excelsis Deo.","Dari pulau dan benua terdengar selalu t'rus / Lagu pujian semua bagi nama penebus","Gloria, muliakan Tuhan. Gloria, in excelsis Deo.","Persembahan pujian: Bpk. Suhendrik"]},
- {section:"PEWARTAAN FIRMAN",title:"Pewartaan Firman Tuhan",lines:["Doa pelayanan firman","Pembacaan Alkitab","Khotbah Natal","Pdt. Debora Rachelina S. Simanjuntak","(Saat teduh diiringi instrumental)"]},
- {section:"PERSEMBAHAN",title:"Betapa Kita Tidak Bersyukur (KJ 337)",lines:["1) Betapa kita tidak bersyukur bertanah air kaya dan subur; lautnya luas, gunungnya megah, menghijau padang, bukit dan lembah.","Reff: Itu semua berkat karunia Allah yang Agung, Mahakuasa; Itu semua berkat karunia Allah yang Agung, Mahakuasa.","2) Alangkah indah pagi merekah bermandi cah'ya surya nan cerah, ditingkah kicau burung tak henti, bunga pun bangkit harum berseri.","Reff: Itu semua berkat karunia Allah yang Agung, Mahakuasa; Itu semua berkat karunia Allah yang Agung, Mahakuasa."]},
- {section:"LITURGOS & JEMAAT",title:"Penyalaan Lilin Natal",lines:["LITURGOS","Seperti lilin-lilin yang bersinar ketika dinyalakan dan menerangi kegelapan, begitulah pancaran cahaya kasih Allah dalam Kristus Yesus, Sang Imanuel. Ia mengusir kegelapan dosa dan menghadirkan terang yang menghangatkan dunia dan mendatangkan sukacita di hati kita.","JEMAAT","Kiranya Terang Natal yang sesungguhnya menerangi dunia, hati setiap orang dan hati kita.","(Jemaat dimohon berdiri)"]},
- {section:"PUJIAN",title:"Malam Kudus",lines:["1) Malam Kudus, sunyi senyap, dunia terlelap. Hanya dua berjaga terus, ayah bunda mesra dan kudus. Anak tidur tenang, anak tidur tenang.","2) Malam Kudus, sunyi senyap, kurnia dan berkat, tercermin bagi kami terus di wajah-Mu, ya Anak Kudus. Cinta kasih kekal, cinta kasih kekal.","Pendeta, Management, Ketua PD, dan perwakilan karyawan menyalakan lilin dari lilin utama, lalu membagikannya kepada seluruh jemaat. Lilin tetap menyala."]},
+ {section:"PEWARTAAN FIRMAN",title:"Pewartaan Firman Tuhan",lines:["Doa pelayanan firman","Pembacaan Alkitab","Khotbah Natal","Pdt. Debora Rachelina S. Simanjuntak","(saat teduh diiringi instrumental)"]},
+ {section:"PERSEMBAHAN SYUKUR",title:"Betapa Kita Tidak Bersyukur (KJ 337)",lines:["1) Betapa kita tidak bersyukur bertanah air kaya dan subur; lautnya luas, gunungnya megah, menghijau padang, bukit dan lembah.","Reff: Itu semua berkat karunia Allah yang Agung, Mahakuasa; Itu semua berkat karunia Allah yang Agung, Mahakuasa.","2) Alangkah indah pagi merekah bermandi cah'ya surya nan cerah, ditingkah kicau burung tak henti, bunga pun bangkit harum berseri.","Reff: Itu semua berkat karunia Allah yang Agung, Mahakuasa; Itu semua berkat karunia Allah yang Agung, Mahakuasa."]},
+ {section:"LITURGOS & JEMAAT",title:"Penyalaan Lilin Natal",lines:["Pendeta, Management, Ketua PD, dan perwakilan karyawan menyalakan lilin dari lilin utama, lalu membagikannya kepada seluruh jemaat. Lilin tetap menyala.","LITURGOS","Seperti lilin-lilin yang bersinar ketika dinyalakan dan menerangi kegelapan, begitulah pancaran cahaya kasih Allah dalam Kristus Yesus, Sang Imanuel. Ia mengusir kegelapan dosa dan menghadirkan terang yang menghangatkan dunia dan mendatangkan sukacita di hati kita.","JEMAAT","Kiranya Terang Natal yang sesungguhnya menerangi dunia, hati setiap orang dan hati kita."]},
+ {section:"PUJIAN",title:"Malam Kudus",lines:["1) Malam Kudus, sunyi senyap, dunia terlelap. Hanya dua berjaga terus, ayah bunda mesra dan kudus. Anak tidur tenang, anak tidur tenang.","2) Malam Kudus, sunyi senyap, kurnia dan berkat, tercermin bagi kami terus di wajah-Mu, ya Anak Kudus. Cinta kasih kekal, cinta kasih kekal.","(Jemaat dimohon berdiri)"]},
  {section:"PUJIAN",title:"O Holy Night",lines:["O holy night, the stars are brightly shining; it is the night of the dear Savior's birth.","Long lay the world in sin and error pining, till He appeared and the soul felt its worth.","A thrill of hope, the weary world rejoices, for yonder breaks a new and glorious morn!","Fall on your knees, oh hear the angels' voices. Oh night divine, oh night when Christ was born; oh night divine, oh night, oh night divine.","(Lilin dimatikan dan jemaat dipersilakan duduk)","Persembahan pujian: Gloria Miracle Concetta Tobing"]},
  {section:"JEMAAT DIMOHON BERDIRI",title:"Berkat & Pengutusan",lines:["PELAYAN FIRMAN","Pulanglah dengan damai sejahtera dan jadilah terang bagi sekelilingmu, serta terimalah berkat-Nya: Kasih karunia dan damai sejahtera menyertai kamu dari Dia, Yang Ada dan Yang Sudah Ada dan Yang Akan Datang. Bagi-Dialah kemuliaan sampai selama-lamanya."]},
  {section:"PUJIAN BERSAMA",title:"Feliz Navidad",lines:["Feliz Navidad, Feliz Navidad, Feliz Navidad / Próspero año y felicidad","Feliz Navidad, Feliz Navidad, Feliz Navidad / Próspero año y felicidad","I wanna wish you a merry Christmas, I wanna wish you a merry Christmas","I wanna wish you a merry Christmas from the bottom of my heart."]},
  {section:"IBADAH SELESAI",title:"Selamat Natal",lines:["Bersalam-salaman sambil menyanyikan","We Wish You a Merry Christmas."]},
  {section:"RAMAH TAMAH",title:"Tukar Kado & Door Prize",lines:["Mari berbagi sukacita Natal bersama seluruh keluarga besar PT. Elsewedy Electric Indonesia."]}
 ];
-var WORSHIP_PDF_URL="https://unidbezguipmnyqyefct.supabase.co/storage/v1/object/public/event-assets/Tata%20Ibadah%20Perayaan%20Natal%20PT.%20Elsewedy%20Electric%20Indonesia%202026.pdf";
+var WORSHIP_PDF_URL="https://unidbezguipmnyqyefct.supabase.co/storage/v1/object/public/event-assets/Tata%20Ibadah%20Perayaan%20Natal%20PT.%20Elsewedy%20Electric%20Indonesia%202026.pdf?v=20261218-2";
 function worshipSlideMarkup(index){
  var page=Math.max(1,Math.min(16,(Number(index)||0)+1));
  return '<div class="worship-loading" id="worshipLoading">Memuat slide tata ibadah '+page+'…</div><canvas class="worship-slide-canvas" id="worshipCanvas" aria-label="Slide tata ibadah halaman '+page+'" hidden></canvas>';
@@ -1966,7 +1967,7 @@ async function renderEventDisplay(){
   for(var k=0;k<12;k++) sparks+='<i class="welcome-spark" style="left:'+Math.round(Math.random()*94+3)+'%;top:'+Math.round(Math.random()*78+8)+'%;animation-delay:-'+(Math.random()*3)+'s">✧</i>';
   document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-test-badge" id="displayTestBadge" hidden>'+ic("warn","ic-sm")+'<span>MODE SIMULASI · DATA UJI COBA</span></div><div class="display-tools"><button id="displayAudio" title="Musik Latar Layar">'+ic("mute","ic-sm")+' Musik</button><button id="displayFs">'+ic("fs","ic-sm")+' Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-countdown" id="displayCountdown" hidden></div><div class="display-visual" id="displayVisual" hidden><div class="display-visual-kicker" id="displayVisualKicker">UNDIAN BERLANGSUNG</div><div class="display-prize-pill" id="displayPrizePill" hidden></div><div class="display-name-stage" id="displayNameStage" hidden><div class="display-name-badge" id="displayNameBadge"></div><div class="display-name-card" id="displayNameCard"></div><div class="display-name-sub" id="displayNameSub"></div></div><div class="display-wheel-wrap" id="displayWheelWrap"><div class="display-wheel-pointer">▼</div><canvas id="displayWheel" width="720" height="720"></canvas></div><div class="display-visual-result" id="displayVisualResult"></div></div><div class="display-note" id="displayNote"></div><section class="worship-display" id="displayWorship" hidden></section></main><div class="display-banner" id="displayBanner" aria-live="polite"></div><div class="display-blackout" id="displayBlackout" hidden></div><div class="display-footer"><span>© 2026 Elsewedy Electric Indonesia</span><span>Developed by Carlo Tech</span><strong>AD MAIOREM DEI GLORIAM</strong></div>';
   var visualRaf=null,visualAngle=0,visualEventKey=null,nameSpinTimer=null,lastSlowConfettiAt=0,lastSlowSfxAt=0;
-  var worshipPdfDoc=null,worshipRenderToken=0,worshipRenderedPage=0;
+  var worshipPdfDoc=null,worshipRenderToken=0,worshipRenderedPage=0,worshipRenderTask=null;
   var lastScene=null,lastContentSig="",sceneSwapTimer=null,enterResetTimer=null,pendingDisplayState=null;
   var cdTimer=null,localAudioMuted=false,audioBlocked=false,wantRemoteBgm=false;
   var reduceDisplayMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2109,6 +2110,7 @@ async function renderEventDisplay(){
       canvas.hidden=true;
     }
     try{
+      if(worshipRenderTask){try{worshipRenderTask.cancel();}catch(_){}worshipRenderTask=null;}
       if(!worshipPdfDoc) worshipPdfDoc=await getSharedWorshipPdf();
       if(token!==worshipRenderToken)return;
       if(pageNo>worshipPdfDoc.numPages)throw new Error("Halaman tidak tersedia");
@@ -2119,7 +2121,10 @@ async function renderEventDisplay(){
       var viewport=page.getViewport({scale:Math.max(.5,scale)});
       var off=document.createElement("canvas");
       off.width=Math.floor(viewport.width);off.height=Math.floor(viewport.height);
-      await page.render({canvasContext:off.getContext("2d",{alpha:false}),viewport:viewport,background:"#ffffff"}).promise;
+      var task=page.render({canvasContext:off.getContext("2d",{alpha:false}),viewport:viewport,background:"#ffffff"});
+      worshipRenderTask=task;
+      await task.promise;
+      if(worshipRenderTask===task)worshipRenderTask=null;
       if(token!==worshipRenderToken)return;
       canvas.width=off.width;canvas.height=off.height;
       canvas.getContext("2d",{alpha:false}).drawImage(off,0,0);
@@ -2127,6 +2132,7 @@ async function renderEventDisplay(){
       animateWorshipNode(canvas, prevPage, pageNo);
       if(pageNo<worshipPdfDoc.numPages){worshipPdfDoc.getPage(pageNo+1).catch(function(){});}
     }catch(e){
+      if(e&&e.name==="RenderingCancelledException")return;
       if(token!==worshipRenderToken)return;
       renderWorshipFallback(index);
     }
@@ -2552,7 +2558,8 @@ async function tabControlRoom(){
 
   var defaultVisual={countdownOn:false,countdownTarget:"2026-12-18T17:00",countdownLabel:"Ibadah Natal dimulai dalam",bannerOn:false,bannerText:"",bgmOn:false,blackoutMode:"none",displaySfx:true};
   var state=Object.assign({},current,{visualData:Object.assign({},defaultVisual,current.visualData||{})});
-  var dirty=false,saveTimer=null,saveChain=Promise.resolve(),editVersion=0,thumbToken=0,crRealtimeOk=false;
+  var dirty=false,saveTimer=null,saveChain=Promise.resolve(),editVersion=0,thumbToken=0,crRealtimeOk=false,thumbTasks={};
+  H._worshipThumbCache=H._worshipThumbCache||{};
 
   function pad2(n){ return String(Math.max(0,n)).padStart(2,"0"); }
   function updateStudioClock(){
@@ -2579,9 +2586,17 @@ async function tabControlRoom(){
 
   async function renderThumb(pageNo, canvasId, fbId){
     var canvas=$(canvasId), fb=$(fbId); if(!canvas || !fb) return;
+    if(thumbTasks[canvasId]){ try{thumbTasks[canvasId].cancel();}catch(_){} thumbTasks[canvasId]=null; }
     var slide=WORSHIP_SLIDES[pageNo-1];
     if(pageNo<1 || pageNo>WORSHIP_SLIDES.length || !slide){
       canvas.hidden=true; fb.hidden=false; fb.textContent="Akhir Tata Ibadah";
+      return;
+    }
+    var cached=H._worshipThumbCache[pageNo];
+    if(cached){
+      canvas.width=cached.width; canvas.height=cached.height;
+      canvas.getContext("2d",{alpha:false}).drawImage(cached,0,0);
+      canvas.hidden=false; fb.hidden=true;
       return;
     }
     var tok=thumbToken;
@@ -2594,13 +2609,23 @@ async function tabControlRoom(){
       var page=await doc.getPage(pageNo);
       if(tok!==thumbToken || !$(canvasId)) return;
       var base=page.getViewport({scale:1});
-      var scale=Math.max(.35, 320/base.width);
+      var scale=Math.max(.35, 360/base.width);
       var vp=page.getViewport({scale:scale});
-      canvas.width=Math.floor(vp.width); canvas.height=Math.floor(vp.height);
-      await page.render({canvasContext:canvas.getContext("2d",{alpha:false}),viewport:vp,background:"#ffffff"}).promise;
-      if(tok!==thumbToken || !$(canvasId)) return;
-      canvas.hidden=false; fb.hidden=true;
-    }catch(e){}
+      var off=document.createElement("canvas");
+      off.width=Math.floor(vp.width); off.height=Math.floor(vp.height);
+      var task=page.render({canvasContext:off.getContext("2d",{alpha:false}),viewport:vp,background:"#ffffff"});
+      thumbTasks[canvasId]=task;
+      await task.promise;
+      if(thumbTasks[canvasId]===task) thumbTasks[canvasId]=null;
+      H._worshipThumbCache[pageNo]=off;
+      var liveCanvas=$(canvasId), liveFb=$(fbId);
+      if(tok!==thumbToken || !liveCanvas || !liveFb) return;
+      liveCanvas.width=off.width; liveCanvas.height=off.height;
+      liveCanvas.getContext("2d",{alpha:false}).drawImage(off,0,0);
+      liveCanvas.hidden=false; liveFb.hidden=true;
+    }catch(e){
+      if(e&&e.name==="RenderingCancelledException") return;
+    }
   }
 
   function updateChecklist(){
