@@ -116,7 +116,7 @@ export default function LivePage() {
       const topic = `eei-camera-${id}-${token}`;
       const channel = supabase.channel(topic, { config: { broadcast: { self: false } } });
       phoneChannelRef.current = channel;
-      channel.on("broadcast", { event: "signal" }, async ({ payload }) => {
+      channel.on("broadcast", { event: "signal" }, async ({ payload }: { payload: unknown }) => {
         const signal = payload as Signal;
         try {
           if (signal.type === "offer" && signal.sdp) {
@@ -136,7 +136,7 @@ export default function LivePage() {
         if (event.candidate) void channel.send({ type: "broadcast", event: "signal", payload: { type: "candidate", candidate: event.candidate.toJSON() } satisfies Signal });
       };
       await new Promise<void>((resolve, reject) => {
-        channel.subscribe((state) => {
+        channel.subscribe((state: string) => {
           if (state === "SUBSCRIBED") resolve();
           if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") reject(new Error("Gagal membuka kanal pairing realtime."));
         });
@@ -160,7 +160,7 @@ export default function LivePage() {
       sourceStream.getTracks().forEach((track) => peer.addTrack(track, sourceStream));
       const channel = supabase.channel(`eei-display-${session.id}-${session.token}`, { config: { broadcast: { self: false } } });
       displayChannelRef.current = channel;
-      channel.on("broadcast", { event: "display-signal" }, async ({ payload }) => {
+      channel.on("broadcast", { event: "display-signal" }, async ({ payload }: { payload: unknown }) => {
         const signal = payload as Signal;
         try {
           if (signal.type === "offer" && signal.sdp) {
@@ -179,7 +179,7 @@ export default function LivePage() {
       peer.onicecandidate = (iceEvent) => {
         if (iceEvent.candidate) void channel.send({ type: "broadcast", event: "display-signal", payload: { type: "candidate", candidate: iceEvent.candidate.toJSON() } satisfies Signal });
       };
-      await new Promise<void>((resolve, reject) => channel.subscribe((state) => {
+      await new Promise<void>((resolve, reject) => channel.subscribe((state: string) => {
         if (state === "SUBSCRIBED") resolve();
         if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") reject(new Error("Gagal membuka kanal layar event."));
       }));
