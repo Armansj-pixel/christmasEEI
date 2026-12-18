@@ -1,5 +1,9 @@
 name: Event Control Center CI
 
+concurrency:
+  group: event-control-center-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
