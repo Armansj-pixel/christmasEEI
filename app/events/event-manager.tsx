@@ -104,8 +104,9 @@ export default function EventManager() {
         .select("id,name,event_date,venue,event_type,description,status,created_at")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      const remote = (data || []).map((row) => mapRemote(row as RemoteEvent));
-      const remoteIds = new Set(remote.map((item) => item.id));
+      const remoteRows = (data || []) as RemoteEvent[];
+      const remote: EventRecord[] = remoteRows.map((row: RemoteEvent) => mapRemote(row));
+      const remoteIds = new Set<string>(remote.map((item: EventRecord) => item.id));
       const pending = syncedLocal.filter((item) => item.syncStatus === "pending" && !remoteIds.has(item.id));
       const merged = [...pending, ...remote];
       persist(merged);
