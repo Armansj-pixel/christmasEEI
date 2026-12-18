@@ -148,6 +148,7 @@ export default function LivePage() {
   }
 
   async function startBroadcast() {
+    const displayWindow = window.open("about:blank", "eei-event-display", "popup,width=1280,height=720");
     const sourceStream = remoteStream || localStream;
     if (!session || !sourceStream || !event) return;
     const supabase = getSupabaseBrowserClient();
@@ -190,7 +191,7 @@ export default function LivePage() {
       if (updateError) throw updateError;
       setIsLive(true);
       setStatus("LIVE · stream diteruskan ke Event Display");
-      window.open(`/event-display?event=${encodeURIComponent(event.id)}`, "eei-event-display", "popup,width=1280,height=720");
+      if (displayWindow) displayWindow.location.href = `/event-display?event=${encodeURIComponent(event.id)}`;
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Gagal memulai siaran."); }
   }
 
