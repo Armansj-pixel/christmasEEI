@@ -942,7 +942,7 @@ body.cr-wide:not(.inv-page) .wrap{max-width:1240px}
 .video-display{width:100%;max-width:min(1240px,96vw);margin:0 auto;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .video-display[hidden]{display:none}
 .video-frame-wrap{width:100%;aspect-ratio:16/9;max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px);background:#000;border-radius:18px;overflow:hidden;border:1.5px solid rgba(231,202,130,.45);box-shadow:0 24px 60px rgba(0,0,0,.65);position:relative;display:flex;align-items:center;justify-content:center}
-.video-frame-wrap video,.video-frame-wrap iframe{width:100%;height:100%;border:0;display:block;background:#000;object-fit:contain}
+.video-frame-wrap video,.video-frame-wrap iframe{width:100%;height:100%;border:0;display:block;background:#000;object-fit:contain}.video-frame-wrap audio{width:min(760px,88%);max-height:54px}
 .video-title-banner{margin-top:12px;display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:rgba(4,18,12,.7);border:1px solid rgba(222,205,157,.25);font-size:clamp(12px,1.4vw,17px);color:#fff8e8}
 .video-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px 20px;color:#f2d58d;text-align:center;background:rgba(4,18,12,.5);border-radius:18px;border:1.5px dashed rgba(231,202,130,.4);width:100%;max-width:800px;margin:20px auto}
 .cr-worship .row{margin-top:10px}
@@ -1290,6 +1290,41 @@ function parseVideoEmbedUrl(url){
   return s;
 }
 
+// Shared persistent media store for Control Room and Event Display windows.
+var EVENT_MEDIA_DB="eei_event_media_v1", EVENT_MEDIA_STORE="media";
+function openEventMediaDb(){
+  return new Promise(function(resolve,reject){
+    if(!window.indexedDB){reject(new Error("Browser tidak mendukung penyimpanan media lokal."));return;}
+    var req=indexedDB.open(EVENT_MEDIA_DB,1);
+    req.onupgradeneeded=function(){if(!req.result.objectStoreNames.contains(EVENT_MEDIA_STORE))req.result.createObjectStore(EVENT_MEDIA_STORE,{keyPath:"id"});};
+    req.onsuccess=function(){resolve(req.result);};
+    req.onerror=function(){reject(req.error||new Error("Gagal membuka penyimpanan media lokal."));};
+  });
+}
+function saveEventMediaFile(file){
+  return openEventMediaDb().then(function(db){return new Promise(function(resolve,reject){
+    var id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+"-"+Math.random().toString(36).slice(2));
+    var tx=db.transaction(EVENT_MEDIA_STORE,"readwrite");
+    tx.objectStore(EVENT_MEDIA_STORE).put({id:id,blob:file,name:file.name||"media",type:file.type||"",size:file.size||0,savedAt:Date.now()});
+    tx.oncomplete=function(){db.close();resolve(id);};
+    tx.onerror=function(){var e=tx.error;db.close();reject(e||new Error("Gagal menyimpan file media."));};
+    tx.onabort=function(){var e=tx.error;db.close();reject(e||new Error("Penyimpanan media dibatalkan."));};
+  });});
+}
+function readEventMediaFile(id){
+  return openEventMediaDb().then(function(db){return new Promise(function(resolve,reject){
+    var tx=db.transaction(EVENT_MEDIA_STORE,"readonly"),req=tx.objectStore(EVENT_MEDIA_STORE).get(id);
+    req.onsuccess=function(){resolve(req.result||null);};
+    req.onerror=function(){reject(req.error||new Error("Gagal membaca file media."));};
+    tx.oncomplete=function(){db.close();};
+    tx.onerror=function(){var e=tx.error;db.close();reject(e||new Error("Gagal membaca penyimpanan media."));};
+  });});
+}
+function filterSyncedOfflineQueue(latest,synced){
+  return (latest||[]).filter(function(item){return !(synced||[]).some(function(done){
+    return done.id===item.id&&done.type===item.type&&done.queueToken===item.queueToken;
+  });});
+}
 function getOfflineLotteryQueue(){
   return readJSON(K_OFFLINE_LOTTERY, []);
 }
@@ -1303,10 +1338,12 @@ function enqueueOfflineLottery(item){
   var q = getOfflineLotteryQueue();
   var idx = q.findIndex(function(x){ return x.id === item.id && x.type === item.type; });
   item.updatedAt = Date.now();
+  item.queueToken = item.updatedAt.toString(36)+"-"+Math.random().toString(36).slice(2);
   if(idx >= 0) q[idx] = item;
   else q.push(item);
   saveOfflineLotteryQueue(q);
   try{ localStorage.setItem(K_HADIR_CACHE, JSON.stringify(H.rows||[])); }catch(e){}
+  return item;
 }
 
 function mergeOfflineQueueIntoHadir(rows){
@@ -1350,36 +1387,31 @@ function showToast(msg, type){
 var isDrainingQueue = false;
 async function drainOfflineLotteryQueue(interactive){
   if(isDrainingQueue || !sb) return;
-  var q = getOfflineLotteryQueue();
-  if(!q.length){
-    if(interactive) showToast("Semua data undian sudah tersinkron rapi di Supabase.", "ok");
-    return;
-  }
-  isDrainingQueue = true;
-  var remaining = [];
-  var successCount = 0;
-  for(var i=0; i<q.length; i++){
-    var item = q[i];
-    try{
-      var patch = {};
-      if(item.type === "doorprize") patch.won = item.won;
-      else if(item.type === "kado") patch.get_no = item.get_no;
-      var res = await sb.from("hadir").update(patch).eq("id", item.id);
-      if(res.error) throw res.error;
-      successCount++;
-    }catch(err){
-      console.warn("Gagal sync antrean offline item:", item, err);
-      remaining.push(item);
+  var q=getOfflineLotteryQueue();
+  if(!q.length){if(interactive)showToast("Semua data undian sudah tersinkron rapi di Supabase.","ok");return;}
+  isDrainingQueue=true;
+  var synced=[],successCount=0;
+  try{
+    for(var i=0;i<q.length;i++){
+      var item=q[i];
+      try{
+        var patch={};
+        if(item.type==="doorprize")patch.won=item.won;
+        else if(item.type==="kado")patch.get_no=item.get_no;
+        else throw new Error("Jenis antrean offline tidak dikenal.");
+        var res=await sb.from("hadir").update(patch).eq("id",item.id).select("id").maybeSingle();
+        if(res.error)throw res.error;
+        if(!res.data||String(res.data.id)!==String(item.id))throw new Error("Supabase belum mengonfirmasi pembaruan peserta.");
+        synced.push(item);successCount++;
+      }catch(err){console.warn("Gagal sync antrean offline item:",item,err);}
     }
+  }finally{
+    saveOfflineLotteryQueue(filterSyncedOfflineQueue(getOfflineLotteryQueue(),synced));
+    isDrainingQueue=false;
   }
-  saveOfflineLotteryQueue(remaining);
-  isDrainingQueue = false;
-  if(successCount > 0){
-    showToast(successCount + " hasil undian offline berhasil disinkronkan ke Supabase!", "ok");
-    load();
-  } else if(interactive && remaining.length > 0){
-    showToast("Belum dapat tersambung ke Supabase. Data tetap aman di penyimpanan lokal.", "warn");
-  }
+  if(successCount>0){showToast(successCount+" hasil undian offline terverifikasi tersinkron ke Supabase.","ok");load();}
+  if(interactive&&getOfflineLotteryQueue().length>0)showToast("Masih ada hasil yang belum terverifikasi. Cadangan lokal tetap dipertahankan.","warn");
+  else if(interactive&&successCount===0)showToast("Belum ada hasil yang berhasil diverifikasi. Data tetap aman di lokal.","warn");
 }
 
 function updateOfflineIndicator(){
@@ -1953,7 +1985,7 @@ async function loadDisplayState(){
   DISPLAY_STATE={scene:r.data.scene,title:r.data.title,subtitle:r.data.subtitle,note:r.data.note,visualData:r.data.visual_data||{},updatedAt:r.data.updated_at};
   return readDisplayState();
 }
-var DISPLAY_PREF_KEYS = ["countdownOn","countdownTarget","countdownLabel","bannerOn","bannerText","bgmOn","blackoutMode","doorPrizes","displaySfx","videoType","videoUrl","videoTitle","videoPlaying","videoMuted","videoLoop"];
+var DISPLAY_PREF_KEYS = ["countdownOn","countdownTarget","countdownLabel","bannerOn","bannerText","bgmOn","blackoutMode","doorPrizes","displaySfx","videoType","videoUrl","videoTitle","videoMediaKind","videoPlaying","videoMuted","videoLoop"];
 function mergeDisplayPrefs(nextVisualData){
   var prev = DISPLAY_STATE.visualData || {};
   var merged = Object.assign({}, nextVisualData || {});
@@ -2119,6 +2151,8 @@ async function renderEventDisplay(){
   var lastScene=null,lastContentSig="",sceneSwapTimer=null,enterResetTimer=null,pendingDisplayState=null;
   var cdTimer=null,localAudioMuted=false,audioBlocked=false,wantRemoteBgm=false;
   var currentDisplayVideoUrl="";
+  var currentDisplayVideoObjectUrl="";
+  var displayVideoRenderToken=0;
   var reduceDisplayMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   window.addEventListener("dragover", function(e){
@@ -2145,68 +2179,66 @@ async function renderEventDisplay(){
   });
 
   function stopDisplayVideo(){
-    var vid = $("displayVideoEl");
-    if(vid){ vid.pause(); }
-    var ifr = $("displayVideoFrame");
-    if(ifr){ ifr.src = "about:blank"; }
-    currentDisplayVideoUrl = "";
+    displayVideoRenderToken++;
+    var vid=$("displayVideoEl");if(vid)vid.pause();
+    var aud=$("displayAudioEl");if(aud)aud.pause();
+    var ifr=$("displayVideoFrame");if(ifr)ifr.src="about:blank";
+    if(currentDisplayVideoObjectUrl){URL.revokeObjectURL(currentDisplayVideoObjectUrl);currentDisplayVideoObjectUrl="";}
+    currentDisplayVideoUrl="";
   }
-
-  function renderDisplayVideo(v, st){
-    var host = $("displayVideo"); if(!host) return;
-    host.hidden = false;
-    var rawUrl = (v && v.videoUrl) || "";
-    var embedUrl = parseVideoEmbedUrl(rawUrl);
-    var isYt = embedUrl.indexOf("youtube.com/embed") !== -1;
-    var title = (v && v.videoTitle) || (st && st.title) || "Penayangan Video";
-    var playing = !!(v && v.videoPlaying);
-    var muted = !!(v && v.videoMuted);
-    var loop = !!(v && v.videoLoop);
-
+  async function renderDisplayVideo(v,st){
+    var host=$("displayVideo");if(!host)return;
+    host.hidden=false;
+    var rawUrl=(v&&v.videoUrl)||"";
+    var sourceKey=(v&&v.videoType==="indexeddb")?"indexeddb:"+rawUrl:rawUrl;
+    var token=++displayVideoRenderToken,mediaUrl=rawUrl;
+    var embedUrl=parseVideoEmbedUrl(rawUrl),isYt=embedUrl.indexOf("youtube.com/embed")!==-1;
+    var title=(v&&v.videoTitle)||(st&&st.title)||"Penayangan Video";
+    var playing=!!(v&&v.videoPlaying),muted=!!(v&&v.videoMuted),loop=!!(v&&v.videoLoop);
+    var isAudio=!!(v&&v.videoMediaKind==="audio");
     if(!rawUrl){
-      host.innerHTML =
-        '<div class="video-placeholder">'+
-          '<div class="badge b-ok" style="font-size:12px;letter-spacing:.08em">'+ic("play","ic-sm")+' SIAP MENAYANGKAN VIDEO / IRINGAN LAGU</div>'+
-          '<h3 style="font-size:clamp(20px,3vw,34px);color:#fff9e9;margin:8px 0 4px">Pilih Video dari Control Room atau Drag File ke Sini</h3>'+
-          '<p class="mute" style="max-width:640px;margin:0 auto 10px;font-size:14px">Mendukung file video lokal (MP4 / WebM / MKV) dari flashdisk/laptop untuk iringan penyanyi, atau link YouTube.</p>'+
-          '<div style="font-size:12px;color:rgba(255,248,232,.5)">Tip Operator: Anda juga dapat langsung menarik (drag & drop) file video ke layar ini</div>'+
-        '</div>';
-      currentDisplayVideoUrl = "";
+      stopDisplayVideo();
+      host.innerHTML='<div class="video-placeholder"><div class="badge b-ok">SIAP MENAYANGKAN VIDEO / IRINGAN LAGU</div><h3>Pilih file melalui Control Room</h3><p class="mute">MP4, WebM, MKV, MOV, dan MP3 dapat diputar lokal tanpa internet.</p></div>';
       return;
     }
-
+    if(v&&v.videoType==="indexeddb"&&currentDisplayVideoUrl!==sourceKey){
+      try{
+        var entry=await readEventMediaFile(rawUrl);
+        if(token!==displayVideoRenderToken)return;
+        if(!entry||!entry.blob)throw new Error("File tidak ditemukan pada browser ini. Pilih ulang file dari Control Room.");
+        if(currentDisplayVideoObjectUrl)URL.revokeObjectURL(currentDisplayVideoObjectUrl);
+        currentDisplayVideoObjectUrl=URL.createObjectURL(entry.blob);
+        currentDisplayVideoUrl=sourceKey;
+      }catch(err){
+        if(token!==displayVideoRenderToken)return;
+        currentDisplayVideoUrl=sourceKey;
+        host.innerHTML='<div class="video-placeholder"><div class="badge b-warn">FILE LOKAL TIDAK TERSEDIA</div><h3>'+esc(err.message||err)+'</h3><p class="mute">Pilih ulang file melalui Control Room pada browser yang sama.</p></div>';
+        return;
+      }
+    }else if(v&&v.videoType!=="indexeddb"&&currentDisplayVideoUrl!==sourceKey&&currentDisplayVideoObjectUrl){
+      URL.revokeObjectURL(currentDisplayVideoObjectUrl);currentDisplayVideoObjectUrl="";
+    }
+    if(v&&v.videoType==="indexeddb")mediaUrl=currentDisplayVideoObjectUrl;
     if(isYt){
-      if(currentDisplayVideoUrl !== embedUrl){
-        currentDisplayVideoUrl = embedUrl;
-        host.innerHTML =
-          '<div class="video-frame-wrap">'+
-            '<iframe id="displayVideoFrame" src="' + esc(embedUrl) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>'+
-          '</div>'+
-          (title ? '<div class="video-title-banner">' + ic("play","ic-sm") + ' <span>' + esc(title) + '</span></div>' : '');
+      if(currentDisplayVideoUrl!==embedUrl){
+        currentDisplayVideoUrl=embedUrl;
+        host.innerHTML='<div class="video-frame-wrap"><iframe id="displayVideoFrame" src="'+esc(embedUrl)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>'+(title?'<div class="video-title-banner">'+ic("play","ic-sm")+' <span>'+esc(title)+'</span></div>':'');
       }
-    } else {
-      if(currentDisplayVideoUrl !== rawUrl){
-        currentDisplayVideoUrl = rawUrl;
-        host.innerHTML =
-          '<div class="video-frame-wrap">'+
-            '<video id="displayVideoEl" src="' + esc(rawUrl) + '" ' + (loop ? 'loop' : '') + ' controls playsinline></video>'+
-          '</div>'+
-          (title ? '<div class="video-title-banner">' + ic("play","ic-sm") + ' <span>' + esc(title) + '</span></div>' : '');
-        var vEl = $("displayVideoEl");
-        if(vEl){
-          vEl.muted = muted;
-          if(playing) vEl.play().catch(function(){});
-          else vEl.pause();
-        }
-      } else {
-        var vEl = $("displayVideoEl");
-        if(vEl){
-          vEl.loop = loop;
-          vEl.muted = muted;
-          if(playing && vEl.paused) vEl.play().catch(function(){});
-          else if(!playing && !vEl.paused) vEl.pause();
-        }
-      }
+      return;
+    }
+    if(currentDisplayVideoUrl!==sourceKey||!$(isAudio?"displayAudioEl":"displayVideoEl")){
+      currentDisplayVideoUrl=sourceKey;
+      var tag=isAudio?'<audio id="displayAudioEl" src="'+esc(mediaUrl)+'" controls preload="auto"></audio>':'<video id="displayVideoEl" src="'+esc(mediaUrl)+'" controls playsinline preload="auto"></video>';
+      host.innerHTML='<div class="video-frame-wrap">'+tag+'</div>'+(title?'<div class="video-title-banner">'+ic("play","ic-sm")+' <span>'+esc(title)+'</span></div>':'');
+    }
+    var player=$(isAudio?"displayAudioEl":"displayVideoEl");
+    if(player){
+      player.loop=loop;player.muted=muted;
+      if(playing&&player.paused)player.play().catch(function(){
+        var hint=$("displayVideoStartHint");
+        if(!hint){hint=document.createElement("button");hint.id="displayVideoStartHint";hint.className="pri";hint.textContent="Klik untuk mulai memutar video / audio";hint.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;padding:14px 20px";hint.onclick=function(){player.play().then(function(){hint.remove();}).catch(function(){showToast("Browser belum mengizinkan pemutaran media.","warn");});};document.body.appendChild(hint);}
+      });
+      else if(!playing&&!player.paused)player.pause();
     }
   }
   function pad2(n){ return String(Math.max(0, n)).padStart(2,"0"); }
@@ -3092,7 +3124,7 @@ async function tabControlRoom(){
       stBadge.textContent=v.videoUrl?(isPlaying?"PLAYING":"PAUSED"):"Belum Ada Video";
     }
     if(metaEl&&v.videoUrl){
-      metaEl.textContent="Sumber: "+(v.videoType==="file"?"File Lokal / Flashdisk":(v.videoUrl.slice(0,42)+"…"));
+      metaEl.textContent="Sumber: "+(v.videoType==="indexeddb"?"File Lokal · IndexedDB":(v.videoUrl.slice(0,42)+"…"));
     }
   }
   function fill(){
@@ -3197,23 +3229,19 @@ async function tabControlRoom(){
     $("crTabVidFile").classList.remove("active");
   };
   if($("crDropZone")) $("crDropZone").onclick=function(){ if($("crVideoFileInput")) $("crVideoFileInput").click(); };
-  if($("crVideoFileInput")) $("crVideoFileInput").onchange=function(e){
-    var file=e.target.files&&e.target.files[0];
-    if(!file) return;
-    var blobUrl=URL.createObjectURL(file);
-    var v=state.visualData=state.visualData||{};
-    v.videoType="file";
-    v.videoUrl=blobUrl;
-    var cleanName=file.name.replace(/\.[^/.]+$/,"");
-    if(!$("crVideoTitleInput").value.trim()){
-      $("crVideoTitleInput").value=cleanName;
-      v.videoTitle=cleanName;
-    }
-    v.videoPlaying=true;
-    updateVideoControlsUi();
-    queueDisplaySave(false);
-    if(DISPLAY_BC) DISPLAY_BC.postMessage(Object.assign({},state,{visualData:v}));
-    showToast("File video \""+cleanName+"\" siap ditayangkan.", "ok");
+  if($("crVideoFileInput")) $("crVideoFileInput").onchange=async function(e){
+    var file=e.target.files&&e.target.files[0];if(!file)return;
+    try{
+      var mediaId=await saveEventMediaFile(file);
+      var v=state.visualData=state.visualData||{};
+      v.videoType="indexeddb";v.videoUrl=mediaId;
+      v.videoMediaKind=(file.type.indexOf("audio/")===0||/\\.mp3$/i.test(file.name))?"audio":"video";
+      var cleanName=file.name.replace(/\\.[^/.]+$/,"");
+      if(!$("crVideoTitleInput").value.trim()){$("crVideoTitleInput").value=cleanName;v.videoTitle=cleanName;}
+      v.videoPlaying=true;updateVideoControlsUi();
+      await queueDisplaySave(false);
+      showToast("File lokal tersimpan di browser dan dikirim ke Event Display.","ok");
+    }catch(err){showToast("Gagal menyimpan file lokal: "+(err.message||err)+". Periksa ruang penyimpanan browser.","err");}
   };
   if($("crLoadVideoUrlBtn")) $("crLoadVideoUrlBtn").onclick=function(){
     var rawUrl=($("crVideoUrlInput").value||"").trim();
@@ -4551,8 +4579,8 @@ function renderWonList(){
         SFX.ok();
         publishEventActivity("doorprize", "UNDIAN DOORPRIZE", "Status pemenang diperbarui.", rec.name + " dikembalikan ke undian doorprize.");
         if(sb){
-          sb.from("hadir").update({won: null}).eq("id", id).then(function(res){
-            if(!res.error){
+          sb.from("hadir").update({won: null}).eq("id", id).select("id").maybeSingle().then(function(res){
+            if(!res.error && res.data && String(res.data.id)===String(id)){
               var q = getOfflineLotteryQueue().filter(function(x){ return !(x.id === id && x.type === "doorprize"); });
               saveOfflineLotteryQueue(q);
             }
@@ -4839,8 +4867,8 @@ function tabDoor(){
         refreshDoorPrizeUi();
 
         if(sb){
-          sb.from("hadir").update({won: nextWonNo}).eq("id", w.id).then(function(r){
-            if(r.error){
+          sb.from("hadir").update({won: nextWonNo}).eq("id", w.id).select("id").maybeSingle().then(function(r){
+            if(r.error || !r.data || String(r.data.id)!==String(w.id)){
               console.warn("Koneksi Supabase terputus saat simpan doorprize:", r.error);
               showToast("Internet terputus: Pemenang doorprize #" + nextWonNo + " (" + w.name + ") tersimpan di cadangan lokal.", "warn");
             } else {
@@ -5096,10 +5124,10 @@ function tabKado(){
       });
       if(sb){
         Promise.all([
-          sb.from("hadir").update({get_no: curGet}).eq("id", cur.id),
-          sb.from("hadir").update({get_no: partnerGet}).eq("id", partner.id)
+          sb.from("hadir").update({get_no: curGet}).eq("id", cur.id).select("id,get_no").maybeSingle(),
+          sb.from("hadir").update({get_no: partnerGet}).eq("id", partner.id).select("id,get_no").maybeSingle()
         ]).then(function(res){
-          if(!res[0].error && !res[1].error){
+          if(!res[0].error && !res[1].error && res[0].data && res[1].data && String(res[0].data.id)===String(cur.id) && String(res[1].data.id)===String(partner.id) && Number(res[0].data.get_no)===Number(curGet) && Number(res[1].data.get_no)===Number(partnerGet)){
             var q = getOfflineLotteryQueue().filter(function(x){ return !(x.type === "kado" && (x.id === cur.id || x.id === partner.id)); });
             saveOfflineLotteryQueue(q);
           }
@@ -5429,8 +5457,8 @@ function renderKadoTable(gifts){
       enqueueOfflineLottery({id: id, name: rec.name, type: "kado", get_no: 0});
       SFX.ok();
       if(sb){
-        sb.from("hadir").update({get_no: 0}).eq("id", id).then(function(r){
-          if(!r.error){
+        sb.from("hadir").update({get_no: 0}).eq("id", id).select("id").maybeSingle().then(function(r){
+          if(!r.error && r.data && String(r.data.id)===String(id)){
             var q = getOfflineLotteryQueue().filter(function(x){ return !(x.id === id && x.type === "kado"); });
             saveOfflineLotteryQueue(q);
           }
