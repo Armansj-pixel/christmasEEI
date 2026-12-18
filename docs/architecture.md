@@ -1,33 +1,66 @@
 # Architecture — EEI Event Control Center
 
 ## Product boundary
-Internal platform for Elsewedy Electric Indonesia. Not a public multi-tenant SaaS product.
+Internal platform for Elsewedy Electric Indonesia. Not a public multi-tenant SaaS product. Access is through Supabase Auth; public self-registration is intentionally disabled.
 
 ## Application surfaces
-- Event Manager: create, configure, activate, close, and archive events.
-- Control Room: operator dashboard for rundown cues, media, stage and broadcast.
-- Event Display: independent fullscreen output for extended desktop/projector.
-- Multimedia Center: local media, online embeds, playlists and live performance cues.
-- Live Broadcast: smartphone cameras over WebRTC and professional cameras through HDMI capture devices (browser MediaDevices input), target 1080p Full HD.
-- Reports & Archive: event summaries, activity records and attachments.
+- Event Manager: create/select events, status, and membership administration.
+- Control Room: rundown, cue publishing, offline queue, and operator actions.
+- Event Display: fullscreen display with Supabase Realtime state and WebRTC live video.
+- Multimedia Center: IndexedDB-first media library with private Supabase Storage sync for supported file sizes.
+- Live Broadcast: smartphone camera pairing via QR and WebRTC; professional camera via browser MediaDevices/UVC/HDMI capture card; target 1080p 30 FPS.
+- Archive: completed event list and printable reports based on recorded event, rundown, member and media metadata.
 
 ## Data isolation
-Every operational record belongs to an `event_id`. The database must enforce event-level access through RLS and role membership. No event should read or mutate another event's operational data.
+Every operational record belongs to an `event_id`. RLS enforces event-level access through membership and role predicates. Owner/Admin manage membership; Producer/Operator can operate rundown, display and media; Viewer is read-only. No event should read or mutate another event's operational data.
+
+## Auth
+- Next.js middleware validates the user with `auth.getUser()`.
+- SSR uses `@supabase/ssr` cookies.
+- Browser clients use the Supabase publishable key (legacy anon key fallback only).
+- Invites are sent by a JWT-protected Edge Function. Service-role key remains server-side.
+- Password reset uses the PKCE callback and a dedicated password update page.
 
 ## Offline-first
-Critical operator actions are written to IndexedDB before attempting network sync. Queue records have stable IDs, idempotency keys and explicit states: pending, syncing, synced, failed. A queue item is removed only after a server response confirms the persisted record. Conflict handling must preserve newer local changes.
+- Event workspace metadata and rundown cues are cached locally and marked pending/synced.
+- New local records use stable UUIDs; sync checks for existing rows before insert/update to avoid duplicate records.
+- Media files are stored in IndexedDB before network upload. Upload retries when connection returns.
+- Server rows are acknowledged only after the server confirms the record exists.
+- Offline-only media remains local and is visibly marked; it is not silently represented as available on another device.
+
+## Realtime and display
+- Supabase Realtime publication includes `eei_event_display_state` and `eei_event_rundown`.
+- Control Room writes display payloads to the event display-state row.
+- Event Display subscribes to the event-specific row and also uses BroadcastChannel for same-browser low-latency updates.
+- Display cue payloads carry media object paths, not raw video bytes.
 
 ## Media transport
-Local PC media is stored in browser IndexedDB and consumed by the Event Display on the same browser profile/origin. Smartphone video is transported over WebRTC; Supabase is not used as a video transport. HDMI capture devices are selected as browser media inputs on the production PC. TURN is required as a connectivity fallback for networks where peer-to-peer paths fail.
+- Private bucket: `eei-event-media`, scoped by event UUID path prefix and RLS membership/role.
+- Current upload limit configured in the bucket: 50 MiB per file.
+- Larger/offline files remain local; use a future resumable upload workflow if larger media is required.
+- Local IndexedDB playback is restricted to the same browser profile/device/origin.
+- Video is not transported through Supabase Realtime.
+
+## Live Broadcast
+- Phone pairing uses a short-lived random token, stores only its SHA-256 hash in `eei_camera_sessions`, and expires after 10 minutes.
+- Signaling uses short-lived Supabase Realtime broadcast topics with unguessable session tokens.
+- WebRTC carries the actual media stream between phone/capture device and display.
+- STUN is configured by default. TURN is optional and must be provisioned by the organization through server-only `TURN_URLS`, `TURN_USERNAME`, and `TURN_CREDENTIAL` values. Without TURN, restrictive networks may fail.
+- Camera and microphone access require HTTPS and explicit browser permission.
+- HDMI capture devices must be recognized by the OS/browser as camera inputs.
 
 ## Security
 - Never expose Supabase service-role credentials to browser code.
-- Use authenticated sessions and RLS for data access.
-- Camera/microphone access requires HTTPS and explicit browser permission.
-- Pairing tokens must be short-lived, scoped to one event/session, and single-use where practical.
+- RLS is enabled on every new public EEI table; helper functions are in a non-exposed `private` schema with restricted execute grants.
+- Owner-protection trigger prevents removing the last event owner.
+- Storage bucket is private and event-scoped.
+- Camera pairing tokens are time-limited and single-session.
+- Existing legacy security findings (including the public `rls_auto_enable()` function and Auth leaked-password protection setting) are separate from the new schema and require a controlled review; they were not changed automatically.
 
 ## Migration safety
-The Christmas 2026 implementation is preserved on `archive/christmas-eei-2026-final`. The rebuild is isolated on `rebuild/event-control-center`; production `main` is not switched until build, data migration, browser tests, and event-display tests pass.
+- Christmas 2026 implementation is preserved on `archive/christmas-eei-2026-final`.
+- Rebuild is isolated on `rebuild/event-control-center`.
+- Production `main` is not switched until build, database, authentication, multi-device, media, WebRTC and browser acceptance tests pass.
 
 ## Frozen legacy behavior
-Doorprize and Tukar Kado mechanics from the Christmas 2026 app are not changed or reimplemented until separately audited and explicitly approved.
+Doorprize and Tukar Kado mechanics from Christmas 2026 are not changed or reimplemented until separately audited and explicitly approved.
