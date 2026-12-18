@@ -32,15 +32,18 @@ test("event schema enables RLS and isolates records by event membership", () => 
     "eei_event_display_state",
     "eei_event_media_items",
   ]) assert.match(sql, new RegExp("alter table public\\." + table + " enable row level security", "i"));
-  assert.match(sql, /private\.eei_is_event_member/);
-  assert.match(sql, /private\.eei_has_event_role/);
-  assert.match(sql, /grant select, insert, update on public\.eei_events to authenticated/i);
+  assert.match(sql, /private\\.eei_is_event_member/);
+  assert.match(sql, /private\\.eei_has_event_role/);
+  assert.match(sql, /grant select, insert, update on public\\.eei_events to authenticated/i);
+  assert.match(sql, /eei_prevent_last_owner_removal/);
+  assert.match(sql, /role <> 'owner'/);
 });
 
-test("Live Broadcast target is documented as Full HD", () => {
+test("Live Broadcast requests Full HD capture constraints", () => {
   const live = read("../app/live/page.tsx");
   const architecture = read("../docs/architecture.md");
-  assert.match(live, /1920\s*[×x]\s*1080/);
+  assert.match(live, /width:\s*\{\s*ideal:\s*1920\s*\}/);
+  assert.match(live, /height:\s*\{\s*ideal:\s*1080\s*\}/);
   assert.match(architecture, /WebRTC/);
   assert.match(architecture, /HDMI capture/i);
 });
