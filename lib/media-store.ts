@@ -6,6 +6,7 @@ export type EventMediaRecord = {
   size: number;
   createdAt: string;
   blob: Blob;
+  storagePath?: string;
 };
 
 const DB_NAME = "eei_event_center_media_v1";
