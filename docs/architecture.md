@@ -15,7 +15,7 @@ Internal platform for Elsewedy Electric Indonesia. Not a public multi-tenant Saa
 Every operational record belongs to an `event_id`. RLS enforces event-level access through membership and role predicates. Owner/Admin manage membership; Producer/Operator can operate rundown, display and media; Viewer is read-only. No event should read or mutate another event's operational data.
 
 ## Auth
-- Next.js middleware validates the user with `auth.getUser()`.
+- Next.js 16 `proxy.ts` validates the user with `auth.getUser()`.
 - SSR uses `@supabase/ssr` cookies.
 - Browser clients use the Supabase publishable key (legacy anon key fallback only).
 - Invites are sent by a JWT-protected Edge Function. Service-role key remains server-side.
