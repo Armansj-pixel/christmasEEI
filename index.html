@@ -935,6 +935,16 @@ body.cr-wide:not(.inv-page) .wrap{max-width:1240px}
 @media(max-width:560px){.cr-fields-2{grid-template-columns:1fr}}
 .cr-worship{display:none;padding:15px 18px;border:1px solid rgba(231,202,130,.48);border-radius:18px;background:linear-gradient(145deg,rgba(26,64,46,.85),rgba(11,34,24,.9))}
 .cr-worship.active{display:block}
+.cr-video{display:none;padding:15px 18px;border:1px solid rgba(231,202,130,.48);border-radius:18px;background:linear-gradient(145deg,rgba(26,64,46,.85),rgba(11,34,24,.9));margin-bottom:12px}
+.cr-video.active{display:block}
+.cr-video-drop{border:2px dashed rgba(231,202,130,.35);border-radius:14px;padding:16px;text-align:center;background:rgba(4,18,12,.4);margin-bottom:10px;cursor:pointer;transition:border-color .2s,background .2s}
+.cr-video-drop:hover,.cr-video-drop.dragover{border-color:rgba(245,210,124,.85);background:rgba(4,18,12,.7)}
+.video-display{width:100%;max-width:min(1240px,96vw);margin:0 auto;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.video-display[hidden]{display:none}
+.video-frame-wrap{width:100%;aspect-ratio:16/9;max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px);background:#000;border-radius:18px;overflow:hidden;border:1.5px solid rgba(231,202,130,.45);box-shadow:0 24px 60px rgba(0,0,0,.65);position:relative;display:flex;align-items:center;justify-content:center}
+.video-frame-wrap video,.video-frame-wrap iframe{width:100%;height:100%;border:0;display:block;background:#000;object-fit:contain}
+.video-title-banner{margin-top:12px;display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:rgba(4,18,12,.7);border:1px solid rgba(222,205,157,.25);font-size:clamp(12px,1.4vw,17px);color:#fff8e8}
+.video-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px 20px;color:#f2d58d;text-align:center;background:rgba(4,18,12,.5);border-radius:18px;border:1.5px dashed rgba(231,202,130,.4);width:100%;max-width:800px;margin:20px auto}
 .cr-worship .row{margin-top:10px}
 .cr-progress{height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin:8px 0 4px}
 .cr-progress i{display:block;height:100%;background:linear-gradient(90deg,#c9a24e,#f3d995);border-radius:99px;transition:width .24s ease}
@@ -1259,6 +1269,8 @@ var niceName = function(s){
 
 // ===== Penyimpanan Lokal Progres Tukar Kado & Suara =====
 var K_REV = "natal_kado_rev_v1", K_CUR = "natal_kado_cur_v1", K_SND = "natal_sfx_v1", K_KADO_READY = "natal_kado_draw_ready_v2";
+var K_OFFLINE_LOTTERY = "eei_offline_lottery_queue_v1", K_HADIR_CACHE = "eei_hadir_local_cache_v1", K_TAMU_CACHE = "eei_tamu_local_cache_v1";
+
 function readJSON(k, fb){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
 function saveKadoState(){
   try{
@@ -1266,6 +1278,134 @@ function saveKadoState(){
     if(H.curKado) localStorage.setItem(K_CUR, H.curKado); else localStorage.removeItem(K_CUR);
   }catch(e){}
 }
+
+function parseVideoEmbedUrl(url){
+  if(!url || typeof url !== "string") return "";
+  var s = url.trim();
+  if(!s) return "";
+  var ytMatch = s.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_\-]{11})/i);
+  if(ytMatch && ytMatch[1]){
+    return "https://www.youtube-nocookie.com/embed/" + ytMatch[1] + "?autoplay=1&enablejsapi=1&rel=0";
+  }
+  return s;
+}
+
+function getOfflineLotteryQueue(){
+  return readJSON(K_OFFLINE_LOTTERY, []);
+}
+
+function saveOfflineLotteryQueue(q){
+  try{ localStorage.setItem(K_OFFLINE_LOTTERY, JSON.stringify(q||[])); }catch(e){}
+  updateOfflineIndicator();
+}
+
+function enqueueOfflineLottery(item){
+  var q = getOfflineLotteryQueue();
+  var idx = q.findIndex(function(x){ return x.id === item.id && x.type === item.type; });
+  item.updatedAt = Date.now();
+  if(idx >= 0) q[idx] = item;
+  else q.push(item);
+  saveOfflineLotteryQueue(q);
+  try{ localStorage.setItem(K_HADIR_CACHE, JSON.stringify(H.rows||[])); }catch(e){}
+}
+
+function mergeOfflineQueueIntoHadir(rows){
+  var q = getOfflineLotteryQueue();
+  if(!q.length || !Array.isArray(rows)) return rows;
+  var rowMap = {};
+  rows.forEach(function(r){ rowMap[r.id] = r; });
+  q.forEach(function(item){
+    if(rowMap[item.id]){
+      if(item.type === "doorprize" && item.won !== undefined){
+        rowMap[item.id].won = item.won;
+      }
+      if(item.type === "kado" && item.get_no !== undefined){
+        rowMap[item.id].get_no = item.get_no;
+      }
+    }
+  });
+  return rows;
+}
+
+function showToast(msg, type){
+  var host = $("toastHost");
+  if(!host){
+    host = document.createElement("div");
+    host.id = "toastHost";
+    host.style.cssText = "position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:380px;pointer-events:none";
+    document.body.appendChild(host);
+  }
+  var el = document.createElement("div");
+  var isWarn = type === "warn" || type === "err";
+  el.style.cssText = "pointer-events:auto;background:" + (isWarn ? "#2b1417" : "#0d2b1d") + ";color:" + (isWarn ? "#fbd0d5" : "#e4f7eb") + ";border:1px solid " + (isWarn ? "#d44b58" : "#2e8b57") + ";box-shadow:0 10px 25px rgba(0,0,0,.5);padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px;animation:displaySceneEnter .3s ease both";
+  el.innerHTML = (isWarn ? ic("warn","ic-sm") : ic("check","ic-sm")) + "<span>" + esc(msg) + "</span>";
+  host.appendChild(el);
+  setTimeout(function(){
+    el.style.opacity = "0";
+    el.style.transition = "opacity .3s ease";
+    setTimeout(function(){ el.remove(); }, 320);
+  }, 4500);
+}
+
+var isDrainingQueue = false;
+async function drainOfflineLotteryQueue(interactive){
+  if(isDrainingQueue || !sb) return;
+  var q = getOfflineLotteryQueue();
+  if(!q.length){
+    if(interactive) showToast("Semua data undian sudah tersinkron rapi di Supabase.", "ok");
+    return;
+  }
+  isDrainingQueue = true;
+  var remaining = [];
+  var successCount = 0;
+  for(var i=0; i<q.length; i++){
+    var item = q[i];
+    try{
+      var patch = {};
+      if(item.type === "doorprize") patch.won = item.won;
+      else if(item.type === "kado") patch.get_no = item.get_no;
+      var res = await sb.from("hadir").update(patch).eq("id", item.id);
+      if(res.error) throw res.error;
+      successCount++;
+    }catch(err){
+      console.warn("Gagal sync antrean offline item:", item, err);
+      remaining.push(item);
+    }
+  }
+  saveOfflineLotteryQueue(remaining);
+  isDrainingQueue = false;
+  if(successCount > 0){
+    showToast(successCount + " hasil undian offline berhasil disinkronkan ke Supabase!", "ok");
+    load();
+  } else if(interactive && remaining.length > 0){
+    showToast("Belum dapat tersambung ke Supabase. Data tetap aman di penyimpanan lokal.", "warn");
+  }
+}
+
+function updateOfflineIndicator(){
+  var q = getOfflineLotteryQueue();
+  var b1 = $("offlineLotteryBadgeWrap"), b2 = $("crOfflineSyncWrap");
+  var html = q.length ? '<button type="button" class="soft" id="btnSyncOfflineAll" style="min-height:36px;padding:4px 10px;font-size:12px;color:var(--star);border-color:rgba(245,210,124,.6);background:rgba(245,210,124,.1)">' + ic("cloud","ic-sm") + ' <b>' + q.length + ' Offline</b> · Sinkronkan</button>' : '';
+  if(b1){
+    b1.innerHTML = html;
+    var btn1 = $("btnSyncOfflineAll");
+    if(btn1) btn1.onclick = function(){ drainOfflineLotteryQueue(true); };
+  }
+  if(b2){
+    b2.innerHTML = html;
+    var btn2 = b2.querySelector("button");
+    if(btn2) btn2.onclick = function(){ drainOfflineLotteryQueue(true); };
+  }
+}
+
+window.addEventListener("online", function(){
+  drainOfflineLotteryQueue(false);
+});
+setInterval(function(){
+  if(navigator.onLine && getOfflineLotteryQueue().length > 0){
+    drainOfflineLotteryQueue(false);
+  }
+}, 15000);
 
 var sb = null;
 var H = {
@@ -1795,6 +1935,7 @@ var DISPLAY_SCENES = [
   {id:"welcome",icon:"tree",label:"Welcome Screen",title:"Selamat Datang",subtitle:"Perayaan Natal 2026",note:"Persekutuan Doa Elsewedy Electric Indonesia"},
   {id:"worship",icon:"church",label:"Tata Ibadah",title:"Tata Ibadah Natal",subtitle:"Terang di Tengah Kegelapan",note:"Slide 1 dari 16",visualData:{slide:0}},
   {id:"rundown",icon:"list",label:"Rundown Acara",title:"Susunan Acara Natal 2026",subtitle:"Persekutuan Doa PT. Elsewedy Electric Indonesia · Jumat, 18 Desember 2026",note:"1. Pembukaan & Kata Sambutan (Management & Ketua PD)\n2. Ibadah Natal & Pewartaan Firman (Pdt. Debora Rachelina S. Simanjuntak)\n3. Persembahan Pujian, Penyalaan Lilin & Persembahan Natal\n4. Ramah Tamah, Tukar Kado & Undian Doorprize"},
+  {id:"video",icon:"play",label:"Video / Iringan",title:"Penayangan Video & Iringan Lagu",subtitle:"Pujian Persembahan & Dokumentasi Natal",note:"Putar video iringan lagu vokal atau presentasi video acara.",visualData:{videoType:"none",videoUrl:"",videoTitle:"Video Acara Natal",videoPlaying:false,videoMuted:false,videoLoop:false}},
   {id:"doorprize",icon:"trophy",label:"Doorprize",title:"Undian Doorprize",subtitle:"Roda undian doorprize.",note:""},
   {id:"kado",icon:"gift",label:"Tukar Kado",title:"Tukar Kado",subtitle:"Saatnya berbagi sukacita Natal.",note:""},
   {id:"closing",icon:"sparkle",label:"Closing",title:"Terima Kasih",subtitle:"Selamat Natal dan Tuhan memberkati.",note:"Persekutuan Doa Elsewedy Electric Indonesia"}
@@ -1812,7 +1953,7 @@ async function loadDisplayState(){
   DISPLAY_STATE={scene:r.data.scene,title:r.data.title,subtitle:r.data.subtitle,note:r.data.note,visualData:r.data.visual_data||{},updatedAt:r.data.updated_at};
   return readDisplayState();
 }
-var DISPLAY_PREF_KEYS = ["countdownOn","countdownTarget","countdownLabel","bannerOn","bannerText","bgmOn","blackoutMode","doorPrizes","displaySfx"];
+var DISPLAY_PREF_KEYS = ["countdownOn","countdownTarget","countdownLabel","bannerOn","bannerText","bgmOn","blackoutMode","doorPrizes","displaySfx","videoType","videoUrl","videoTitle","videoPlaying","videoMuted","videoLoop"];
 function mergeDisplayPrefs(nextVisualData){
   var prev = DISPLAY_STATE.visualData || {};
   var merged = Object.assign({}, nextVisualData || {});
@@ -1943,6 +2084,13 @@ function subscribeDisplayState(onChange){
   };
   if(DISPLAY_BC) DISPLAY_BC.addEventListener("message", bcHandler);
   window.addEventListener("storage", storageHandler);
+  window.addEventListener("message", function(ev){
+    var st = ev && ev.data && (ev.data.type === "apply-display-state" ? ev.data.state : ev.data);
+    if(st && st.scene){
+      DISPLAY_STATE = Object.assign({}, st);
+      if(onChange) onChange(readDisplayState());
+    }
+  });
   if(!sb) return null;
   var ch = sb.channel("eei-event-display-live")
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"event_display_state",filter:"id=eq.1"},function(payload){
@@ -1965,12 +2113,102 @@ async function renderEventDisplay(){
   for(var i=0;i<18;i++) bulbs+='<i class="welcome-bulb" style="left:'+((i/17)*100)+'%"></i>';
   for(var j=0;j<38;j++) flakes+='<i class="welcome-flake" style="left:'+Math.round(Math.random()*100)+'%;font-size:'+(8+Math.round(Math.random()*13))+'px;animation-duration:'+(9+Math.random()*13)+'s;animation-delay:-'+(Math.random()*20)+'s;--drift:'+(-35+Math.round(Math.random()*70))+'px">✦</i>';
   for(var k=0;k<12;k++) sparks+='<i class="welcome-spark" style="left:'+Math.round(Math.random()*94+3)+'%;top:'+Math.round(Math.random()*78+8)+'%;animation-delay:-'+(Math.random()*3)+'s">✧</i>';
-  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-test-badge" id="displayTestBadge" hidden>'+ic("warn","ic-sm")+'<span>MODE SIMULASI · DATA UJI COBA</span></div><div class="display-tools"><button id="displayAudio" title="Musik Latar Layar">'+ic("mute","ic-sm")+' Musik</button><button id="displayFs">'+ic("fs","ic-sm")+' Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-countdown" id="displayCountdown" hidden></div><div class="display-visual" id="displayVisual" hidden><div class="display-visual-kicker" id="displayVisualKicker">UNDIAN BERLANGSUNG</div><div class="display-prize-pill" id="displayPrizePill" hidden></div><div class="display-name-stage" id="displayNameStage" hidden><div class="display-name-badge" id="displayNameBadge"></div><div class="display-name-card" id="displayNameCard"></div><div class="display-name-sub" id="displayNameSub"></div></div><div class="display-wheel-wrap" id="displayWheelWrap"><div class="display-wheel-pointer">▼</div><canvas id="displayWheel" width="720" height="720"></canvas></div><div class="display-visual-result" id="displayVisualResult"></div></div><div class="display-note" id="displayNote"></div><section class="worship-display" id="displayWorship" hidden></section></main><div class="display-banner" id="displayBanner" aria-live="polite"></div><div class="display-blackout" id="displayBlackout" hidden></div><div class="display-footer"><span>© 2026 Elsewedy Electric Indonesia</span><span>Developed by Carlo Tech</span><strong>AD MAIOREM DEI GLORIAM</strong></div>';
+  document.body.innerHTML='<div class="welcome-snow" id="welcomeSnow">'+flakes+'</div><div class="welcome-lights">'+bulbs+'</div><div class="welcome-tree left"><span class="tree-star">★</span><i class="tree-bauble" style="left:30%;top:40%"></i><i class="tree-bauble gold" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-tree right"><span class="tree-star">★</span><i class="tree-bauble gold" style="left:30%;top:40%"></i><i class="tree-bauble" style="left:63%;top:54%"></i><i class="tree-bauble green" style="left:43%;top:68%"></i><i class="tree-bauble gold" style="left:25%;top:76%"></i></div><div class="welcome-gifts"><i class="welcome-gift"></i><i class="welcome-gift"></i><i class="welcome-gift"></i></div>'+sparks+'<div class="display-ornament"></div><div class="display-test-badge" id="displayTestBadge" hidden>'+ic("warn","ic-sm")+'<span>MODE SIMULASI · DATA UJI COBA</span></div><div class="display-tools"><button id="displayAudio" title="Musik Latar Layar">'+ic("mute","ic-sm")+' Musik</button><button id="displayFs">'+ic("fs","ic-sm")+' Layar Penuh</button></div><main class="display-inner"><div class="display-kicker">'+esc(EVENT.org)+'</div><div class="display-title" id="displayTitle">Memuat tampilan acara…</div><div class="display-subtitle" id="displaySubtitle"></div><div class="display-countdown" id="displayCountdown" hidden></div><div class="display-visual" id="displayVisual" hidden><div class="display-visual-kicker" id="displayVisualKicker">UNDIAN BERLANGSUNG</div><div class="display-prize-pill" id="displayPrizePill" hidden></div><div class="display-name-stage" id="displayNameStage" hidden><div class="display-name-badge" id="displayNameBadge"></div><div class="display-name-card" id="displayNameCard"></div><div class="display-name-sub" id="displayNameSub"></div></div><div class="display-wheel-wrap" id="displayWheelWrap"><div class="display-wheel-pointer">▼</div><canvas id="displayWheel" width="720" height="720"></canvas></div><div class="display-visual-result" id="displayVisualResult"></div></div><div class="display-note" id="displayNote"></div><section class="video-display" id="displayVideo" hidden></section><section class="worship-display" id="displayWorship" hidden></section></main><div class="display-banner" id="displayBanner" aria-live="polite"></div><div class="display-blackout" id="displayBlackout" hidden></div><div class="display-footer"><span>© 2026 Elsewedy Electric Indonesia</span><span>Developed by Carlo Tech</span><strong>AD MAIOREM DEI GLORIAM</strong></div>';
   var visualRaf=null,visualAngle=0,visualEventKey=null,nameSpinTimer=null,lastSlowConfettiAt=0,lastSlowSfxAt=0;
   var worshipPdfDoc=null,worshipRenderToken=0,worshipRenderedPage=0,worshipRenderTask=null;
   var lastScene=null,lastContentSig="",sceneSwapTimer=null,enterResetTimer=null,pendingDisplayState=null;
   var cdTimer=null,localAudioMuted=false,audioBlocked=false,wantRemoteBgm=false;
+  var currentDisplayVideoUrl="";
   var reduceDisplayMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  window.addEventListener("dragover", function(e){
+    if(lastScene === "video"){ e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }
+  });
+  window.addEventListener("drop", function(e){
+    if(lastScene !== "video") return;
+    e.preventDefault();
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if(files && files.length && (files[0].type.indexOf("video") !== -1 || files[0].type.indexOf("audio") !== -1 || /\.(mp4|webm|mkv|mov|mp3)$/i.test(files[0].name))){
+      var file = files[0];
+      var blobUrl = URL.createObjectURL(file);
+      var v = (DISPLAY_STATE && DISPLAY_STATE.visualData) || {};
+      v.videoType = "file";
+      v.videoUrl = blobUrl;
+      v.videoTitle = file.name.replace(/\.[^/.]+$/, "");
+      v.videoPlaying = true;
+      DISPLAY_STATE.visualData = v;
+      renderDisplayVideo(v, DISPLAY_STATE);
+      if(DISPLAY_BC){
+        DISPLAY_BC.postMessage(DISPLAY_STATE);
+      }
+    }
+  });
+
+  function stopDisplayVideo(){
+    var vid = $("displayVideoEl");
+    if(vid){ vid.pause(); }
+    var ifr = $("displayVideoFrame");
+    if(ifr){ ifr.src = "about:blank"; }
+    currentDisplayVideoUrl = "";
+  }
+
+  function renderDisplayVideo(v, st){
+    var host = $("displayVideo"); if(!host) return;
+    host.hidden = false;
+    var rawUrl = (v && v.videoUrl) || "";
+    var embedUrl = parseVideoEmbedUrl(rawUrl);
+    var isYt = embedUrl.indexOf("youtube.com/embed") !== -1;
+    var title = (v && v.videoTitle) || (st && st.title) || "Penayangan Video";
+    var playing = !!(v && v.videoPlaying);
+    var muted = !!(v && v.videoMuted);
+    var loop = !!(v && v.videoLoop);
+
+    if(!rawUrl){
+      host.innerHTML =
+        '<div class="video-placeholder">'+
+          '<div class="badge b-ok" style="font-size:12px;letter-spacing:.08em">'+ic("play","ic-sm")+' SIAP MENAYANGKAN VIDEO / IRINGAN LAGU</div>'+
+          '<h3 style="font-size:clamp(20px,3vw,34px);color:#fff9e9;margin:8px 0 4px">Pilih Video dari Control Room atau Drag File ke Sini</h3>'+
+          '<p class="mute" style="max-width:640px;margin:0 auto 10px;font-size:14px">Mendukung file video lokal (MP4 / WebM / MKV) dari flashdisk/laptop untuk iringan penyanyi, atau link YouTube.</p>'+
+          '<div style="font-size:12px;color:rgba(255,248,232,.5)">Tip Operator: Anda juga dapat langsung menarik (drag & drop) file video ke layar ini</div>'+
+        '</div>';
+      currentDisplayVideoUrl = "";
+      return;
+    }
+
+    if(isYt){
+      if(currentDisplayVideoUrl !== embedUrl){
+        currentDisplayVideoUrl = embedUrl;
+        host.innerHTML =
+          '<div class="video-frame-wrap">'+
+            '<iframe id="displayVideoFrame" src="' + esc(embedUrl) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>'+
+          '</div>'+
+          (title ? '<div class="video-title-banner">' + ic("play","ic-sm") + ' <span>' + esc(title) + '</span></div>' : '');
+      }
+    } else {
+      if(currentDisplayVideoUrl !== rawUrl){
+        currentDisplayVideoUrl = rawUrl;
+        host.innerHTML =
+          '<div class="video-frame-wrap">'+
+            '<video id="displayVideoEl" src="' + esc(rawUrl) + '" ' + (loop ? 'loop' : '') + ' controls playsinline></video>'+
+          '</div>'+
+          (title ? '<div class="video-title-banner">' + ic("play","ic-sm") + ' <span>' + esc(title) + '</span></div>' : '');
+        var vEl = $("displayVideoEl");
+        if(vEl){
+          vEl.muted = muted;
+          if(playing) vEl.play().catch(function(){});
+          else vEl.pause();
+        }
+      } else {
+        var vEl = $("displayVideoEl");
+        if(vEl){
+          vEl.loop = loop;
+          vEl.muted = muted;
+          if(playing && vEl.paused) vEl.play().catch(function(){});
+          else if(!playing && !vEl.paused) vEl.pause();
+        }
+      }
+    }
+  }
   function pad2(n){ return String(Math.max(0, n)).padStart(2,"0"); }
   function unlockDisplaySfx(){ if(H.sound) SFX.unlock(); }
   document.body.addEventListener("pointerdown", unlockDisplaySfx, { passive: true });
@@ -2177,13 +2415,25 @@ async function renderEventDisplay(){
     renderBanner(v);
     syncDisplayAudio(v.bgmOn);
     renderCountdown(v, !!v.countdownOn && !isWorship && !active);
+    var isVideo = st.scene === "video";
+    document.body.classList.toggle("display-video", isVideo);
+    var videoHost = $("displayVideo");
+    if(videoHost){
+      videoHost.hidden = !isVideo;
+      if(isVideo) renderDisplayVideo(v, st);
+      else stopDisplayVideo();
+    }
     if(worship){
       worship.hidden=!isWorship;
       if(isWorship){
         $("displayTitle").hidden=true;$("displaySubtitle").hidden=true;$("displayNote").hidden=true;$("displayVisual").hidden=true;
         if(!$("worshipCanvas"))worship.innerHTML=worshipSlideMarkup(st.visualData&&st.visualData.slide||0);
         renderWorshipPage(st.visualData&&st.visualData.slide||0);
-      }else{$("displayTitle").hidden=false;$("displaySubtitle").hidden=false;$("displayNote").hidden=false;}
+      }else if(isVideo && v.videoUrl){
+        $("displayTitle").hidden=true;$("displaySubtitle").hidden=true;$("displayNote").hidden=true;
+      }else{
+        $("displayTitle").hidden=false;$("displaySubtitle").hidden=false;$("displayNote").hidden=false;
+      }
     }
     var contentSig=[st.scene,st.title||"",st.subtitle||"",st.note||""].join("|");
     var textChanged=!!(prevScene===st.scene && lastContentSig && lastContentSig!==contentSig && !isWorship && st.scene!=="doorprize" && st.scene!=="kado");
@@ -2368,9 +2618,16 @@ async function renderEventDisplay(){
     applyState(st);
     if(wasExiting) triggerSceneEnter();
   }
-  try{paint(await loadDisplayState());}
-  catch(e){$("displayTitle").textContent="Koneksi layar belum tersedia";$("displaySubtitle").textContent="Periksa koneksi internet dan Supabase.";console.error(e);}
+  window._applyDisplayState = paint;
   var channel=subscribeDisplayState(paint);
+  try{
+    var cached = readJSON(DISPLAY_LS_KEY, null);
+    if(cached && cached.scene) DISPLAY_STATE = Object.assign({}, cached);
+    paint(readDisplayState());
+  }catch(_){}
+  loadDisplayState().then(paint).catch(function(e){
+    console.warn("Display state offline fallback:", e);
+  });
   window.addEventListener("beforeunload",function(){
     if(cdTimer) clearInterval(cdTimer);
     SFX.drumStop();
@@ -2433,6 +2690,7 @@ async function tabControlRoom(){
         '<div class="mute" style="font-size:12px">Operator Desk · Sinkronisasi realtime dua arah ke proyektor Event Display</div>'+
       '</div>'+
       '<div class="cr-master-r">'+
+        '<span id="crOfflineSyncWrap"></span>'+
         '<button class="pri" id="openDisplay">'+ic("monitor","ic-sm")+' Buka Event Display</button>'+
         '<button class="soft" id="crCopyUrl" title="Salin tautan Event Display untuk laptop proyektor">'+ic("copy","ic-sm")+' Salin Link</button>'+
         '<button class="soft" id="crBgmToggle">'+ic("mute","ic-sm")+' Musik: Mati</button>'+
@@ -2445,7 +2703,7 @@ async function tabControlRoom(){
         '<section class="card cr-mod">'+
           '<div class="cr-mod-head">'+
             '<span class="cr-mod-title"><span class="cr-mod-code">CUE</span> Urutan Tampilan Acara</span>'+
-            '<span class="badge b-warn" id="crSceneIndexPill">1 / 6</span>'+
+            '<span class="badge b-warn" id="crSceneIndexPill">1 / 7</span>'+
           '</div>'+
           '<div class="cr-scenes" id="sceneChoices"></div>'+
           '<div class="cr-nav-strip">'+
@@ -2462,6 +2720,47 @@ async function tabControlRoom(){
           '<div class="cr-progress"><i id="crWorshipBar" style="width:6.25%"></i></div>'+
           '<div class="row" style="margin:10px 0 8px"><button class="soft" id="crWorshipPrev">'+ic("arrowL","ic-sm")+' Slide Sebelumnya</button><button class="pri" id="crWorshipNext">Slide Berikutnya '+ic("arrowR","ic-sm")+'</button></div>'+
           '<div class="cr-field" style="margin:6px 0 0"><label for="crWorshipSelect">Lompat ke slide tertentu</label><select id="crWorshipSelect" style="width:100%;min-height:40px;border-radius:10px;padding:8px"></select></div>'+
+        '</section>'+
+        '<section class="cr-video" id="crVideoControls">'+
+          '<div class="cr-mod-head" style="margin-bottom:8px">'+
+            '<span class="cr-mod-title"><span class="cr-mod-code">MEDIA</span> Penayangan Video & Iringan Lagu</span>'+
+            '<span class="badge b-ok" id="crVideoBadge">Video Player</span>'+
+          '</div>'+
+          '<div class="mute" style="font-size:12px;margin-bottom:10px">Iringan musik vokal/paduan suara atau penayangan video dokumentasi di layar proyektor.</div>'+
+          '<div class="cr-presets" style="margin-bottom:10px">'+
+            '<button type="button" class="cr-preset" id="crTabVidFile">File Video Lokal (MP4 / WebM)</button>'+
+            '<button type="button" class="cr-preset" id="crTabVidUrl">Link YouTube / Web</button>'+
+          '</div>'+
+          '<div id="crPaneVidFile">'+
+            '<div class="cr-video-drop" id="crDropZone">'+
+              '<div style="font-size:13px;font-weight:700;color:#f5d27c;margin-bottom:4px">'+ic("play","ic-sm")+' Klik / Drag File Video (Flashdisk / Laptop)</div>'+
+              '<div class="mute" style="font-size:11.5px">Mendukung MP4, WebM, MKV, atau MP3</div>'+
+              '<input type="file" id="crVideoFileInput" accept="video/*,audio/*" style="display:none">'+
+            '</div>'+
+            '<div id="crVideoFileMeta" class="mute" style="font-size:12px;margin-bottom:8px">Belum ada file video yang dipilih.</div>'+
+          '</div>'+
+          '<div id="crPaneVidUrl" style="display:none">'+
+            '<div class="cr-field">'+
+              '<label for="crVideoUrlInput">URL Video / YouTube</label>'+
+              '<div style="display:flex;gap:6px">'+
+                '<input id="crVideoUrlInput" placeholder="https://www.youtube.com/watch?v=... atau direct .mp4" style="flex:1">'+
+                '<button type="button" class="pri" id="crLoadVideoUrlBtn" style="flex:none;min-height:38px;padding:4px 12px">Muat Video</button>'+
+              '</div>'+
+            '</div>'+
+          '</div>'+
+          '<div class="cr-field">'+
+            '<label for="crVideoTitleInput">Judul Video di Layar Proyektor</label>'+
+            '<input id="crVideoTitleInput" placeholder="Contoh: Iringan Pujian Persembahan / Video Kilas Balik 2026" maxlength="100">'+
+          '</div>'+
+          '<div class="cr-ops-block" style="margin-top:10px">'+
+            '<div class="cr-ops-title"><span>Kontrol Pemutaran Layar</span><span class="badge b-mute" id="crVideoStatusBadge">Siap</span></div>'+
+            '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+              '<button type="button" class="pri" id="crVidPlayToggle" style="min-height:36px;padding:5px 12px">'+ic("play","ic-sm")+' Putar Video</button>'+
+              '<button type="button" class="soft" id="crVidMuteToggle" style="min-height:36px;padding:5px 12px">'+ic("vol","ic-sm")+' Suara: Nyala</button>'+
+              '<button type="button" class="soft" id="crVidLoopToggle" style="min-height:36px;padding:5px 12px">'+ic("replay","ic-sm")+' Ulang (Loop): Mati</button>'+
+              '<button type="button" class="soft" id="crVidStopBtn" style="min-height:36px;padding:5px 12px">'+ic("stop","ic-sm")+' Hentikan</button>'+
+            '</div>'+
+          '</div>'+
         '</section>'+
         '<section class="card cr-mod">'+
           '<div class="cr-mod-head">'+
@@ -2727,6 +3026,13 @@ async function tabControlRoom(){
         return;
       }
     }
+    if(state.scene==="video"){
+      if($("crPreviewKicker")) $("crPreviewKicker").textContent="PENAYANGAN VIDEO / IRINGAN";
+      $("crPreviewTitle").textContent=(v.videoTitle||"Video Acara");
+      $("crPreviewSubtitle").textContent=v.videoUrl ? (v.videoPlaying ? "Sedang Diputar di Layar" : "Jeda / Siap Diputar") : "Belum Ada Video Dipilih";
+      $("crPreviewNote").textContent="Tayangan video pengiring lagu atau presentasi video pada proyektor.";
+      return;
+    }
     if($("crPreviewKicker")) $("crPreviewKicker").textContent=EVENT.org;
     $("crPreviewTitle").textContent=$("crTitle").value;
     $("crPreviewSubtitle").textContent=$("crSubtitle").value;
@@ -2761,6 +3067,34 @@ async function tabControlRoom(){
     if(saveTimer){clearTimeout(saveTimer);saveTimer=null;return queueDisplaySave(false);}
     return saveChain;
   }
+  function updateVideoControlsUi(){
+    var v=state.visualData||{};
+    var playBtn=$("crVidPlayToggle"),muteBtn=$("crVidMuteToggle"),loopBtn=$("crVidLoopToggle"),stBadge=$("crVideoStatusBadge");
+    var titleInput=$("crVideoTitleInput"),metaEl=$("crVideoFileMeta");
+    if(titleInput&&document.activeElement!==titleInput){
+      titleInput.value=v.videoTitle||"";
+    }
+    var isPlaying=!!v.videoPlaying;
+    if(playBtn){
+      playBtn.className=isPlaying?"soft":"pri";
+      playBtn.innerHTML=isPlaying?ic("stop","ic-sm")+" Jeda (Pause)":ic("play","ic-sm")+" Putar Video";
+    }
+    if(muteBtn){
+      muteBtn.className=v.videoMuted?"soft":"pri";
+      muteBtn.innerHTML=v.videoMuted?ic("mute","ic-sm")+" Suara: Mati":ic("vol","ic-sm")+" Suara: Nyala";
+    }
+    if(loopBtn){
+      loopBtn.className=v.videoLoop?"pri":"soft";
+      loopBtn.innerHTML=v.videoLoop?ic("replay","ic-sm")+" Ulang (Loop): Aktif":ic("replay","ic-sm")+" Ulang (Loop): Mati";
+    }
+    if(stBadge){
+      stBadge.className="badge "+(v.videoUrl?(isPlaying?"b-ok":"b-warn"):"b-mute");
+      stBadge.textContent=v.videoUrl?(isPlaying?"PLAYING":"PAUSED"):"Belum Ada Video";
+    }
+    if(metaEl&&v.videoUrl){
+      metaEl.textContent="Sumber: "+(v.videoType==="file"?"File Lokal / Flashdisk":(v.videoUrl.slice(0,42)+"…"));
+    }
+  }
   function fill(){
     var scIdx=DISPLAY_SCENES.findIndex(function(x){return x.id===state.scene;});
     if(scIdx<0) scIdx=0;
@@ -2788,6 +3122,9 @@ async function tabControlRoom(){
     var wc=$("crWorshipControls"),dk=$("crWorshipDeck"),isW=state.scene==="worship";
     if(wc) wc.classList.toggle("active",isW);
     if(dk) dk.classList.toggle("active",isW);
+    var vc=$("crVideoControls"),isV=state.scene==="video";
+    if(vc) vc.classList.toggle("active",isV);
+    if(isV) updateVideoControlsUi();
     if(isW){
       var slide=Math.max(0,Math.min(15,Number((state.visualData||{}).slide)||0));
       $("crWorshipCount").textContent="Slide "+(slide+1)+" dari 16 · "+WORSHIP_SLIDES[slide].title;
@@ -2813,7 +3150,8 @@ async function tabControlRoom(){
       countdownOn:$("crCountdownOn") ? !!$("crCountdownOn").checked : false,
       countdownTarget:$("crCountdownTarget") ? ($("crCountdownTarget").value || "2026-12-18T17:00") : "2026-12-18T17:00",
       countdownLabel:$("crCountdownLabel") ? ($("crCountdownLabel").value || "Ibadah Natal dimulai dalam") : "Ibadah Natal dimulai dalam",
-      bannerText:$("crBannerText") ? $("crBannerText").value : ""
+      bannerText:$("crBannerText") ? $("crBannerText").value : "",
+      videoTitle:$("crVideoTitleInput") ? $("crVideoTitleInput").value : (state.visualData && state.visualData.videoTitle || "")
     });
   }
   function choose(id){
@@ -2845,7 +3183,77 @@ async function tabControlRoom(){
   };
   $("crWorshipSelect").onchange=function(){setWorshipSlide(this.value);};
   H._crStepWorship=function(delta){if(state.scene==="worship")setWorshipSlide((Number((state.visualData||{}).slide)||0)+delta);};
-  ["crTitle","crSubtitle","crNote","crBannerText","crCountdownLabel"].forEach(function(id){
+
+  if($("crTabVidFile")) $("crTabVidFile").onclick=function(){
+    $("crPaneVidFile").style.display="block";
+    $("crPaneVidUrl").style.display="none";
+    $("crTabVidFile").classList.add("active");
+    $("crTabVidUrl").classList.remove("active");
+  };
+  if($("crTabVidUrl")) $("crTabVidUrl").onclick=function(){
+    $("crPaneVidFile").style.display="none";
+    $("crPaneVidUrl").style.display="block";
+    $("crTabVidUrl").classList.add("active");
+    $("crTabVidFile").classList.remove("active");
+  };
+  if($("crDropZone")) $("crDropZone").onclick=function(){ if($("crVideoFileInput")) $("crVideoFileInput").click(); };
+  if($("crVideoFileInput")) $("crVideoFileInput").onchange=function(e){
+    var file=e.target.files&&e.target.files[0];
+    if(!file) return;
+    var blobUrl=URL.createObjectURL(file);
+    var v=state.visualData=state.visualData||{};
+    v.videoType="file";
+    v.videoUrl=blobUrl;
+    var cleanName=file.name.replace(/\.[^/.]+$/,"");
+    if(!$("crVideoTitleInput").value.trim()){
+      $("crVideoTitleInput").value=cleanName;
+      v.videoTitle=cleanName;
+    }
+    v.videoPlaying=true;
+    updateVideoControlsUi();
+    queueDisplaySave(false);
+    if(DISPLAY_BC) DISPLAY_BC.postMessage(Object.assign({},state,{visualData:v}));
+    showToast("File video \""+cleanName+"\" siap ditayangkan.", "ok");
+  };
+  if($("crLoadVideoUrlBtn")) $("crLoadVideoUrlBtn").onclick=function(){
+    var rawUrl=($("crVideoUrlInput").value||"").trim();
+    if(!rawUrl) return;
+    var v=state.visualData=state.visualData||{};
+    v.videoType="url";
+    v.videoUrl=rawUrl;
+    v.videoPlaying=true;
+    if($("crVideoTitleInput").value.trim()) v.videoTitle=$("crVideoTitleInput").value.trim();
+    updateVideoControlsUi();
+    queueDisplaySave(false);
+    showToast("Video dimuat ke Event Display.", "ok");
+  };
+  if($("crVidPlayToggle")) $("crVidPlayToggle").onclick=function(){
+    var v=state.visualData=state.visualData||{};
+    v.videoPlaying=!v.videoPlaying;
+    updateVideoControlsUi();
+    queueDisplaySave(false);
+  };
+  if($("crVidMuteToggle")) $("crVidMuteToggle").onclick=function(){
+    var v=state.visualData=state.visualData||{};
+    v.videoMuted=!v.videoMuted;
+    updateVideoControlsUi();
+    queueDisplaySave(false);
+  };
+  if($("crVidLoopToggle")) $("crVidLoopToggle").onclick=function(){
+    var v=state.visualData=state.visualData||{};
+    v.videoLoop=!v.videoLoop;
+    updateVideoControlsUi();
+    queueDisplaySave(false);
+  };
+  if($("crVidStopBtn")) $("crVidStopBtn").onclick=function(){
+    var v=state.visualData=state.visualData||{};
+    v.videoPlaying=false;
+    v.videoUrl="";
+    updateVideoControlsUi();
+    queueDisplaySave(false);
+  };
+
+  ["crTitle","crSubtitle","crNote","crBannerText","crCountdownLabel","crVideoTitleInput"].forEach(function(id){
     if(!$(id)) return;
     $(id).addEventListener("input",function(){updatePreview();scheduleDisplaySave();});
     $(id).addEventListener("blur",function(){flushDisplaySave();});
@@ -3274,10 +3682,20 @@ function ensureAttendanceRealtime(){
     });
 }
 
-// ===== Data (Realtime + polling cadangan 10 detik) =====
+// ===== Data (Realtime + polling cadangan 10 detik + offline fallback) =====
 function load(){
-  if(!sb || H.loading || document.hidden) return Promise.resolve();
+  if(H.loading || document.hidden) return Promise.resolve();
   H.loading = true;
+  if(!sb){
+    var cachedRows = readJSON(K_HADIR_CACHE, []);
+    var cachedTamu = readJSON(K_TAMU_CACHE, []);
+    H.rows = mergeOfflineQueueIntoHadir(cachedRows);
+    H.tamu = cachedTamu;
+    updateTopStats();
+    updateOfflineIndicator();
+    H.loading = false;
+    return Promise.resolve();
+  }
   return Promise.all([
     sb.from("hadir").select("*").order("at"),
     sb.from("tamu").select("*").order("created_at"),
@@ -3285,11 +3703,22 @@ function load(){
   ]).then(function(rs){
     if(rs[0].error || rs[1].error){
       var n = $("dbnote");
-      if(n) n.textContent = "Gagal memuat data: " + (rs[0].error || rs[1].error).message;
+      if(n) n.textContent = "Koneksi terputus: Menggunakan data offline cadangan lokal.";
+      var cachedRows = readJSON(K_HADIR_CACHE, H.rows || []);
+      var cachedTamu = readJSON(K_TAMU_CACHE, H.tamu || []);
+      H.rows = mergeOfflineQueueIntoHadir(cachedRows);
+      H.tamu = cachedTamu;
+      updateTopStats();
+      updateOfflineIndicator();
       return;
     }
     var rows = rs[0].data || [];
     var tamu = rs[1].data || [];
+    try{
+      localStorage.setItem(K_HADIR_CACHE, JSON.stringify(rows));
+      localStorage.setItem(K_TAMU_CACHE, JSON.stringify(tamu));
+    }catch(e){}
+    rows = mergeOfflineQueueIntoHadir(rows);
     var disp = rs[2] && !rs[2].error ? rs[2].data : null;
     var prevPrizes = JSON.stringify(getDoorPrizesMap());
     if(disp){
@@ -3300,9 +3729,16 @@ function load(){
     H.rows = rows;
     H.tamu = tamu;
     updateTopStats();
+    updateOfflineIndicator();
     if(changed) refresh();
   }).catch(function(err){
     console.error("Supabase load error:", err);
+    var cachedRows = readJSON(K_HADIR_CACHE, H.rows || []);
+    var cachedTamu = readJSON(K_TAMU_CACHE, H.tamu || []);
+    H.rows = mergeOfflineQueueIntoHadir(cachedRows);
+    H.tamu = cachedTamu;
+    updateTopStats();
+    updateOfflineIndicator();
   }).finally(function(){
     H.loading = false;
   });
@@ -3431,6 +3867,7 @@ function panel(){
           '<div class="mute sans">'+esc(EVENT.title)+' · '+esc(H.userEmail || EVENT.org)+'</div>'+
         '</div>'+
         '<div class="topbar-right">'+
+          '<span id="offlineLotteryBadgeWrap"></span>'+
           '<button class="soft" id="sndTop" style="min-height:38px;padding:6px 12px;font-size:13px">'+(H.sound ? ic("vol","ic-sm")+" Suara" : ic("mute","ic-sm")+" Senyap")+'</button>'+
           '<button class="soft" id="out" style="min-height:38px;padding:6px 12px;font-size:13px;color:var(--accent)">'+ic("logout","ic-sm")+' Keluar</button>'+
         '</div>'+
@@ -3440,6 +3877,7 @@ function panel(){
     '</div>'+
     '<div id="body"></div>';
 
+  updateOfflineIndicator();
   $("sndTop").onclick = toggleSound;
   $("out").onclick = function(){
     stopScan(); clearInterval(H.poll); H.poll = null; exitFS();
@@ -4104,16 +4542,22 @@ function renderWonList(){
         if(!rec) return;
         if(!confirm("Batalkan kemenangan doorprize untuk \"" + rec.name + "\" dan kembalikan ke daftar undian?")) return;
         b.disabled = true;
-        sb.from("hadir").update({won: null}).eq("id", id).then(function(res){
-          if(res.error){ alert("Gagal membatalkan pemenang: " + res.error.message); b.disabled = false; return; }
-          delete rec.won;
-          if(H.lastWin === rec.name) H.lastWin = null;
-          updateTopStats();
-          H._poolKey = null;
-          tabDoor();
-          SFX.ok();
-          publishEventActivity("doorprize", "UNDIAN DOORPRIZE", "Status pemenang diperbarui.", rec.name + " dikembalikan ke undian doorprize.");
-        });
+        delete rec.won;
+        if(H.lastWin === rec.name) H.lastWin = null;
+        enqueueOfflineLottery({id: id, type: "doorprize", won: null, name: rec.name});
+        updateTopStats();
+        H._poolKey = null;
+        tabDoor();
+        SFX.ok();
+        publishEventActivity("doorprize", "UNDIAN DOORPRIZE", "Status pemenang diperbarui.", rec.name + " dikembalikan ke undian doorprize.");
+        if(sb){
+          sb.from("hadir").update({won: null}).eq("id", id).then(function(res){
+            if(!res.error){
+              var q = getOfflineLotteryQueue().filter(function(x){ return !(x.id === id && x.type === "doorprize"); });
+              saveOfflineLotteryQueue(q);
+            }
+          }).catch(function(){});
+        }
       };
     });
   }
@@ -4382,16 +4826,41 @@ function tabDoor(){
           angle: targetAngle, winner: w.name, eventKey: "res-" + Date.now()
         });
 
-        sb.from("hadir").update({won: nextWonNo}).eq("id", w.id).then(function(r){
-          if(r.error){
-            H.lastWin = null; H.busy = false; SFX.err();
-            if($("pick")) $("pick").textContent = "Gagal menyimpan pemenang: " + r.error.message;
-            if(btn){ btn.disabled = false; btn.className = "pri"; btn.innerHTML = ic("play","ic-sm") + " Coba Lagi"; }
-            return;
-          }
-          w.won = nextWonNo;
-          updateTopStats();
-          refreshDoorPrizeUi();
+        w.won = nextWonNo;
+        H.lastWin = w.name;
+        enqueueOfflineLottery({
+          id: w.id,
+          name: w.name,
+          type: "doorprize",
+          won: nextWonNo,
+          prize: activePrize || ""
+        });
+        updateTopStats();
+        refreshDoorPrizeUi();
+
+        if(sb){
+          sb.from("hadir").update({won: nextWonNo}).eq("id", w.id).then(function(r){
+            if(r.error){
+              console.warn("Koneksi Supabase terputus saat simpan doorprize:", r.error);
+              showToast("Internet terputus: Pemenang doorprize #" + nextWonNo + " (" + w.name + ") tersimpan di cadangan lokal.", "warn");
+            } else {
+              var q = getOfflineLotteryQueue().filter(function(x){ return !(x.id === w.id && x.type === "doorprize"); });
+              saveOfflineLotteryQueue(q);
+            }
+          }).catch(function(e){
+            console.warn("Supabase network error:", e);
+            showToast("Internet terputus: Pemenang doorprize #" + nextWonNo + " tersimpan di cadangan lokal.", "warn");
+          }).finally(function(){
+            H.busy = false;
+            var rem = H.rows.filter(function(x){ return !x.won; }).length;
+            if(btn){
+              btn.className = "pri";
+              btn.innerHTML = rem ? ic("play","ic-sm") + " START Putar Roda Berikutnya" : "Semua sudah menang";
+              btn.disabled = !rem;
+            }
+            if($("shufWheel")) $("shufWheel").disabled = rem < 2;
+          });
+        } else {
           H.busy = false;
           var rem = H.rows.filter(function(x){ return !x.won; }).length;
           if(btn){
@@ -4400,7 +4869,7 @@ function tabDoor(){
             btn.disabled = !rem;
           }
           if($("shufWheel")) $("shufWheel").disabled = rem < 2;
-        });
+        }
       }
       H._localWheelRaf = requestAnimationFrame(slowLocalWheel);
     }
@@ -4608,30 +5077,36 @@ function tabKado(){
       H.busy = true;
       $("fixDeadlockBtn").disabled = true;
       $("fixDeadlockBtn").textContent = "Menyimpan…";
-      try{
-        var curGet = Number(partner.get_no);
-        var partnerGet = Number(cur.gift_no);
-        var r1 = await sb.from("hadir").update({get_no: curGet}).eq("id", cur.id);
-        if(r1.error) throw r1.error;
-        var r2 = await sb.from("hadir").update({get_no: partnerGet}).eq("id", partner.id);
-        if(r2.error) throw r2.error;
-        cur.get_no = curGet;
-        partner.get_no = partnerGet;
-        H.rows.forEach(function(x){
-          if(x.id === cur.id) x.get_no = curGet;
-          if(x.id === partner.id) x.get_no = partnerGet;
-        });
-        H.rev[cur.id] = true;
-        saveKadoState();
-        SFX.win(); launchConfetti(4200);
-        publishEventActivity("kado", "HASIL TUKAR KADO", cur.name, "Mendapatkan Kado #" + fmtGiftNo(curGet), {
-          kind: "kado", phase: "number-result", winner: fmtGiftNo(curGet), candidate: cur.name,
-          labels: [fmtGiftNo(curGet)], angle: 0, eventKey: "number-result-" + Date.now()
-        });
-        tabKado();
-      }catch(e){
-        alert("Gagal menukar silang: " + (e.message || e));
-      }finally{ H.busy = false; }
+      var curGet = Number(partner.get_no);
+      var partnerGet = Number(cur.gift_no);
+      cur.get_no = curGet;
+      partner.get_no = partnerGet;
+      H.rows.forEach(function(x){
+        if(x.id === cur.id) x.get_no = curGet;
+        if(x.id === partner.id) x.get_no = partnerGet;
+      });
+      H.rev[cur.id] = true;
+      saveKadoState();
+      enqueueOfflineLottery({id: cur.id, name: cur.name, type: "kado", get_no: curGet});
+      enqueueOfflineLottery({id: partner.id, name: partner.name, type: "kado", get_no: partnerGet});
+      SFX.win(); launchConfetti(4200);
+      publishEventActivity("kado", "HASIL TUKAR KADO", cur.name, "Mendapatkan Kado #" + fmtGiftNo(curGet), {
+        kind: "kado", phase: "number-result", winner: fmtGiftNo(curGet), candidate: cur.name,
+        labels: [fmtGiftNo(curGet)], angle: 0, eventKey: "number-result-" + Date.now()
+      });
+      if(sb){
+        Promise.all([
+          sb.from("hadir").update({get_no: curGet}).eq("id", cur.id),
+          sb.from("hadir").update({get_no: partnerGet}).eq("id", partner.id)
+        ]).then(function(res){
+          if(!res[0].error && !res[1].error){
+            var q = getOfflineLotteryQueue().filter(function(x){ return !(x.type === "kado" && (x.id === cur.id || x.id === partner.id)); });
+            saveOfflineLotteryQueue(q);
+          }
+        }).catch(function(){});
+      }
+      H.busy = false;
+      tabKado();
     };
   }
 
@@ -4813,33 +5288,40 @@ function tabKado(){
             return;
           }
 
-          btn.textContent = "Menyimpan hasil…";
-          sb.from("hadir").update({get_no: resultNo}).eq("id", cur.id).select("id,get_no").single().then(function(saved){
-            if(saved.error || !saved.data || Number(saved.data.get_no) !== Number(resultNo)){
-              H.busy = false; H.kadoBusy = false; SFX.err();
-              var errMsg = saved.error ? saved.error.message : "Supabase tidak mengonfirmasi nomor hasil undian.";
-              alert("Gagal menyimpan hasil undian: " + errMsg + "\n\nSilakan coba putar ulang.");
-              tabKado();
-              return;
-            }
-            cur.get_no = resultNo;
-            H.rows.forEach(function(x){ if(x.id === cur.id) x.get_no = resultNo; });
-            H.rev[cur.id] = true;
-            H.curKado = cur.id; // Pertahankan agar hasil tetap tampil di panggung panitia
-            H._kadoPoolKey = null;
-            saveKadoState();
-            H.busy = false; H.kadoBusy = false;
-            SFX.win(); launchConfetti(4200);
-            publishEventActivity("kado", "HASIL TUKAR KADO", cur.name, "Mendapatkan Kado #" + fmtGiftNo(resultNo), {
-              kind: "kado", phase: "number-result", winner: fmtGiftNo(resultNo), candidate: cur.name,
-              labels: displayLabels, angle: targetAngle, eventKey: "number-result-" + Date.now()
-            });
-            tabKado();
-          }).catch(function(err){
-            H.busy = false; H.kadoBusy = false; SFX.err();
-            alert("Gagal menyimpan hasil undian: " + (err && err.message ? err.message : err));
-            tabKado();
+          cur.get_no = resultNo;
+          H.rows.forEach(function(x){ if(x.id === cur.id) x.get_no = resultNo; });
+          H.rev[cur.id] = true;
+          H.curKado = cur.id; // Pertahankan agar hasil tetap tampil di panggung panitia
+          H._kadoPoolKey = null;
+          saveKadoState();
+          enqueueOfflineLottery({
+            id: cur.id,
+            name: cur.name,
+            type: "kado",
+            get_no: resultNo
           });
+          H.busy = false; H.kadoBusy = false;
+          SFX.win(); launchConfetti(4200);
+          publishEventActivity("kado", "HASIL TUKAR KADO", cur.name, "Mendapatkan Kado #" + fmtGiftNo(resultNo), {
+            kind: "kado", phase: "number-result", winner: fmtGiftNo(resultNo), candidate: cur.name,
+            labels: displayLabels, angle: targetAngle, eventKey: "number-result-" + Date.now()
+          });
+
+          if(sb){
+            sb.from("hadir").update({get_no: resultNo}).eq("id", cur.id).select("id,get_no").single().then(function(saved){
+              if(saved.error || !saved.data || Number(saved.data.get_no) !== Number(resultNo)){
+                console.warn("Supabase kado save offline fallback:", saved.error);
+                showToast("Internet terputus: Hasil kado #" + fmtGiftNo(resultNo) + " untuk " + cur.name + " tersimpan di cadangan lokal.", "warn");
+              } else {
+                var q = getOfflineLotteryQueue().filter(function(x){ return !(x.id === cur.id && x.type === "kado"); });
+                saveOfflineLotteryQueue(q);
+              }
+            }).catch(function(err){
+              console.warn("Supabase kado network error:", err);
+              showToast("Internet terputus: Hasil kado #" + fmtGiftNo(resultNo) + " tersimpan di cadangan lokal.", "warn");
+            });
+          }
+          tabKado();
         }
         H._kadoWheelRaf = requestAnimationFrame(slowKadoWheel);
       }
@@ -4938,21 +5420,23 @@ function renderKadoTable(gifts){
       if(!rec) return;
       if(!confirm("Reset hasil kado untuk \"" + rec.name + "\" (#" + fmtGiftNo(rec.get_no) + ") agar bisa diundi ulang?")) return;
       b.disabled = true; b.textContent = "Mereset…";
-      try{
-        var r = await sb.from("hadir").update({get_no: 0}).eq("id", id);
-        if(r.error) throw r.error;
-        rec.get_no = 0;
-        H.rows.forEach(function(x){ if(x.id === id) x.get_no = 0; });
-        delete H.rev[id];
-        if(H.curKado === id) H.curKado = null;
-        H._kadoPoolKey = null;
-        saveKadoState();
-        SFX.ok();
-        tabKado();
-      }catch(e){
-        alert("Gagal mereset status kado: " + (e.message || e));
-        b.disabled = false; b.innerHTML = ic("replay","ic-sm") + " Reset";
+      rec.get_no = 0;
+      H.rows.forEach(function(x){ if(x.id === id) x.get_no = 0; });
+      delete H.rev[id];
+      if(H.curKado === id) H.curKado = null;
+      H._kadoPoolKey = null;
+      saveKadoState();
+      enqueueOfflineLottery({id: id, name: rec.name, type: "kado", get_no: 0});
+      SFX.ok();
+      if(sb){
+        sb.from("hadir").update({get_no: 0}).eq("id", id).then(function(r){
+          if(!r.error){
+            var q = getOfflineLotteryQueue().filter(function(x){ return !(x.id === id && x.type === "kado"); });
+            saveOfflineLotteryQueue(q);
+          }
+        }).catch(function(){});
       }
+      tabKado();
     };
   });
 }

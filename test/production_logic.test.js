@@ -73,6 +73,34 @@ function cleanTicket(str) {
   return s.trim();
 }
 
+function parseVideoEmbedUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  var s = url.trim();
+  if (!s) return '';
+  var ytMatch = s.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_\-]{11})/i);
+  if (ytMatch && ytMatch[1]) {
+    return 'https://www.youtube-nocookie.com/embed/' + ytMatch[1] + '?autoplay=1&enablejsapi=1&rel=0';
+  }
+  return s;
+}
+
+function mergeOfflineQueueIntoHadir(rows, queue) {
+  if (!Array.isArray(queue) || !queue.length || !Array.isArray(rows)) return rows;
+  var rowMap = {};
+  rows.forEach(function (r) { rowMap[r.id] = Object.assign({}, r); });
+  queue.forEach(function (item) {
+    if (rowMap[item.id]) {
+      if (item.type === 'doorprize' && item.won !== undefined) {
+        rowMap[item.id].won = item.won;
+      }
+      if (item.type === 'kado' && item.get_no !== undefined) {
+        rowMap[item.id].get_no = item.get_no;
+      }
+    }
+  });
+  return Object.values(rowMap);
+}
+
 function computeCountdown(targetIso, nowMs) {
   var tMs = Date.parse(targetIso);
   if (!Number.isFinite(tMs)) return { isPast: true, text: "Segera Dimulai" };
@@ -220,4 +248,60 @@ test('Pillar 6: Excel export data structure matches required columns', () => {
   assert.equal(records[0]["Nomor Kado"], 12);
   assert.equal(records[0]["Nomor Tukar Kado"], 25);
   assert.equal(records[1]["Status Kehadiran"], "Belum Hadir");
+});
+
+test('Video embed URL parsing handles YouTube watch, shorts, youtu.be, and direct files', () => {
+  assert.equal(
+    parseVideoEmbedUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ'),
+    'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&enablejsapi=1&rel=0'
+  );
+  assert.equal(
+    parseVideoEmbedUrl('https://youtu.be/dQw4w9WgXcQ'),
+    'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&enablejsapi=1&rel=0'
+  );
+  assert.equal(
+    parseVideoEmbedUrl('https://www.youtube.com/shorts/dQw4w9WgXcQ'),
+    'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&enablejsapi=1&rel=0'
+  );
+  assert.equal(
+    parseVideoEmbedUrl('https://files.elsewedy.com/natal/iringan-lagu.mp4'),
+    'https://files.elsewedy.com/natal/iringan-lagu.mp4'
+  );
+  assert.equal(
+    parseVideoEmbedUrl('blob:http://localhost:3000/123-abc'),
+    'blob:http://localhost:3000/123-abc'
+  );
+  assert.equal(parseVideoEmbedUrl(''), '');
+  assert.equal(parseVideoEmbedUrl(null), '');
+});
+
+test('Offline lottery queue overlays local doorprize and kado results over stale remote data', () => {
+  const remoteRows = [
+    { id: 'U01', name: 'Andi', gift: true, gift_no: 5, get_no: 0, won: null },
+    { id: 'U02', name: 'Budi', gift: true, gift_no: 8, get_no: 0, won: null }
+  ];
+
+  const offlineQueue = [
+    { id: 'U01', type: 'doorprize', won: 1 },
+    { id: 'U02', type: 'kado', get_no: 5 }
+  ];
+
+  const merged = mergeOfflineQueueIntoHadir(remoteRows, offlineQueue);
+  const m1 = merged.find(x => x.id === 'U01');
+  const m2 = merged.find(x => x.id === 'U02');
+
+  assert.equal(m1.won, 1, 'Local offline doorprize win is preserved');
+  assert.equal(m2.get_no, 5, 'Local offline kado draw is preserved');
+});
+
+test('Event Display scenes include dedicated Video / Iringan scene', async () => {
+  const fs = await import('fs');
+  const indexHtml = fs.readFileSync('index.html', 'utf8');
+  const match = indexHtml.match(/var DISPLAY_SCENES\s*=\s*(\[[\s\S]*?\]);/);
+  assert.ok(match, 'DISPLAY_SCENES array must exist in index.html');
+  const scenes = new Function('return ' + match[1])();
+  const videoScene = scenes.find(s => s.id === 'video');
+  assert.ok(videoScene, 'Video / Iringan scene must be registered in DISPLAY_SCENES');
+  assert.equal(videoScene.icon, 'play');
+  assert.ok(videoScene.label.includes('Video'));
 });
