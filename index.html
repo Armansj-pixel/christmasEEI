@@ -2158,23 +2158,21 @@ async function renderEventDisplay(){
   window.addEventListener("dragover", function(e){
     if(lastScene === "video"){ e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }
   });
-  window.addEventListener("drop", function(e){
+  window.addEventListener("drop", async function(e){
     if(lastScene !== "video") return;
     e.preventDefault();
-    var files = e.dataTransfer && e.dataTransfer.files;
-    if(files && files.length && (files[0].type.indexOf("video") !== -1 || files[0].type.indexOf("audio") !== -1 || /\.(mp4|webm|mkv|mov|mp3)$/i.test(files[0].name))){
-      var file = files[0];
-      var blobUrl = URL.createObjectURL(file);
-      var v = (DISPLAY_STATE && DISPLAY_STATE.visualData) || {};
-      v.videoType = "file";
-      v.videoUrl = blobUrl;
-      v.videoTitle = file.name.replace(/\.[^/.]+$/, "");
-      v.videoPlaying = true;
-      DISPLAY_STATE.visualData = v;
-      renderDisplayVideo(v, DISPLAY_STATE);
-      if(DISPLAY_BC){
-        DISPLAY_BC.postMessage(DISPLAY_STATE);
-      }
+    var files=e.dataTransfer&&e.dataTransfer.files;
+    if(files&&files.length&&(files[0].type.indexOf("video")!==-1||files[0].type.indexOf("audio")!==-1||/\\.(mp4|webm|mkv|mov|mp3)$/i.test(files[0].name))){
+      try{
+        var file=files[0],mediaId=await saveEventMediaFile(file);
+        var v=(DISPLAY_STATE&&DISPLAY_STATE.visualData)||{};
+        v.videoType="indexeddb";v.videoUrl=mediaId;
+        v.videoMediaKind=(file.type.indexOf("audio/")===0||/\\.mp3$/i.test(file.name))?"audio":"video";
+        v.videoTitle=file.name.replace(/\\.[^/.]+$/,"");v.videoPlaying=true;
+        DISPLAY_STATE.visualData=v;
+        await publishDisplayState(DISPLAY_STATE);
+        renderDisplayVideo(v,DISPLAY_STATE);
+      }catch(err){showToast("File lokal gagal disimpan: "+(err.message||err),"err");}
     }
   });
 
