@@ -1,0 +1,3 @@
+export default function ArchivePage() {
+  return <main className="min-h-screen p-6 md:p-10"><div className="mx-auto max-w-5xl"><a href="/" className="text-sm text-cyan-400">← Dashboard</a><h1 className="mt-8 text-3xl font-semibold">Event Archive</h1><p className="mt-2 text-slate-400">Arsip kegiatan, laporan, dan evaluasi.</p><a className="mt-8 inline-block rounded-xl border border-white/10 bg-white/[.035] p-5 hover:bg-white/[.06]" href="https://github.com/Armansj-pixel/christmasEEI/blob/main/docs/reports/laporan-christmas-eei-2026.md">Christmas Celebration EEI 2026 — Laporan kegiatan ↗</a></div></main>;
+}
