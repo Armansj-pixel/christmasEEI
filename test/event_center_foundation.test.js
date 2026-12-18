@@ -32,9 +32,9 @@ test("event schema enables RLS and isolates records by event membership", () => 
     "eei_event_display_state",
     "eei_event_media_items",
   ]) assert.match(sql, new RegExp("alter table public\\." + table + " enable row level security", "i"));
-  assert.match(sql, /private\\.eei_is_event_member/);
-  assert.match(sql, /private\\.eei_has_event_role/);
-  assert.match(sql, /grant select, insert, update on public\\.eei_events to authenticated/i);
+  assert.ok(sql.includes("private.eei_is_event_member"));
+  assert.ok(sql.includes("private.eei_has_event_role"));
+  assert.ok(/grant select, insert, update on public\.eei_events to authenticated/i.test(sql));
   assert.match(sql, /eei_prevent_last_owner_removal/);
   assert.match(sql, /role <> 'owner'/);
 });
