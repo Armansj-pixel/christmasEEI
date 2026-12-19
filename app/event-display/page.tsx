@@ -112,12 +112,14 @@ export default function EventDisplayPage() {
           if (status === "SUBSCRIBED") resolve();
           if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") reject(new Error("Kanal live belum tersedia."));
         }));
-        if (cancelled || !peer || !channel) return;
+        if (cancelled || !peer || !channel || peer.signalingState === "closed" || peer.connectionState === "closed") return;
         const offer = await peer.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
+        if (cancelled || peer.signalingState === "closed" || peer.connectionState === "closed") return;
         await peer.setLocalDescription(offer);
-        await channel.send({ type: "broadcast", event: "display-signal", payload: { type: "offer", sdp: offer } });
+        if (cancelled || peer.signalingState === "closed" || peer.connectionState === "closed") return;
+        await channel.send({ type: "broadcast", event: "display-signal", payload: { type: "offer", sdp: peer.localDescription || offer } });
         setLiveStatus("Menghubungkan live feed...");
-      } catch (error) { if (!cancelled) setLiveStatus(error instanceof Error ? error.message : "Gagal menerima live feed"); }
+      } catch (error) { if (!cancelled) setLiveStatus(error instanceof Error ? `Live connection: ${error.message}` : "Gagal menerima live feed"); }
     }
     void connect();
     return () => {
