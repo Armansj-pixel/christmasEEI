@@ -13,6 +13,7 @@ async function hashToken(value: string) {
 export default function PhoneCameraPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const peerRef = useRef<RTCPeerConnection | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const channelRef = useRef<ReturnType<NonNullable<ReturnType<typeof getSupabaseBrowserClient>>["channel"]> | null>(null);
   const pendingCandidates = useRef<RTCIceCandidateInit[]>([]);
   const [session, setSession] = useState<PairSession | null>(null);
@@ -56,7 +57,10 @@ export default function PhoneCameraPage() {
   }, []);
 
   useEffect(() => { if (videoRef.current) videoRef.current.srcObject = stream; }, [stream]);
-  useEffect(() => () => { stream?.getTracks().forEach((track) => track.stop()); peerRef.current?.close(); }, [stream]);
+  useEffect(() => () => {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    peerRef.current?.close();
+  }, []);
 
   async function connectCamera() {
     if (!session || !token) return;
@@ -73,6 +77,7 @@ export default function PhoneCameraPage() {
         audio: audioEnabled,
       });
       cameraStream = camera;
+      streamRef.current = camera;
       setStream(camera);
       const peer = new RTCPeerConnection({ iceServers });
       peerRef.current = peer;
@@ -103,6 +108,9 @@ export default function PhoneCameraPage() {
         if (state === "SUBSCRIBED") resolve();
         if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") reject(new Error("Kanal pairing tidak tersedia."));
       }));
+      if (peerRef.current !== peer || peer.signalingState === "closed") {
+        throw new Error("Koneksi kamera sudah dihentikan sebelum offer dibuat. Silakan aktifkan kamera kembali.");
+      }
       const offer = await peer.createOffer();
       await peer.setLocalDescription(offer);
       await channel.send({ type: "broadcast", event: "signal", payload: { type: "offer", sdp: offer } satisfies Signal });
@@ -111,6 +119,7 @@ export default function PhoneCameraPage() {
       setError(reason instanceof Error ? reason.message : "Tidak dapat memulai kamera.");
       setStatus("Koneksi gagal");
       cameraStream?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
       setStream(null);
     } finally { setBusy(false); }
   }
@@ -121,7 +130,8 @@ export default function PhoneCameraPage() {
     peerRef.current?.close();
     peerRef.current = null;
     channelRef.current = null;
-    stream?.getTracks().forEach((track) => track.stop());
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
     setStream(null);
     setStatus("Kamera dihentikan");
   }
@@ -133,7 +143,7 @@ export default function PhoneCameraPage() {
     <p className="mt-4 text-xs text-slate-400">{status}</p>
     {error && <p role="alert" className="mt-4 rounded-xl border border-rose-400/20 bg-rose-400/5 p-3 text-sm text-rose-300">{error}</p>}
     <label className="mt-4 flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" checked={audioEnabled} onChange={(e) => setAudioEnabled(e.target.checked)} /> Sertakan mikrofon HP</label>
-    {!stream ? <button disabled={!session || busy} onClick={() => void connectCamera()} className="mt-5 w-full rounded-xl bg-cyan-400 px-4 py-3 text-sm font-semibold text-slate-950 disabled:opacity-40">{busy ? "Menghubungkan..." : "Aktifkan Kamera"}</button> : <button onClick={() => void disconnect()} className="mt-5 w-full rounded-xl border border-rose-400/25 px-4 py-3 text-sm text-rose-300">Hentikan Kamera</button>}
+    {!stream ? <button disabled={!session || busy} onClick={() => void connectCamera()} className="mt-5 w-full rounded-xl bg-cyan-400 px-4 py-3 text-sm font-semibold text-slate-950 disabled:opacity-40">{busy ? "Menghubungkan..." : "Aktifkan Kamera"}</button> : <button onClick={() => void disconnect()} disabled={busy} className="mt-5 w-full rounded-xl border border-rose-400/25 px-4 py-3 text-sm text-rose-300">Hentikan Kamera</button>}
     <p className="mt-5 text-xs leading-5 text-slate-500">Gunakan HP yang sudah login ke akun anggota event. Jaga browser tetap terbuka selama siaran. Koneksi membutuhkan HTTPS dan izin kamera/mikrofon.</p>
   </section></main>;
 }
