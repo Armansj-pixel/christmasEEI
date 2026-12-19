@@ -23,6 +23,7 @@ export default function LivePage() {
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
   const phonePeerRef = useRef<RTCPeerConnection | null>(null);
+  const localStreamRef = useRef<MediaStream | null>(null);
   const displayPeerRef = useRef<RTCPeerConnection | null>(null);
   const phoneChannelRef = useRef<ReturnType<NonNullable<ReturnType<typeof getSupabaseBrowserClient>>["channel"]> | null>(null);
   const displayChannelRef = useRef<ReturnType<NonNullable<ReturnType<typeof getSupabaseBrowserClient>>["channel"]> | null>(null);
@@ -56,10 +57,10 @@ export default function LivePage() {
     if (remoteVideoRef.current) remoteVideoRef.current.srcObject = remoteStream;
   }, [remoteStream]);
   useEffect(() => () => {
-    localStream?.getTracks().forEach((track) => track.stop());
+    localStreamRef.current?.getTracks().forEach((track) => track.stop());
     phonePeerRef.current?.close();
     displayPeerRef.current?.close();
-  }, [localStream]);
+  }, []);
 
   async function getIceServers() {
     const response = await fetch(`/api/turn-credentials?event=${encodeURIComponent(event?.id || "")}`, { cache: "no-store" });
@@ -81,8 +82,9 @@ export default function LivePage() {
     setError("");
     if (!navigator.mediaDevices?.getUserMedia) { setError("Akses kamera membutuhkan HTTPS dan izin browser."); return; }
     try {
-      localStream?.getTracks().forEach((track) => track.stop());
+      localStreamRef.current?.getTracks().forEach((track) => track.stop());
       const stream = await navigator.mediaDevices.getUserMedia({ video: { ...(deviceId ? { deviceId: { exact: deviceId } } : {}), width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 } }, audio: includeAudio });
+      localStreamRef.current = stream;
       setLocalStream(stream);
       const settings = stream.getVideoTracks()[0]?.getSettings();
       setStatus(settings?.width ? `Kamera lokal ${settings.width}×${settings.height} aktif` : "Kamera lokal aktif");
